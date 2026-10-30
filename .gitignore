@@ -1,0 +1,6 @@
+*.bak
+node_modules/
+.gradle/
+build/
+*.apk
+local.properties
