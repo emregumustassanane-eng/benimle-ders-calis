@@ -390,6 +390,11 @@
             <canvas id="avatar2DCanvas" width="380" height="270" class="hidden w-full h-full object-contain"></canvas>
           </div>
 
+          <!-- REAL PORTRAIT AVATAR CONTAINER (Shown when a preset from the 20 AI-generated portraits is selected) -->
+          <div id="portraitAvatarStage" class="hidden relative w-[200px] h-[200px] sm:w-[230px] sm:h-[230px] flex items-end justify-center">
+            <img id="portraitAvatarImg" src="avatars/avatar_01.png" alt="Seçili Karakter Portresi" class="w-full h-full object-cover rounded-2xl border-4 border-warm-700/90 shadow-[0_12px_26px_rgba(0,0,0,0.75)] bg-warm-100" />
+          </div>
+
           <!-- ON-DESK PHYSICAL DIGITAL/FLIP CLOCK WIDGET (Sits directly on top of the study desk!) -->
           <div id="deskClockWidget" class="absolute bottom-2.5 right-1 sm:right-3 z-30 flex flex-col items-center">
             <div class="bg-gradient-to-b from-amber-950/95 via-warm-950/95 to-stone-950/95 border-2 border-amber-600/80 rounded-xl px-2.5 py-1.5 shadow-[0_10px_25px_rgba(0,0,0,0.85)] backdrop-blur-md flex flex-col items-center min-w-[112px] sm:min-w-[128px]">
@@ -693,17 +698,67 @@
       <div class="px-4 py-2 bg-warm-950/80 border-b border-warm-800 flex items-center justify-between gap-2">
         <div>
           <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
-            <span>🎨</span><span>Avatar &amp; Çalışma Odası Stüdyosu (Pixel Art &amp; 2D Animasyon Dizisi)</span>
+            <span>🎨</span><span>Avatar &amp; Çalışma Odası Stüdyosu</span>
           </h2>
-          <p class="text-[11px] text-warm-400">Belirgin kadın/erkek yüz hatları, detaylı saç dokuları, ten renginden ayrışan saç tonları, 6 arka plan ve uç uca eklenen 2D/Pixel animasyon kareleri.</p>
+          <p class="text-[11px] text-warm-400">20 hazır karakterden birini seç, ya da piksel sanat moduyla kendi karakterini detaylı oluştur.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="randomizeAvatar()" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-dusty-600/30 hover:bg-dusty-600/50 text-dusty-200 border border-dusty-500/40">🎲 Rastgele Oluştur</button>
+          <button type="button" id="btnRandomizeProcedural" onclick="randomizeAvatar()" class="hidden px-2.5 py-1 rounded-lg text-xs font-bold bg-dusty-600/30 hover:bg-dusty-600/50 text-dusty-200 border border-dusty-500/40">🎲 Rastgele Oluştur</button>
           <button type="button" onclick="openModal('none')" class="px-3 py-1 rounded-lg text-xs font-bold bg-sage-600 hover:bg-sage-500 text-white">✓ Kaydet ve Odaya Dön</button>
         </div>
       </div>
 
-      <div class="p-3 overflow-y-auto grid grid-cols-12 gap-3 items-start">
+      <!-- View Switcher: 20 Hazır Karakter Portresi (Varsayılan, Stardew Valley Tarzı) vs. Detaylı Prosedürel Özelleştirici -->
+      <div class="px-4 py-1.5 bg-warm-950/60 border-b border-warm-800 flex items-center gap-2">
+        <span class="text-[10px] font-bold text-warm-400 mr-1">Görünüm:</span>
+        <div class="inline-flex rounded-lg bg-warm-900 p-0.5 border border-warm-700">
+          <button type="button" id="avatarViewTabPresets" onclick="switchAvatarModalView('presets')" class="px-2.5 py-1 rounded-md text-xs font-bold bg-terracotta-600 text-white transition">🖼️ Hazır Karakterler</button>
+          <button type="button" id="avatarViewTabDetail" onclick="switchAvatarModalView('detail')" class="px-2.5 py-1 rounded-md text-xs font-bold text-warm-400 hover:text-white transition">🎨 Detaylı Özelleştir (Piksel Sanat)</button>
+        </div>
+      </div>
+
+      <div class="p-3 overflow-y-auto flex-1">
+
+        <!-- ================================================================= -->
+        <!-- DEFAULT VIEW: 20 Hazır Karakter Portresi (Stardew Valley Tarzı Seçim Ekranı) -->
+        <!-- ================================================================= -->
+        <div id="avatarPresetPickerView" class="grid grid-cols-12 gap-3 items-start">
+
+          <!-- Big Portrait Preview + Arrow Stepper -->
+          <div class="col-span-12 md:col-span-5 flex flex-col items-center gap-2">
+            <div class="w-full rounded-2xl border-2 border-terracotta-500/50 bg-gradient-to-b from-warm-800 to-warm-950 p-3 flex flex-col items-center shadow-xl">
+              <div class="flex items-center gap-2 w-full justify-between">
+                <button type="button" onclick="cycleAvatarPreset(-1)" class="w-9 h-9 shrink-0 rounded-full bg-warm-900 border border-warm-700 text-warm-200 hover:bg-terracotta-600 hover:text-white font-bold text-lg transition" title="Önceki Karakter">◀</button>
+                <div class="flex-1 flex flex-col items-center min-w-0">
+                  <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-2xl overflow-hidden border-4 border-warm-700 bg-warm-100 shadow-inner">
+                    <img id="avatarPresetBigPreviewImg" src="avatars/avatar_01.png" alt="Karakter Önizleme" class="w-full h-full object-cover" />
+                  </div>
+                  <span id="avatarPresetPreviewName" class="mt-2 text-xs font-bold text-amber-300 truncate max-w-full">Karakter 1</span>
+                  <span id="avatarPresetPreviewDesc" class="text-[10px] text-warm-400 text-center max-w-[200px] leading-snug"></span>
+                </div>
+                <button type="button" onclick="cycleAvatarPreset(1)" class="w-9 h-9 shrink-0 rounded-full bg-warm-900 border border-warm-700 text-warm-200 hover:bg-terracotta-600 hover:text-white font-bold text-lg transition" title="Sonraki Karakter">▶</button>
+              </div>
+              <div class="flex items-center gap-2 mt-3 w-full">
+                <button type="button" onclick="randomizeAvatarPreset()" class="flex-1 px-2 py-1.5 rounded-lg text-xs font-bold bg-dusty-600/30 hover:bg-dusty-600/50 text-dusty-200 border border-dusty-500/40">🎲 Rastgele</button>
+                <button type="button" onclick="confirmAvatarPreset()" class="flex-1 px-2 py-1.5 rounded-lg text-xs font-bold bg-sage-600 hover:bg-sage-500 text-white">✅ Onayla / Seç</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scrollable Thumbnail Grid of All 20 Presets -->
+          <div class="col-span-12 md:col-span-7">
+            <div class="p-2 rounded-xl bg-warm-950/70 border border-warm-800">
+              <label class="block text-[11px] font-bold text-terracotta-300 mb-1.5">20 Hazır Karakterden Birini Seç (Tıkla veya Oklarla Gez)</label>
+              <div id="avatarPresetThumbGrid" class="grid grid-cols-4 sm:grid-cols-5 gap-2 max-h-[300px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- SECONDARY VIEW: Eski Detaylı Piksel Sanat / 2D Prosedürel Özelleştirici -->
+        <!-- ================================================================= -->
+        <div id="avatarDetailView" class="hidden grid grid-cols-12 gap-3 items-start">
         <!-- Left 5 Cols: Live Preview + Generated 8-Frame Sprite Strip (Both Pixel Art & 2D!) -->
         <div class="col-span-12 md:col-span-5 flex flex-col gap-2">
           <div class="rounded-xl border border-warm-700 bg-warm-950 p-2.5 flex flex-col items-center relative overflow-hidden">
@@ -820,6 +875,9 @@
           </div>
 
         </div>
+        <!-- /avatarDetailView -->
+        </div>
+
       </div>
     </div>
   </div>
@@ -1982,6 +2040,45 @@
         { id: 'cat', label: '🐱 Masa Kedisi' }
       ]
     };
+
+    // =========================================================================
+    // 2.b REAL AI-GENERATED CHARACTER PORTRAITS — "Stardew Valley" style SELECT
+    //     screen. 20 ready-made chibi portraits (avatars/avatar_01.png..20.png).
+    //     Each preset also carries an equivalent AVATAR_OPTIONS `config` so the
+    //     rest of the app (desk pet interactions, procedural fallback, etc.)
+    //     can keep reading a fully-populated `avatarConfig` even though the
+    //     VISIBLE avatar becomes the real portrait image, not the canvas render.
+    // =========================================================================
+    const AVATAR_PRESETS = [
+      { id: 'avatar_01', file: 'avatars/avatar_01.png', index: 1, gender: 'female', description: 'Porselen fildişi ten, uzun dalgalı siyah saç, indigo kapüşonlu, aksesuarsız', config: { skin: 'ivory', eye: 'brown', hairStyle: 'long_wave', hairColor: 'black', outfitStyle: 'hoodie', outfitColor: 'indigo', glasses: 'none', headwear: 'none' } },
+      { id: 'avatar_02', file: 'avatars/avatar_02.png', index: 2, gender: 'female', description: 'Açık şeftali ten, kahkül bob kesim, sarı saç, gül kurusu örgü kazak, yuvarlak altın gözlük', config: { skin: 'wheat', eye: 'brown', hairStyle: 'bob_bangs', hairColor: 'blonde', outfitStyle: 'sweater', outfitColor: 'rose', glasses: 'round', headwear: 'none' } },
+      { id: 'avatar_03', file: 'avatars/avatar_03.png', index: 3, gender: 'female', description: 'Altın buğday ten, kıvırcık bukle kızıl saç, hardal tişört, sevimli kedi kulaklık bandı', config: { skin: 'olive', eye: 'brown', hairStyle: 'curly_afro', hairColor: 'red', outfitStyle: 'tshirt', outfitColor: 'amber', glasses: 'none', headwear: 'cat_ears' } },
+      { id: 'avatar_04', file: 'avatars/avatar_04.png', index: 4, gender: 'female', description: 'Sıcak karamel ten, dağınık topuz gümüş saç, lavanta kolej ceketi, örgü bere', config: { skin: 'bronze', eye: 'brown', hairStyle: ' messy_bun', hairColor: 'silver', outfitStyle: 'varsity', outfitColor: 'purple', glasses: 'none', headwear: 'beanie' } },
+      { id: 'avatar_05', file: 'avatars/avatar_05.png', index: 5, gender: 'female', description: 'Zeytin esmer ten, kısa düzgün pembe saç, antrasit yelekli gömlek, kalın siyah çerçeveli gözlük', config: { skin: 'amber', eye: 'brown', hairStyle: 'short_neat', hairColor: 'pink', outfitStyle: 'shirt_vest', outfitColor: 'slate', glasses: 'thick', headwear: 'none' } },
+      { id: 'avatar_06', file: 'avatars/avatar_06.png', index: 6, gender: 'female', description: 'Derin kakao ten, anime kesim mavi saç, zümrüt yeşili kapüşonlu, lo-fi kulaklık', config: { skin: 'deep', eye: 'brown', hairStyle: 'spiky_anime', hairColor: 'blue', outfitStyle: 'hoodie', outfitColor: 'emerald', glasses: 'none', headwear: 'headphones' } },
+      { id: 'avatar_07', file: 'avatars/avatar_07.png', index: 7, gender: 'female', description: 'Porselen fildişi ten, kıvırcık bukle sarı saç, hardal örgü kazak, mavi ışık gözlüğü', config: { skin: 'ivory', eye: 'brown', hairStyle: 'curly_afro', hairColor: 'blonde', outfitStyle: 'sweater', outfitColor: 'amber', glasses: 'bluelight', headwear: 'none' } },
+      { id: 'avatar_08', file: 'avatars/avatar_08.png', index: 8, gender: 'female', description: 'Açık şeftali ten, uzun dalgalı kestane saç, indigo tişört, aksesuarsız', config: { skin: 'wheat', eye: 'brown', hairStyle: 'long_wave', hairColor: 'chestnut', outfitStyle: 'tshirt', outfitColor: 'indigo', glasses: 'none', headwear: 'none' } },
+      { id: 'avatar_09', file: 'avatars/avatar_09.png', index: 9, gender: 'male', description: 'Altın buğday ten, kısa düzgün siyah saç, antrasit kapüşonlu, aksesuarsız', config: { skin: 'olive', eye: 'brown', hairStyle: 'short_neat', hairColor: 'black', outfitStyle: 'hoodie', outfitColor: 'slate', glasses: 'none', headwear: 'none' } },
+      { id: 'avatar_10', file: 'avatars/avatar_10.png', index: 10, gender: 'male', description: 'Sıcak karamel ten, anime kesim kızıl saç, gül kurusu kolej ceketi, yuvarlak altın gözlük', config: { skin: 'bronze', eye: 'brown', hairStyle: 'spiky_anime', hairColor: 'red', outfitStyle: 'varsity', outfitColor: 'rose', glasses: 'round', headwear: 'none' } },
+      { id: 'avatar_11', file: 'avatars/avatar_11.png', index: 11, gender: 'male', description: 'Zeytin esmer ten, dağınık topuz kahverengi saç, zümrüt yeşili örgü kazak, örgü bere', config: { skin: 'amber', eye: 'brown', hairStyle: ' messy_bun', hairColor: 'brown', outfitStyle: 'sweater', outfitColor: 'emerald', glasses: 'none', headwear: 'beanie' } },
+      { id: 'avatar_12', file: 'avatars/avatar_12.png', index: 12, gender: 'male', description: 'Derin kakao ten, kısa düzgün siyah saç, indigo yelekli gömlek, kalın siyah çerçeveli gözlük', config: { skin: 'deep', eye: 'brown', hairStyle: 'short_neat', hairColor: 'black', outfitStyle: 'shirt_vest', outfitColor: 'indigo', glasses: 'thick', headwear: 'none' } },
+      { id: 'avatar_13', file: 'avatars/avatar_13.png', index: 13, gender: 'male', description: 'Porselen fildişi ten, kıvırcık bukle sarı saç, lavanta tişört, lo-fi kulaklık', config: { skin: 'ivory', eye: 'brown', hairStyle: 'curly_afro', hairColor: 'blonde', outfitStyle: 'tshirt', outfitColor: 'purple', glasses: 'none', headwear: 'headphones' } },
+      { id: 'avatar_14', file: 'avatars/avatar_14.png', index: 14, gender: 'male', description: 'Açık şeftali ten, kahkül bob kesim, gümüş saç, hardal kapüşonlu, aksesuarsız', config: { skin: 'wheat', eye: 'brown', hairStyle: 'bob_bangs', hairColor: 'silver', outfitStyle: 'hoodie', outfitColor: 'amber', glasses: 'none', headwear: 'none' } },
+      { id: 'avatar_15', file: 'avatars/avatar_15.png', index: 15, gender: 'male', description: 'Altın buğday ten, geriden toplanmış uzun dalgalı kestane saç, antrasit kolej ceketi, mavi ışık gözlüğü', config: { skin: 'olive', eye: 'brown', hairStyle: 'long_wave', hairColor: 'chestnut', outfitStyle: 'varsity', outfitColor: 'slate', glasses: 'bluelight', headwear: 'none' } },
+      { id: 'avatar_16', file: 'avatars/avatar_16.png', index: 16, gender: 'male', description: 'Sıcak karamel ten, kısa düzgün sarı saç, gül kurusu örgü kazak, oyuncu kedi kulaklık bandı', config: { skin: 'bronze', eye: 'brown', hairStyle: 'short_neat', hairColor: 'blonde', outfitStyle: 'sweater', outfitColor: 'rose', glasses: 'none', headwear: 'cat_ears' } },
+      { id: 'avatar_17', file: 'avatars/avatar_17.png', index: 17, gender: 'unisex', description: 'Androjen görünüm, zeytin esmer ten, anime kesim pembe saç, zümrüt yeşili kapüşonlu, yuvarlak altın gözlük', config: { skin: 'amber', eye: 'brown', hairStyle: 'spiky_anime', hairColor: 'pink', outfitStyle: 'hoodie', outfitColor: 'emerald', glasses: 'round', headwear: 'none' } },
+      { id: 'avatar_18', file: 'avatars/avatar_18.png', index: 18, gender: 'unisex', description: 'Androjen görünüm, derin kakao ten, kıvırcık bukle gümüş saç, indigo tişört, örgü bere', config: { skin: 'deep', eye: 'brown', hairStyle: 'curly_afro', hairColor: 'silver', outfitStyle: 'tshirt', outfitColor: 'indigo', glasses: 'none', headwear: 'beanie' } },
+      { id: 'avatar_19', file: 'avatars/avatar_19.png', index: 19, gender: 'unisex', description: 'Androjen görünüm, porselen fildişi ten, dağınık topuz kızıl saç, hardal kolej ceketi, lo-fi kulaklık', config: { skin: 'ivory', eye: 'brown', hairStyle: ' messy_bun', hairColor: 'red', outfitStyle: 'varsity', outfitColor: 'amber', glasses: 'none', headwear: 'headphones' } },
+      { id: 'avatar_20', file: 'avatars/avatar_20.png', index: 20, gender: 'unisex', description: 'Androjen görünüm, açık şeftali ten, kısa düzgün siyah saç, lavanta yelekli gömlek, aksesuarsız', config: { skin: 'wheat', eye: 'brown', hairStyle: 'short_neat', hairColor: 'black', outfitStyle: 'shirt_vest', outfitColor: 'purple', glasses: 'none', headwear: 'none' } }
+    ];
+
+    // Currently active preset id (shown live in the study room). null = using the
+    // old procedural pixel-art/2D customizer instead of a real portrait.
+    let selectedAvatarPresetId = 'avatar_01';
+    // Which preset is highlighted/previewed in the picker before the user hits "Onayla".
+    let avatarPresetPreviewId = selectedAvatarPresetId;
+    // Which panel of the Avatar Studio modal is showing: 'presets' (default) or 'detail'.
+    let avatarModalView = 'presets';
 
     let avatarConfig = {
       styleMode: 'pixel', // 'pixel' or '2d'
@@ -3186,10 +3283,10 @@
       }
       applyRoomBackground();
 
-      // Stage avatar swap
-      document.getElementById('pixelAvatarStage').classList.toggle('hidden', !isPixel);
-      document.getElementById('vector2DAvatarStage').classList.toggle('hidden', isPixel);
-      document.getElementById('vector2DAvatarStage').classList.toggle('flex', !isPixel);
+      // Stage avatar swap (respects portrait mode: refreshAvatarStageDisplay()
+      // keeps pixelAvatarStage/vector2DAvatarStage hidden whenever a real
+      // portrait preset is the active avatar).
+      refreshAvatarStageDisplay();
 
       // Studio preview swap
       document.getElementById('studioPreviewPixelImg').classList.toggle('hidden', !isPixel);
@@ -3389,8 +3486,12 @@
 
     function updateAvatarProp(key, val) {
       avatarConfig[key] = val;
+      // Fine-tuning a procedural feature means the user wants the hand-drawn
+      // avatar again, not a fixed portrait — so drop the active preset.
+      selectedAvatarPresetId = null;
       saveStateToStorage();
       rebuildAllAvatarAssets();
+      refreshAvatarStageDisplay();
       renderAvatarCustomizerControls();
     }
 
@@ -3417,10 +3518,139 @@
       avatarConfig.outfitColor = pick(AVATAR_OPTIONS.outfitColors);
       avatarConfig.glasses = pick(AVATAR_OPTIONS.glasses);
       avatarConfig.headwear = pick(AVATAR_OPTIONS.headwear);
+      selectedAvatarPresetId = null;
       saveStateToStorage();
       rebuildAllAvatarAssets();
+      refreshAvatarStageDisplay();
       renderAvatarCustomizerControls();
       showToast('🎲 Yeni rastgele avatar kombinasyonu oluşturuldu!');
+    }
+
+    // =========================================================================
+    // 6.b "STARDEW VALLEY" TARZI KARAKTER SEÇİM EKRANI — 20 Hazır Portre
+    //     - Büyük portre önizleme + ◀ ▶ ok butonları ile tek tek gezinme
+    //     - Tıklanabilir küçük resim (thumbnail) ızgarası
+    //     - 🎲 Rastgele ve ✅ Onayla / Seç aksiyonları
+    //     - Oda sahnesindeki canlı avatarı da ("portre modu") günceller
+    // =========================================================================
+
+    // Shows/hides the real-portrait stage in the study room vs. the old
+    // procedural pixel-art/2D stages, depending on whether a preset is active.
+    function refreshAvatarStageDisplay() {
+      const isPortrait = !!selectedAvatarPresetId;
+      const portraitStage = document.getElementById('portraitAvatarStage');
+      const pixelStage = document.getElementById('pixelAvatarStage');
+      const vectorStage = document.getElementById('vector2DAvatarStage');
+      const isPixelMode = avatarConfig.styleMode !== '2d';
+
+      if (portraitStage) portraitStage.classList.toggle('hidden', !isPortrait);
+      if (pixelStage) pixelStage.classList.toggle('hidden', isPortrait || !isPixelMode);
+      if (vectorStage) {
+        const showVector = !isPortrait && !isPixelMode;
+        vectorStage.classList.toggle('hidden', !showVector);
+        vectorStage.classList.toggle('flex', showVector);
+      }
+
+      if (isPortrait) {
+        const preset = AVATAR_PRESETS.find(p => p.id === selectedAvatarPresetId);
+        const img = document.getElementById('portraitAvatarImg');
+        if (img && preset) img.src = preset.file;
+      }
+    }
+
+    // Toggles between the new default "Hazır Karakterler" preset picker and the
+    // old granular "Detaylı Özelleştir" procedural customizer inside the modal.
+    function switchAvatarModalView(view) {
+      avatarModalView = view;
+      const presetsView = document.getElementById('avatarPresetPickerView');
+      const detailView = document.getElementById('avatarDetailView');
+      const btnPresets = document.getElementById('avatarViewTabPresets');
+      const btnDetail = document.getElementById('avatarViewTabDetail');
+      const randBtn = document.getElementById('btnRandomizeProcedural');
+      const activeCls = 'px-2.5 py-1 rounded-md text-xs font-bold bg-terracotta-600 text-white transition';
+      const inactiveCls = 'px-2.5 py-1 rounded-md text-xs font-bold text-warm-400 hover:text-white transition';
+
+      if (presetsView) presetsView.classList.toggle('hidden', view !== 'presets');
+      if (detailView) detailView.classList.toggle('hidden', view !== 'detail');
+      if (randBtn) randBtn.classList.toggle('hidden', view !== 'detail');
+      if (btnPresets) btnPresets.className = view === 'presets' ? activeCls : inactiveCls;
+      if (btnDetail) btnDetail.className = view === 'detail' ? activeCls : inactiveCls;
+
+      if (view === 'presets') renderAvatarPresetPicker();
+      else renderAvatarCustomizerControls();
+    }
+
+    // Renders the big portrait preview + the 20-thumbnail grid.
+    function renderAvatarPresetPicker() {
+      const previewId = avatarPresetPreviewId || selectedAvatarPresetId || AVATAR_PRESETS[0].id;
+      const preset = AVATAR_PRESETS.find(p => p.id === previewId) || AVATAR_PRESETS[0];
+
+      const bigImg = document.getElementById('avatarPresetBigPreviewImg');
+      if (bigImg) bigImg.src = preset.file;
+
+      const nameEl = document.getElementById('avatarPresetPreviewName');
+      if (nameEl) nameEl.textContent = `Karakter ${preset.index}` + (preset.id === selectedAvatarPresetId ? ' • ✓ Aktif' : '');
+
+      const descEl = document.getElementById('avatarPresetPreviewDesc');
+      if (descEl) descEl.textContent = preset.description || '';
+
+      const grid = document.getElementById('avatarPresetThumbGrid');
+      if (grid) {
+        grid.innerHTML = AVATAR_PRESETS.map(p => {
+          const isPreview = p.id === previewId;
+          const isActive = p.id === selectedAvatarPresetId;
+          return `
+            <button type="button" onclick="selectAvatarPresetPreview('${p.id}')" class="relative aspect-square rounded-xl overflow-hidden border-2 transition ${isPreview ? 'border-terracotta-400 ring-2 ring-terracotta-500 scale-105' : 'border-warm-700 hover:border-warm-500'}" title="${p.description}">
+              <img src="${p.file}" alt="Karakter ${p.index}" class="w-full h-full object-cover" />
+              ${isActive ? '<span class="absolute top-0.5 right-0.5 text-[9px] leading-none bg-sage-600 text-white px-1 py-0.5 rounded-full font-bold shadow">✓</span>' : ''}
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    // Arrow stepper (◀ ▶): moves the big preview one preset left/right.
+    function cycleAvatarPreset(dir) {
+      const ids = AVATAR_PRESETS.map(p => p.id);
+      const curr = avatarPresetPreviewId || selectedAvatarPresetId || ids[0];
+      let idx = ids.indexOf(curr);
+      if (idx === -1) idx = 0;
+      idx = (idx + dir + ids.length) % ids.length;
+      avatarPresetPreviewId = ids[idx];
+      renderAvatarPresetPicker();
+    }
+
+    // Clicking a thumbnail directly jumps the big preview to that character.
+    function selectAvatarPresetPreview(id) {
+      avatarPresetPreviewId = id;
+      renderAvatarPresetPicker();
+    }
+
+    // 🎲 Rastgele: jumps the preview (not yet confirmed) to a random preset.
+    function randomizeAvatarPreset() {
+      const idx = Math.floor(Math.random() * AVATAR_PRESETS.length);
+      avatarPresetPreviewId = AVATAR_PRESETS[idx].id;
+      renderAvatarPresetPicker();
+      showToast('🎲 Rastgele bir karakter önerildi! Beğendiysen "Onayla / Seç" ile uygula.');
+    }
+
+    // ✅ Onayla / Seç: commits the previewed preset as the active avatar —
+    // updates avatarConfig, persists it, and swaps the room's live display
+    // over to "portrait mode".
+    function confirmAvatarPreset() {
+      const id = avatarPresetPreviewId || selectedAvatarPresetId || AVATAR_PRESETS[0].id;
+      const preset = AVATAR_PRESETS.find(p => p.id === id);
+      if (!preset) return;
+
+      selectedAvatarPresetId = id;
+      avatarPresetPreviewId = id;
+      avatarConfig = { ...avatarConfig, ...preset.config, gender: preset.gender };
+
+      saveStateToStorage();
+      refreshAvatarStageDisplay();
+      renderAvatarPresetPicker();
+      renderAvatarCustomizerControls();
+      showToast(`✅ Karakter ${preset.index} seçildi ve odaya uygulandı!`);
     }
 
     // =========================================================================
@@ -4678,6 +4908,7 @@
         if (modalName === 'techniques') renderTechniquesGrid();
         if (modalName === 'avatar') {
           rebuildAllAvatarAssets();
+          switchAvatarModalView(avatarModalView || 'presets');
           renderAvatarCustomizerControls();
         }
         if (modalName === 'guide') renderGuideModal();
@@ -4799,6 +5030,7 @@
       try {
         localStorage.setItem('studyWithMe_avatar_v2', JSON.stringify(avatarConfig));
         localStorage.setItem('studyWithMe_goals_v2', JSON.stringify(studyGoals));
+        localStorage.setItem('studyWithMe_avatarPreset_v1', JSON.stringify(selectedAvatarPresetId));
       } catch (e) {}
     }
 
@@ -4808,6 +5040,11 @@
         if (savedAv) avatarConfig = { ...avatarConfig, ...JSON.parse(savedAv) };
         const savedGoals = localStorage.getItem('studyWithMe_goals_v2');
         if (savedGoals) studyGoals = JSON.parse(savedGoals);
+        const savedPreset = localStorage.getItem('studyWithMe_avatarPreset_v1');
+        if (savedPreset !== null) {
+          selectedAvatarPresetId = JSON.parse(savedPreset);
+          avatarPresetPreviewId = selectedAvatarPresetId || AVATAR_PRESETS[0].id;
+        }
       } catch (e) {}
     }
 
@@ -4840,6 +5077,7 @@
       rebuildAllAvatarAssets();
       setAvatarStyleMode(avatarConfig.styleMode || 'pixel');
       applyRoomBackground();
+      refreshAvatarStageDisplay();
       renderAvatarCustomizerControls();
       renderTechniquesGrid();
       renderGuideModal();
