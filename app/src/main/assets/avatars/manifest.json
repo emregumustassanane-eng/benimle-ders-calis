@@ -1,0 +1,22 @@
+[
+  { "file": "avatar_01.png", "index": 1, "gender": "female", "description": "female, porcelain ivory skin, long wavy black hair, indigo hoodie, no accessory" },
+  { "file": "avatar_02.png", "index": 2, "gender": "female", "description": "female, light peach/wheat skin, bob haircut with bangs, blonde hair, rose-pink knit sweater, round gold glasses" },
+  { "file": "avatar_03.png", "index": 3, "gender": "female", "description": "female, golden-wheat/olive skin, curly afro red hair, mustard-amber t-shirt, cute cat-ear headband" },
+  { "file": "avatar_04.png", "index": 4, "gender": "female", "description": "female, warm caramel/bronze skin, messy bun silver-grey hair, lavender-purple varsity jacket, knit beanie" },
+  { "file": "avatar_05.png", "index": 5, "gender": "female", "description": "female, olive-brown/amber skin, short neat pink hair, charcoal-slate shirt with vest, thick black-frame glasses" },
+  { "file": "avatar_06.png", "index": 6, "gender": "female", "description": "female, deep cocoa-brown skin, spiky anime-style blue hair, emerald-green hoodie, lo-fi over-ear headphones" },
+  { "file": "avatar_07.png", "index": 7, "gender": "female", "description": "female, porcelain ivory skin, curly afro blonde hair, mustard-amber knit sweater, blue-light glasses" },
+  { "file": "avatar_08.png", "index": 8, "gender": "female", "description": "female, light peach/wheat skin, long wavy chestnut-brown hair, indigo t-shirt, no accessory" },
+  { "file": "avatar_09.png", "index": 9, "gender": "male", "description": "male, golden-wheat/olive skin, short neat black hair, charcoal-slate hoodie, no accessory" },
+  { "file": "avatar_10.png", "index": 10, "gender": "male", "description": "male, warm caramel/bronze skin, spiky anime-style red hair, rose-pink varsity jacket, round gold glasses" },
+  { "file": "avatar_11.png", "index": 11, "gender": "male", "description": "male, olive-brown/amber skin, messy top-knot bun brown hair, emerald-green knit sweater, knit beanie" },
+  { "file": "avatar_12.png", "index": 12, "gender": "male", "description": "male, deep cocoa-brown skin, short neat black hair, indigo shirt with vest, thick black-frame glasses" },
+  { "file": "avatar_13.png", "index": 13, "gender": "male", "description": "male, porcelain ivory skin, curly afro blonde hair, lavender-purple t-shirt, lo-fi over-ear headphones" },
+  { "file": "avatar_14.png", "index": 14, "gender": "male", "description": "male, light peach/wheat skin, bob haircut with bangs, silver-grey hair, mustard-amber hoodie, no accessory" },
+  { "file": "avatar_15.png", "index": 15, "gender": "male", "description": "male, golden-wheat/olive skin, long wavy chestnut-brown hair tied back, charcoal-slate varsity jacket, blue-light glasses" },
+  { "file": "avatar_16.png", "index": 16, "gender": "male", "description": "male, warm caramel/bronze skin, short neat blonde hair, rose-pink knit sweater, playful cat-ear headband" },
+  { "file": "avatar_17.png", "index": 17, "gender": "unisex", "description": "unisex androgynous, olive-brown/amber skin, spiky anime-style pink hair, emerald-green hoodie, round gold glasses" },
+  { "file": "avatar_18.png", "index": 18, "gender": "unisex", "description": "unisex androgynous, deep cocoa-brown skin, curly afro silver-grey hair, indigo t-shirt, knit beanie" },
+  { "file": "avatar_19.png", "index": 19, "gender": "unisex", "description": "unisex androgynous, porcelain ivory skin, messy bun red hair, mustard-amber varsity jacket, lo-fi over-ear headphones" },
+  { "file": "avatar_20.png", "index": 20, "gender": "unisex", "description": "unisex androgynous, light peach/wheat skin, short neat black hair, lavender-purple shirt with vest, no accessory" }
+]
