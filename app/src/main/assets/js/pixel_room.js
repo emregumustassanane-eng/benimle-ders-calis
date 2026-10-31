@@ -1036,8 +1036,7 @@ function drawRoomScene() {
   ctx.drawImage(layers.front, L.avatar.x, L.avatar.y);
 
   // Desk pet
-  const petOn = !avatarConfig.props || avatarConfig.props.includes('cat');
-  if (petOn && typeof renderPetPixelCanvas === 'function') {
+  if (typeof renderPetPixelCanvas === 'function') {
     const sp = PET_PIXEL_SPECIES[petState.activeSpecies] || PET_PIXEL_SPECIES.cat;
     const frame = sp.seq[petIdleAnimFrame % sp.seq.length];
     ctx.drawImage(renderPetPixelCanvas(petState.activeSpecies, petState.petsData[petState.activeSpecies].activeSkin, frame), L.pet.x, L.pet.y);
