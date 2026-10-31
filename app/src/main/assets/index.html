@@ -3781,6 +3781,16 @@
       const tech = getActiveTechnique();
       if (timerState.phase === 'work') {
         timerState.round = (timerState.round % tech.roundsBeforeLong) + 1;
+        if (!streakState.studiedToday) {
+          streakState.studiedToday = true;
+          streakState.lastStudyDateISO = getStreakLocalISODate(0);
+          streakState.days += 1;
+          streakState.selectedPreviewDay = streakState.days;
+          renderStreakWidget();
+          showToast(`🔥 Çalışma zincirin ${streakState.days}. güne yükseldi! Bugünü tamamladın!`);
+          syncStreakToAndroidWidget();
+          saveStateToStorage();
+        }
       }
       switchTimerPhase();
     }
@@ -4865,6 +4875,11 @@
       try {
         localStorage.setItem('studyWithMe_avatar_v2', JSON.stringify(avatarConfig));
         localStorage.setItem('studyWithMe_goals_v2', JSON.stringify(studyGoals));
+        localStorage.setItem('studyWithMe_streak_v1', JSON.stringify({
+          days: streakState.days,
+          lastStudyDateISO: streakState.lastStudyDateISO,
+          studiedToday: streakState.studiedToday
+        }));
       } catch (e) {}
     }
 
@@ -4874,6 +4889,14 @@
         if (savedAv) avatarConfig = { ...avatarConfig, ...JSON.parse(savedAv) };
         const savedGoals = localStorage.getItem('studyWithMe_goals_v2');
         if (savedGoals) studyGoals = JSON.parse(savedGoals);
+        const savedStreak = localStorage.getItem('studyWithMe_streak_v1');
+        if (savedStreak) {
+          const parsed = JSON.parse(savedStreak);
+          streakState.days = typeof parsed.days === 'number' ? parsed.days : 0;
+          streakState.lastStudyDateISO = parsed.lastStudyDateISO || null;
+          streakState.studiedToday = !!parsed.studiedToday;
+          streakState.selectedPreviewDay = streakState.days;
+        }
         // One-time cleanup: the old 20-AI-portrait preset system (and its
         // localStorage key) has been fully removed in favor of the 3-step
         // procedural avatar wizard — drop any leftover key from old saves.
@@ -4906,6 +4929,7 @@
 
     window.onload = () => {
       loadStateFromStorage();
+      evaluateStreakOnLoad();
       initRainLines();
       rebuildAllAvatarAssets();
       setAvatarStyleMode(avatarConfig.styleMode || 'pixel');
@@ -5747,9 +5771,52 @@
 
     // --- CUTE DUOLINGO-STYLE STREAK WIDGET & 28 GENERATED ILLUSTRATIONS ---
     let streakState = {
-      days: 7,
-      selectedPreviewDay: 7
+      days: 0,
+      selectedPreviewDay: 0,
+      lastStudyDateISO: null,
+      studiedToday: false
     };
+
+    // Local (not UTC) YYYY-MM-DD date string, optionally offset by whole days.
+    // Using local calendar fields avoids UTC-boundary surprises near midnight.
+    function getStreakLocalISODate(dayOffset) {
+      const d = new Date();
+      if (dayOffset) d.setDate(d.getDate() + dayOffset);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    // Pushes the current streak snapshot to the Android home-screen widget
+    // (no-op when running outside the wrapping Android WebView).
+    function syncStreakToAndroidWidget() {
+      try {
+        if (window.AndroidStreakBridge && typeof window.AndroidStreakBridge.syncStreak === 'function') {
+          window.AndroidStreakBridge.syncStreak(streakState.days, streakState.studiedToday, streakState.lastStudyDateISO || '');
+        }
+      } catch (e) { /* no-op outside the Android WebView */ }
+    }
+
+    // Re-evaluates the streak against the real calendar date on every page
+    // load, so the streak correctly resets to 0 if a full day was missed
+    // (not just "yesterday or today"), independent of the fake test button.
+    function evaluateStreakOnLoad() {
+      const today = getStreakLocalISODate(0);
+      const yesterday = getStreakLocalISODate(-1);
+      if (streakState.lastStudyDateISO === today) {
+        streakState.studiedToday = true;
+      } else if (streakState.lastStudyDateISO === yesterday) {
+        streakState.studiedToday = false;
+      } else {
+        // Never studied, or last studied before yesterday: streak is broken.
+        streakState.studiedToday = false;
+        streakState.days = 0;
+      }
+      streakState.selectedPreviewDay = streakState.days;
+      renderStreakWidget();
+      syncStreakToAndroidWidget();
+    }
 
     function renderStreakWidget() {
       const badge = STREAK_BADGES[(streakState.days - 1) % STREAK_BADGES.length] || STREAK_BADGES[0];
