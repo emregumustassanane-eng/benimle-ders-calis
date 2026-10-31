@@ -266,9 +266,6 @@
         <button type="button" onclick="enterFocusFullscreenMode()" class="p-1.5 rounded-xl bg-sage-500/20 hover:bg-sage-500/30 text-sage-300 border border-sage-500/40 text-xs font-bold transition" title="Tam Ekran Odak Modu (Zen Modu)">
           🕰️
         </button>
-        <button type="button" onclick="lockLandscapeMode()" class="p-1.5 rounded-xl bg-warm-800 hover:bg-warm-700 text-warm-300 border border-warm-700 text-xs transition" title="Yatay Tam Ekran (İsteğe Bağlı)">
-          ⛶
-        </button>
       </div>
     </div>
   </header>
@@ -429,7 +426,7 @@
           <!-- Customizable Desk Pet Companion (10 Pets x 16 Skins + Custom Naming) -->
           <div id="deskCatWidget" class="absolute bottom-2 left-1 sm:left-3 z-20 flex flex-col items-center cursor-pointer group" onclick="petDeskCat()" title="Evcil Hayvanını Sev (Değiştirmek için Sağdaki Evcil Hayvan Menüsünü Aç)">
             <div class="relative flex items-center justify-center">
-              <img id="deskCatSprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABgCAYAAADVenpJAAABmElEQVR4nO3cLU4DQRgG4NKAw2C4AAaJJISDcAUMh8FwhR6kIUgkhgtgMDgSioUh6WYz+zPs+zyuaTo74s33TWcmu1oBAAAAAAAAAAAAAAD/1cHUD3y7Od79/Hy6+aiaw9DjpVnPPQHmJQDhBCDc6P2y7NFdunp413jWAP2oAOEEIJwAhDucewJDsy/QjwoQTgDCCUC4wftj3//9Y7MG2E8FCCcA4QQg3OD7ACdXF0MPWWeznXsGTVMBwglAOAEIt7izgKUZ+2xDBQgnAOEEINzg++Sf99dNnQW05uhuW3XnsVS7JlABwglAOAEIN/o+wNlDvyXB6+3vllb7+9ZN3fNLKkA4AQgnAOEWvw+wPr+c9HlfL097v39/fO413th3GlWAcAIQTgDCuQ8wstZ6fkkFCCcA4QQgnDXAwFrv+SUVIJwAhBOAcLMfnnedHUy9l1+rPAso1wRz9/ySChBOAMIJQDj7ACP7876Ext5XoAKEE4BwAhBOAMIJQDgBCCcA4ZrfB+i6Z08dFSCcAIQTAAAAAAAAgAX7BmyCUV/n16KkAAAAAElFTkSuQmCC" alt="Evcil Hayvan" class="w-16 h-12 sm:w-20 sm:h-15 object-contain pixelated group-hover:scale-110 transition drop-shadow-[0_4px_10px_rgba(0,0,0,0.8)]" />
+              <img id="deskCatSprite" src="" alt="Evcil Hayvan" class="w-14 h-14 sm:w-16 sm:h-16 object-contain pixelated group-hover:scale-110 transition drop-shadow-[0_4px_10px_rgba(0,0,0,0.8)]" />
               <span id="deskPetLevelBadge" class="absolute -top-1 -right-1 px-1 py-0.2 rounded-full bg-terracotta-600 text-white font-extrabold text-[8px] border border-terracotta-300 shadow">Lv.1</span>
             </div>
             <span id="catStatusPill" class="text-[8px] sm:text-[9px] px-2 py-0.5 rounded-full bg-warm-950/90 text-amber-300 border border-amber-500/40 -mt-1 font-bold shadow">🐾 Pamuk • Mırıldanıyor</span>
@@ -451,17 +448,27 @@
         <button type="button" onclick="exitFocusFullscreenMode()" class="px-2.5 py-0.5 rounded text-[10px] font-bold bg-rose-600 text-white">↙️ Tam Ekrandan Çık</button>
       </div>
 
-      <!-- BOTTOM BAR INSIDE ROOM: Clean Clustered Bar (Collapsible Pose Selector + Direct Studio Buttons) -->
-      <div id="roomBottomBar" class="relative z-10 bg-warm-950/90 backdrop-blur-md border-t border-warm-800/90 px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-1.5">
-        <div class="flex items-center gap-1 overflow-x-auto py-0.5">
-          <span class="text-[10px] font-bold text-warm-400 mr-0.5 shrink-0">✨ Poz:</span>
-          <button type="button" onclick="setAvatarAction('auto')" id="actBtnAuto" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-terracotta-600 text-white transition shrink-0">🔄 Oto</button>
-          <button type="button" onclick="setAvatarAction('writing')" id="actBtnWriting" class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-warm-800 hover:bg-warm-700 text-warm-200 transition shrink-0">✍️ Yaz</button>
-          <button type="button" onclick="setAvatarAction('pageflip')" id="actBtnPageflip" class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-warm-800 hover:bg-warm-700 text-warm-200 transition shrink-0">📖 Sayfa</button>
-          <button type="button" onclick="setAvatarAction('coffee')" id="actBtnCoffee" class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-warm-800 hover:bg-warm-700 text-warm-200 transition shrink-0">☕ Kahve</button>
-          <button type="button" onclick="setAvatarAction('thinking')" id="actBtnThinking" class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-warm-800 hover:bg-warm-700 text-warm-200 transition shrink-0">💭 Düşün</button>
-          <button type="button" onclick="setAvatarAction('break')" id="actBtnBreak" class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-warm-800 hover:bg-warm-700 text-warm-200 transition shrink-0">🙆 Esne</button>
+      <!-- POSE PICKER POPOVER: opened by the single "Poz" button in the bottom bar -->
+      <div id="posePickerPopover" class="hidden absolute left-2 right-2 sm:right-auto sm:w-80 bottom-12 z-30 rounded-xl bg-warm-950/95 backdrop-blur-md border border-warm-700 shadow-2xl p-2">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-extrabold text-amber-300">✨ Poz Seç</span>
+          <button type="button" onclick="togglePosePicker(false)" class="w-6 h-6 rounded-md bg-warm-800 text-warm-300 text-xs font-bold">✕</button>
         </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" onclick="setAvatarAction('auto'); togglePosePicker(false)" id="actBtnAuto" class="py-2 rounded-lg text-[11px] font-bold bg-terracotta-600 text-white transition">🔄 Oto</button>
+          <button type="button" onclick="setAvatarAction('writing'); togglePosePicker(false)" id="actBtnWriting" class="py-2 rounded-lg text-[11px] font-semibold bg-warm-800 hover:bg-warm-700 text-warm-200 transition">✍️ Yaz</button>
+          <button type="button" onclick="setAvatarAction('pageflip'); togglePosePicker(false)" id="actBtnPageflip" class="py-2 rounded-lg text-[11px] font-semibold bg-warm-800 hover:bg-warm-700 text-warm-200 transition">📖 Sayfa Çevir</button>
+          <button type="button" onclick="setAvatarAction('coffee'); togglePosePicker(false)" id="actBtnCoffee" class="py-2 rounded-lg text-[11px] font-semibold bg-warm-800 hover:bg-warm-700 text-warm-200 transition">☕ Kahve İç</button>
+          <button type="button" onclick="setAvatarAction('thinking'); togglePosePicker(false)" id="actBtnThinking" class="py-2 rounded-lg text-[11px] font-semibold bg-warm-800 hover:bg-warm-700 text-warm-200 transition">💭 Düşün</button>
+          <button type="button" onclick="setAvatarAction('break'); togglePosePicker(false)" id="actBtnBreak" class="py-2 rounded-lg text-[11px] font-semibold bg-warm-800 hover:bg-warm-700 text-warm-200 transition">🙆 Esne</button>
+        </div>
+      </div>
+
+      <!-- BOTTOM BAR INSIDE ROOM: Poz button (opens the picker) + pet / avatar shortcuts -->
+      <div id="roomBottomBar" class="relative z-10 bg-warm-950/90 backdrop-blur-md border-t border-warm-800/90 px-2.5 py-1.5 flex items-center justify-between gap-1.5">
+        <button type="button" onclick="togglePosePicker()" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-warm-800 hover:bg-warm-700 text-warm-100 border border-warm-700 flex items-center gap-1 shrink-0">
+          <span>✨</span><span>Poz:</span><span id="posePickerCurrentLabel" class="text-terracotta-300">🔄 Oto</span>
+        </button>
 
         <div class="flex items-center gap-1 shrink-0">
           <button type="button" onclick="openModal('pets')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 flex items-center gap-1">
@@ -702,10 +709,10 @@
           <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
             <span>🎨</span><span>Avatar &amp; Çalışma Odası Stüdyosu</span>
           </h2>
-          <p class="text-[11px] text-warm-400">3 adımda karakterini oluştur: Temel Özellikler → Aksesuarlar → Arka Plan.</p>
+          <p class="hidden sm:block text-[11px] text-warm-400">3 adımda karakterini oluştur: Temel Özellikler → Aksesuarlar → Arka Plan.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="openModal('none')" class="px-3 py-1 rounded-lg text-xs font-bold bg-sage-600 hover:bg-sage-500 text-white">✓ Kaydet ve Odaya Dön</button>
+          <button type="button" onclick="switchMobileTab('room')" class="px-3 py-1 rounded-lg text-xs font-bold bg-sage-600 hover:bg-sage-500 text-white whitespace-nowrap">✓ Kaydet<span class="hidden sm:inline"> ve Odaya Dön</span></button>
         </div>
       </div>
 
@@ -718,28 +725,28 @@
       <div class="px-3 pt-2 pb-1 flex items-center justify-center gap-1.5 shrink-0" id="avatarWizardStepDots"></div>
 
       <div class="flex-1 min-h-0 overflow-hidden px-3 pb-2 flex flex-col">
-        <div class="flex-1 min-h-0 flex items-stretch gap-2">
+        <div class="flex-1 min-h-0 flex flex-col md:flex-row items-stretch gap-2">
 
-          <!-- LEFT: Character Preview Stage, anchored toward the left edge (not centered) -->
-          <div class="w-[34%] sm:w-[30%] shrink-0 flex flex-col gap-1 rounded-xl border border-warm-700 bg-warm-950 p-1.5 relative overflow-hidden">
+          <!-- Character Preview Stage: on top in portrait, left column on wider screens -->
+          <div class="h-[32%] md:h-auto w-full md:w-[30%] shrink-0 flex flex-col gap-1 rounded-xl border border-warm-700 bg-warm-950 p-1.5 relative overflow-hidden">
             <div class="absolute top-1 right-1 z-10 inline-flex rounded-md bg-warm-900/90 p-0.5 border border-warm-700">
               <button type="button" id="studioBtnPixel" onclick="setAvatarStyleMode('pixel')" class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-terracotta-600 text-white transition" title="Pixel Art Görünüm">👾</button>
               <button type="button" id="studioBtn2D" onclick="setAvatarStyleMode('2d')" class="px-1.5 py-0.5 rounded text-[9px] font-bold text-warm-400 hover:text-white transition" title="2D Görünüm">🎨</button>
             </div>
-            <div class="flex-1 min-h-0 w-full flex items-center justify-start relative overflow-hidden">
-              <img id="studioPreviewPixelImg" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABgCAYAAADVenpJAAABmElEQVR4nO3cLU4DQRgG4NKAw2C4AAaJJISDcAUMh8FwhR6kIUgkhgtgMDgSioUh6WYz+zPs+zyuaTo74s33TWcmu1oBAAAAAAAAAAAAAAD/1cHUD3y7Od79/Hy6+aiaw9DjpVnPPQHmJQDhBCDc6P2y7NFdunp413jWAP2oAOEEIJwAhDucewJDsy/QjwoQTgDCCUC4wftj3//9Y7MG2E8FCCcA4QQg3OD7ACdXF0MPWWeznXsGTVMBwglAOAEIt7izgKUZ+2xDBQgnAOEEINzg++Sf99dNnQW05uhuW3XnsVS7JlABwglAOAEIN/o+wNlDvyXB6+3vllb7+9ZN3fNLKkA4AQgnAOEWvw+wPr+c9HlfL097v39/fO413th3GlWAcAIQTgDCuQ8wstZ6fkkFCCcA4QQgnDXAwFrv+SUVIJwAhBOAcLMfnnedHUy9l1+rPAso1wRz9/ySChBOAMIJQDj7ACP7876Ext5XoAKEE4BwAhBOAMIJQDgBCCcA4ZrfB+i6Z08dFSCcAIQTAAAAAAAAgAX7BmyCUV/n16KkAAAAAElFTkSuQmCC" alt="Pixel Art Önizleme" class="max-w-full max-h-full object-contain pixelated drop-shadow-[0_8px_14px_rgba(0,0,0,0.6)]" />
-              <img id="studioPreview2DImg" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABgCAYAAADVenpJAAABmElEQVR4nO3cLU4DQRgG4NKAw2C4AAaJJISDcAUMh8FwhR6kIUgkhgtgMDgSioUh6WYz+zPs+zyuaTo74s33TWcmu1oBAAAAAAAAAAAAAAD/1cHUD3y7Od79/Hy6+aiaw9DjpVnPPQHmJQDhBCDc6P2y7NFdunp413jWAP2oAOEEIJwAhDucewJDsy/QjwoQTgDCCUC4wftj3//9Y7MG2E8FCCcA4QQg3OD7ACdXF0MPWWeznXsGTVMBwglAOAEIt7izgKUZ+2xDBQgnAOEEINzg++Sf99dNnQW05uhuW3XnsVS7JlABwglAOAEIN/o+wNlDvyXB6+3vllb7+9ZN3fNLKkA4AQgnAOEWvw+wPr+c9HlfL097v39/fO413th3GlWAcAIQTgDCuQ8wstZ6fkkFCCcA4QQgnDXAwFrv+SUVIJwAhBOAcLMfnnedHUy9l1+rPAso1wRz9/ySChBOAMIJQDj7ACP7876Ext5XoAKEE4BwAhBOAMIJQDgBCCcA4ZrfB+i6Z08dFSCcAIQTAAAAAAAAgAX7BmyCUV/n16KkAAAAAElFTkSuQmCC" alt="2D Önizleme" class="hidden max-w-full max-h-full object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.6)]" />
+            <div class="flex-1 min-h-0 w-full flex items-center justify-center relative overflow-hidden">
+              <img id="studioPreviewPixelImg" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABgCAYAAADVenpJAAABmElEQVR4nO3cLU4DQRgG4NKAw2C4AAaJJISDcAUMh8FwhR6kIUgkhgtgMDgSioUh6WYz+zPs+zyuaTo74s33TWcmu1oBAAAAAAAAAAAAAAD/1cHUD3y7Od79/Hy6+aiaw9DjpVnPPQHmJQDhBCDc6P2y7NFdunp413jWAP2oAOEEIJwAhDucewJDsy/QjwoQTgDCCUC4wftj3//9Y7MG2E8FCCcA4QQg3OD7ACdXF0MPWWeznXsGTVMBwglAOAEIt7izgKUZ+2xDBQgnAOEEINzg++Sf99dNnQW05uhuW3XnsVS7JlABwglAOAEIN/o+wNlDvyXB6+3vllb7+9ZN3fNLKkA4AQgnAOEWvw+wPr+c9HlfL097v39/fO413th3GlWAcAIQTgDCuQ8wstZ6fkkFCCcA4QQgnDXAwFrv+SUVIJwAhBOAcLMfnnedHUy9l1+rPAso1wRz9/ySChBOAMIJQDj7ACP7876Ext5XoAKEE4BwAhBOAMIJQDgBCCcA4ZrfB+i6Z08dFSCcAIQTAAAAAAAAgAX7BmyCUV/n16KkAAAAAElFTkSuQmCC" alt="Pixel Art Önizleme" class="h-full w-full object-contain pixelated drop-shadow-[0_8px_14px_rgba(0,0,0,0.6)]" />
+              <img id="studioPreview2DImg" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABgCAYAAADVenpJAAABmElEQVR4nO3cLU4DQRgG4NKAw2C4AAaJJISDcAUMh8FwhR6kIUgkhgtgMDgSioUh6WYz+zPs+zyuaTo74s33TWcmu1oBAAAAAAAAAAAAAAD/1cHUD3y7Od79/Hy6+aiaw9DjpVnPPQHmJQDhBCDc6P2y7NFdunp413jWAP2oAOEEIJwAhDucewJDsy/QjwoQTgDCCUC4wftj3//9Y7MG2E8FCCcA4QQg3OD7ACdXF0MPWWeznXsGTVMBwglAOAEIt7izgKUZ+2xDBQgnAOEEINzg++Sf99dNnQW05uhuW3XnsVS7JlABwglAOAEIN/o+wNlDvyXB6+3vllb7+9ZN3fNLKkA4AQgnAOEWvw+wPr+c9HlfL097v39/fO413th3GlWAcAIQTgDCuQ8wstZ6fkkFCCcA4QQgnDXAwFrv+SUVIJwAhBOAcLMfnnedHUy9l1+rPAso1wRz9/ySChBOAMIJQDj7ACP7876Ext5XoAKEE4BwAhBOAMIJQDgBCCcA4ZrfB+i6Z08dFSCcAIQTAAAAAAAAgAX7BmyCUV/n16KkAAAAAElFTkSuQmCC" alt="2D Önizleme" class="hidden h-full w-full object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.6)]" />
               <canvas id="studioPreview2DCanvas" width="380" height="270" class="hidden max-w-full max-h-full object-contain"></canvas>
             </div>
           </div>
 
-          <!-- RIGHT: Current step's arrow-stepper rows -->
-          <div class="flex-1 min-h-0 flex flex-col">
+          <!-- Current step's arrow-stepper rows (min-w-0 so long labels truncate instead of pushing ▶ off-screen) -->
+          <div class="flex-1 min-h-0 min-w-0 flex flex-col">
             <div class="flex items-center justify-between gap-2 mb-1 shrink-0">
               <span id="avatarWizardStepTitle" class="text-[11px] font-extrabold text-amber-300 truncate">Temel Özellikler</span>
               <button type="button" onclick="randomizeAvatarWizardStep()" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-dusty-600/30 hover:bg-dusty-600/50 text-dusty-200 border border-dusty-500/40 shrink-0">🎲 Rastgele</button>
             </div>
-            <div id="avatarWizardStepBody" class="flex-1 min-h-0 flex flex-col gap-1 justify-center overflow-hidden"></div>
+            <div id="avatarWizardStepBody" class="flex-1 min-h-0 min-w-0 flex flex-col gap-1 justify-center overflow-y-auto"></div>
           </div>
 
         </div>
@@ -1909,7 +1916,7 @@
         { id: 'coffee', label: '☕ Kahve Kupası' },
         { id: 'plant', label: '🪴 Sukulent' },
         { id: 'lamp', label: '💡 Masa Lambası' },
-        { id: 'cat', label: '🐱 Masa Kedisi' }
+        { id: 'cat', label: '🐾 Masadaki Evcil Hayvan' }
       ]
     };
 
@@ -1988,16 +1995,8 @@
 
     let currentAnimMode = 'auto'; // 'auto', 'writing', 'pageflip', 'coffee', 'thinking', 'break'
     let currentFrameIdx = 0;
-    let catFrameIdx = 0;
     let tickCounter = 0;
     let isFocusFullscreen = false;
-
-    const CAT_FRAMES = [
-      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABgCAYAAADVenpJAAABmElEQVR4nO3cLU4DQRgG4NKAw2C4AAaJJISDcAUMh8FwhR6kIUgkhgtgMDgSioUh6WYz+zPs+zyuaTo74s33TWcmu1oBAAAAAAAAAAAAAAD/1cHUD3y7Od79/Hy6+aiaw9DjpVnPPQHmJQDhBCDc6P2y7NFdunp413jWAP2oAOEEIJwAhDucewJDsy/QjwoQTgDCCUC4wftj3//9Y7MG2E8FCCcA4QQg3OD7ACdXF0MPWWeznXsGTVMBwglAOAEIt7izgKUZ+2xDBQgnAOEEINzg++Sf99dNnQW05uhuW3XnsVS7JlABwglAOAEIN/o+wNlDvyXB6+3vllb7+9ZN3fNLKkA4AQgnAOEWvw+wPr+c9HlfL097v39/fO413th3GlWAcAIQTgDCuQ8wstZ6fkkFCCcA4QQgnDXAwFrv+SUVIJwAhBOAcLMfnnedHUy9l1+rPAso1wRz9/ySChBOAMIJQDj7ACP7876Ext5XoAKEE4BwAhBOAMIJQDgBCCcA4ZrfB+i6Z08dFSCcAIQTAAAAAAAAgAX7BmyCUV/n16KkAAAAAElFTkSuQmCC",
-      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABgCAYAAADVenpJAAABi0lEQVR4nO3bIU4EMRQG4GUDDoPhAhgkkhAOwhUwHAbDFfYgG4JEYrgABoMjYbEwgknTzkzZ//vcJtvZij+vbzvtagUAAAAAAAAAAAAAAAAA/CcHc//g283x7ufn081H1RxaPy/NeukJsCwBCCcA4SZfL4dr9JixNXzseXqAMipAOAEIJwDhDpeeQGv2BcqoAOEEIJwAhGu+Ppb+75+aHuBvKkA4AQgnAOGa7wOcXF20fmSdzXbpGXRNBQgnAOEEIFzz/8if99dd7QP05uhu29W+hAoQTgDCCUC4vTsPsG+mPt+gAoQTgHACEG7yHuDsoWxb4PX29xJXO359flk0vtbXy1PR90vPT7TuCVSAcAIQTgDCTd4DDNfkucf3pvVdyVoqQDgBCCcA4bwLaOz98blq/Nz3GFSAcAIQTgDC6QEaG96LGPYEvd1VVAHCCUA4AQi3+Ho0do9g7vf5tcbOA7gXQFcEIJwAhBOAcAIQTgDCCUC47t8FlJ6zp4wKEE4AwgkAAAAAAADAHvsGyWVKx/en1JYAAAAASUVORK5CYII=",
-      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABgCAYAAADVenpJAAABiklEQVR4nO3cIU7DUBzH8bGAw2C4AAaJJISDcAUMh8FwhR1kIUgkhgtgMDgShmUjadO81/V1v8/HTbR74pt/u67tYgEAAAAAAAAAAAAAAMzV0b6/8OPudPP38/nqq2gNtfeXZjn1ApiWAMIJINzox8vdY3SfvmN43/6cAwxjAoQTQDgBhDueegG1uS4wjAkQTgDhBBCu+vFx6O/+sTkH6GYChBNAOAGEq34d4OzmqvYuy6zWU6+gaSZAOAGEE0A4AYQTQDgBhBNAuOrXyb8fb7f+C7h46v5r4P2+ewml27fm5GHd1IJNgHACCCeAcAIIJ4BwAggngHCjPxdQ+ju9dPvl5XXR9kP9vL3s9ftKmQDhBBBOAOEO7tnAQ1f72UcTIJwAwgkgnHOAkX0+v259bu3ZSRMgnADCCSBc9XOAofe87d5DuGvf1/LH1tr7CkyAcAIIJ4BwrgOM7N/7Ehp7X4EJEE4A4QQQTgDhBBBOAOEEEK756wBzu89+bkyAcAIIJwAAAAAAAIAD9gtOcD1m5jG90wAAAABJRU5ErkJggg==",
-      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABgCAYAAADVenpJAAABk0lEQVR4nO3bMU7DMBQG4FLBxsLCBVgYGRHiIFyBhcOwcIUepEKMjCxcgIWFDQlYwUOjyE6c8n/fVrVJPfx6z3Hs1QoAAAAAAAAAAAAAAAAA2CcHc//h283x9+/Pp5uPqjG0vl+ade8B0JcAhBOAcJP3y7JHDxnq4UP3MwcYRwUIJwDhBCDcYe8BtGZdYBwVIJwAhBOAcM3749jn/qmZA+ymAoQTgHACEK75OsDJ1UXrW9bZbHuPoMrU6xoqQDgBCCcA4Zo/I3/eXy9qHWBpju62VfsdSrVzAhUgnACEE4Bw/24/wL6Zu+eXVIBwAhBOAMJNPgc4exi3LPB6+7fF1V6/Pr8cdX2tr5ennd/37vklFSCcAIQTgHCTzwHKnjz39b29Pz6P+v3cexhVgHACEE4AwnkX0NjSe35JBQgnAOEEIJw5QGPluYhyTtC755dUgHACEE4AwnXvR0PnCOZ+n19raD/A0LmAuakA4QQgnACEE4BwAhBOAMIJQLjFvwsYeq6mjgoQTgDCCQAAAAAAAMA/9gM0lVCyL5rytgAAAABJRU5ErkJggg=="
-    ];
 
     // =========================================================================
     // 3. PIXEL ART PNG FRAME GENERATOR (8 KARE + UÇ UCA EKLENMİŞ SPRITE SHEET)
@@ -3209,8 +3208,12 @@
         if (el) {
           const active = b.toLowerCase() === action;
           el.className = active
-            ? 'px-2 py-1 rounded-md text-[11px] font-semibold bg-terracotta-600 text-white transition shrink-0'
-            : 'px-2 py-1 rounded-md text-[11px] font-medium bg-warm-800 hover:bg-warm-700 text-warm-200 transition shrink-0';
+            ? 'py-2 rounded-lg text-[11px] font-bold bg-terracotta-600 text-white transition'
+            : 'py-2 rounded-lg text-[11px] font-semibold bg-warm-800 hover:bg-warm-700 text-warm-200 transition';
+          if (active) {
+            const lbl = document.getElementById('posePickerCurrentLabel');
+            if (lbl) lbl.textContent = el.textContent;
+          }
         }
       });
 
@@ -3230,6 +3233,13 @@
         updateAvatarFrameDisplay();
         renderSpriteStripThumbnails();
       }
+    }
+
+    function togglePosePicker(force) {
+      const pop = document.getElementById('posePickerPopover');
+      if (!pop) return;
+      const show = typeof force === 'boolean' ? force : pop.classList.contains('hidden');
+      pop.classList.toggle('hidden', !show);
     }
 
     function petDeskCat() {
@@ -3277,9 +3287,6 @@
       if (catWidget) {
         catWidget.classList.toggle('hidden', !avatarConfig.props.includes('cat'));
       }
-      catFrameIdx = (catFrameIdx + 1) % CAT_FRAMES.length;
-      const catImg = document.getElementById('deskCatSprite');
-      if (catImg) catImg.src = CAT_FRAMES[catFrameIdx];
     }, 580);
 
     // =========================================================================
@@ -3313,8 +3320,8 @@
       const arrowBtn = (dir, onclick) => `<button type="button" onclick="${onclick}" class="w-6 h-6 shrink-0 rounded-full bg-warm-900 border border-warm-700 text-warm-200 text-[11px] font-bold hover:bg-terracotta-600 hover:text-white transition">${dir}</button>`;
 
       const rowWrap = (label, inner) => `
-        <div class="flex items-center gap-1.5 bg-warm-950/60 border border-warm-800 rounded-lg px-2 py-1.5">
-          <span class="text-[10px] font-bold text-warm-300 w-[64px] shrink-0 truncate">${label}</span>
+        <div class="flex items-center gap-1.5 min-w-0 bg-warm-950/60 border border-warm-800 rounded-lg px-2 py-1 md:py-1.5">
+          <span class="text-[10px] font-bold text-warm-300 w-[70px] shrink-0 truncate">${label}</span>
           ${inner}
         </div>`;
 
@@ -3442,7 +3449,7 @@
 
     function avatarWizardNext() {
       if (avatarWizardStep >= 3) {
-        openModal('none');
+        switchMobileTab('room');
         showToast('✅ Avatarın ve çalışma odan hazır!');
         return;
       }
@@ -4730,6 +4737,14 @@
     }
 
     function openModal(modalName) {
+      // On mobile the Avatar/Mağaza/Ayarlar tabs are just docked modals — closing
+      // one (✕, "Kaydet", wizard "Tamamla") would leave an empty screen, so send
+      // the user back to the room tab instead.
+      if (modalName === 'none' && ['avatarpet', 'shop', 'settings'].includes(currentMobileTab)) {
+        switchMobileTab('room');
+        return;
+      }
+      if (modalName !== 'none') togglePosePicker(false);
       const map = {
         techniques: 'modalTechniques',
         avatar: 'modalAvatar',
@@ -4843,20 +4858,6 @@
     function hideMobileSubTabBar() {
       const subBar = document.getElementById('mobileSubTabBar');
       if (subBar) { subBar.classList.add('hidden'); subBar.innerHTML = ''; }
-    }
-
-    function lockLandscapeMode() {
-      try {
-        if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        }
-        if (screen.orientation && screen.orientation.lock) {
-          screen.orientation.lock('landscape').catch(() => {});
-        }
-        showToast('📱 Yatay Tam Ekran (Landscape) modu etkinleştirildi!');
-      } catch (e) {
-        showToast('📱 Telefonunuzu yan çevirerek yatay modda kullanabilirsiniz.');
-      }
     }
 
     function showToast(msg) {
@@ -5169,191 +5170,499 @@
       };
     });
 
-    // --- REAL GEMINI-GENERATED PET PHOTOS (2-frame idle animation per species) ---
-    // Only species listed here use the real generated photos; any species NOT listed
-    // (e.g. if a future species is added without art) falls back to the original
-    // procedural canvas drawing further below, untouched.
-    const PET_PHOTO_MANIFEST = {
-      cat: { frameA: 'pets/pet_cat_a.png', frameB: 'pets/pet_cat_b.png' },
-      dog: { frameA: 'pets/pet_dog_a.png', frameB: 'pets/pet_dog_b.png' },
-      fox: { frameA: 'pets/pet_fox_a.png', frameB: 'pets/pet_fox_b.png' },
-      panda: { frameA: 'pets/pet_panda_a.png', frameB: 'pets/pet_panda_b.png' },
-      bunny: { frameA: 'pets/pet_bunny_a.png', frameB: 'pets/pet_bunny_b.png' },
-      owl: { frameA: 'pets/pet_owl_a.png', frameB: 'pets/pet_owl_b.png' },
-      penguin: { frameA: 'pets/pet_penguin_a.png', frameB: 'pets/pet_penguin_b.png' },
-      dragon: { frameA: 'pets/pet_dragon_a.png', frameB: 'pets/pet_dragon_b.png' },
-      hamster: { frameA: 'pets/pet_hamster_a.png', frameB: 'pets/pet_hamster_b.png' },
-      turtle: { frameA: 'pets/pet_turtle_a.png', frameB: 'pets/pet_turtle_b.png' }
+    // --- HAND-PLACED PIXEL-ART PETS (32x32 grid, transparent background) ---
+    // Every species is drawn pixel-by-pixel on a tiny 32x32 grid with its own
+    // multi-frame idle animation (cat licks its paw, penguin waddles, panda
+    // chews bamboo, dragon breathes fire...). Frames are played back-to-back
+    // like a flipbook; no smoothing — it's pixel art. After drawing, an auto
+    // shading pass darkens the main color's lower/right edges and an outline
+    // pass traces every shape with a dark 1px border.
+    const PET_GRID = 32;
+    const PET_PIXEL_SCALE = 4;
+    const PET_OUTLINE = '#2a1f24';
+    const PET_EYE = '#1f1a2b';
+
+    function makePetGrid() {
+      const cells = Array.from({ length: PET_GRID }, () => Array(PET_GRID).fill(null));
+      const g = {
+        cells, ox: 0, oy: 0,
+        set(x, y, c) {
+          x = Math.round(x + g.ox); y = Math.round(y + g.oy);
+          if (x >= 0 && y >= 0 && x < PET_GRID && y < PET_GRID) cells[y][x] = c;
+        },
+        get(x, y) {
+          return (x >= 0 && y >= 0 && x < PET_GRID && y < PET_GRID) ? cells[y][x] : null;
+        },
+        rect(x, y, w, h, c) {
+          for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) g.set(x + i, y + j, c);
+        },
+        // Filled ellipse tested at pixel centers (cx = 15.5 is perfectly symmetric).
+        ell(cx, cy, rx, ry, c) {
+          for (let y = Math.floor(cy - ry - 1); y <= Math.ceil(cy + ry + 1); y++) {
+            for (let x = Math.floor(cx - rx - 1); x <= Math.ceil(cx + rx + 1); x++) {
+              const dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry;
+              if (dx * dx + dy * dy <= 1) g.set(x, y, c);
+            }
+          }
+        },
+        // Filled polygon (vertex coords in grid space, tested at pixel centers).
+        poly(pts, c) {
+          const ys = pts.map(p => p[1]), xs = pts.map(p => p[0]);
+          for (let y = Math.floor(Math.min(...ys)); y <= Math.ceil(Math.max(...ys)); y++) {
+            for (let x = Math.floor(Math.min(...xs)); x <= Math.ceil(Math.max(...xs)); x++) {
+              const px = x + 0.5, py = y + 0.5;
+              let inside = false;
+              for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+                const [xi, yi] = pts[i], [xj, yj] = pts[j];
+                if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) inside = !inside;
+              }
+              if (inside) g.set(x, y, c);
+            }
+          }
+        },
+        dots(list, c, size = 1) {
+          list.forEach(([x, y]) => g.rect(x, y, size, size, c));
+        }
+      };
+      return g;
+    }
+
+    // Mirrors an x vertex across the sprite's vertical center line.
+    const petMirrorX = x => PET_GRID - x;
+    const petMirrorPts = pts => pts.map(([x, y]) => [petMirrorX(x), y]);
+
+    function petShadeHex(hex, amt) {
+      const n = parseInt(hex.slice(1), 16);
+      const f = v => Math.max(0, Math.min(255, Math.round(amt < 0 ? v * (1 + amt) : v + (255 - v) * amt)));
+      const r = f(n >> 16), gg = f((n >> 8) & 255), b = f(n & 255);
+      return '#' + ((1 << 24) | (r << 16) | (gg << 8) | b).toString(16).slice(1);
+    }
+
+    // Shared face: 2x2 eyes with a white catch-light; `blink` turns them into
+    // closed lines, `happy` into ^ ^ arcs, `look` shifts the pupils sideways.
+    function petEyes(g, f, o = {}) {
+      const y = o.y ?? 11, lx = o.lx ?? 11, rx = o.rx ?? 19, look = o.look || 0;
+      if (o.blink) {
+        g.rect(lx, y + 1, 2, 1, PET_EYE); g.rect(rx, y + 1, 2, 1, PET_EYE);
+      } else if (o.happy) {
+        g.dots([[lx, y + 1], [lx + 1, y], [rx, y], [rx + 1, y + 1]], PET_EYE);
+      } else {
+        g.rect(lx + look, y, 2, 2, PET_EYE); g.rect(rx + look, y, 2, 2, PET_EYE);
+        g.set(lx + look, y, '#ffffff'); g.set(rx + look, y, '#ffffff');
+      }
+    }
+
+    function petBlush(g, y, c = '#f59aa8', lx = 9, rx = 21) {
+      g.rect(lx, y, 2, 1, c); g.rect(rx, y, 2, 1, c);
+    }
+
+    // Each species: natural palette, head anchor (for skin accessories) and a
+    // list of frames; draw(g, P, f) paints frame f. Frames are listed in the
+    // order they play, so a sequence like [0,1,2,1] reuses drawings.
+    const PET_PIXEL_SPECIES = {
+      cat: {
+        P: { m: '#f4a259', l: '#fde6c8', a: '#f28b9a', st: '#d9793a' },
+        head: { top: 4, eyeY: 11, neck: 18 },
+        seq: [0, 1, 2, 1, 0, 3, 3, 4, 0, 5],
+        draw(g, P, f) {
+          const tails = [
+            [[22, 26], [24, 25], [25, 23], [26, 21], [26, 19], [25, 18]],
+            [[22, 26], [24, 26], [26, 25], [27, 23], [28, 21], [28, 19]],
+            [[22, 25], [23, 23], [23, 21], [24, 19], [24, 17], [25, 16]]
+          ];
+          const tail = tails[f === 1 ? 1 : (f === 2 ? 2 : 0)];
+          g.dots(tail, P.m, 2);
+          g.dots([tail[tail.length - 1]], P.st, 2);
+          g.ell(15.5, 23, 7, 6, P.m);
+          g.ell(15.5, 24, 4, 4, P.l);
+          const lick = f === 3 || f === 4;
+          g.rect(11, 27, 3, 2, P.l);
+          if (lick) g.ell(19.5, 17, 2, 1.6, P.l); else g.rect(18, 27, 3, 2, P.l);
+          // Ears (left ear twitches back on frame 5)
+          const earL = f === 5 ? [[6, 9], [7, 3], [13, 6]] : [[7, 8], [9, 2], [14, 6]];
+          g.poly(earL, P.m); g.poly(petMirrorPts([[7, 8], [9, 2], [14, 6]]), P.m);
+          g.ell(15.5, 12, 9, 7, P.m);
+          g.poly(f === 5 ? [[8, 8], [8, 5], [11, 7]] : [[9, 7], [10, 4], [12, 6]], P.a);
+          g.poly(petMirrorPts([[9, 7], [10, 4], [12, 6]]), P.a);
+          // Tabby stripes
+          g.rect(15, 5, 2, 2, P.st); g.rect(12, 6, 1, 2, P.st); g.rect(19, 6, 1, 2, P.st);
+          g.ell(15.5, 15, 3.2, 1.8, P.l);
+          g.rect(15, 14, 2, 1, P.a);
+          g.dots([[14, 16], [17, 16]], P.st);
+          g.rect(5, 14, 3, 1, '#fff7ea'); g.rect(24, 14, 3, 1, '#fff7ea');
+          petBlush(g, 14);
+          petEyes(g, f, { blink: f === 2, happy: lick });
+          if (f === 4) g.rect(18, 17, 1, 1, P.a); // tiny tongue on the paw
+        }
+      },
+
+      dog: {
+        P: { m: '#c98b4f', l: '#f6e3c8', a: '#ee6b7d', ear: '#7a4a2a' },
+        head: { top: 4, eyeY: 11, neck: 18 },
+        seq: [0, 1, 0, 1, 2, 3, 2, 3, 4, 5],
+        draw(g, P, f) {
+          const wagUp = f % 2 === 0;
+          g.dots(wagUp ? [[22, 25], [24, 23], [25, 21], [26, 19]] : [[22, 25], [24, 25], [26, 24], [27, 22]], P.m, 2);
+          g.ell(15.5, 23, 7, 6, P.m);
+          g.ell(15.5, 24, 4, 4, P.l);
+          g.rect(11, 27, 3, 2, P.l); g.rect(18, 27, 3, 2, P.l);
+          g.ell(15.5, 12, 9, 7.5, P.m);
+          // Right-eye patch
+          g.ell(20, 11.5, 2.8, 2.4, P.ear);
+          // Floppy ears (left one perks up on frame 5)
+          if (f === 5) g.poly([[7, 7], [5, 1], [11, 5]], P.ear);
+          else g.poly([[8, 5], [4, 7], [5, 15], [8, 14]], P.ear);
+          g.poly(petMirrorPts([[8, 5], [4, 7], [5, 15], [8, 14]]), P.ear);
+          g.ell(15.5, 15.2, 4.2, 2.6, P.l);
+          g.rect(14, 13, 4, 2, PET_EYE);
+          g.set(14, 13, '#5b4a5e');
+          const pant = f === 2 || f === 3;
+          if (pant) { g.rect(14, 16, 4, 1, PET_EYE); g.rect(15, 17, 2, 2, P.a); }
+          else g.dots([[15, 16], [16, 16]], PET_EYE);
+          petBlush(g, 15);
+          petEyes(g, f, { blink: f === 4, happy: pant });
+        }
+      },
+
+      fox: {
+        P: { m: '#e8743b', l: '#fff5ea', a: '#3a2622', st: '#c45a28' },
+        head: { top: 2, eyeY: 11, neck: 18 },
+        seq: [0, 1, 2, 1, 0, 3, 0, 4],
+        draw(g, P, f) {
+          const sway = [0, 1, 2, 1, 0][f] || 0;
+          g.ell(24 + sway * 0.6, 22 - sway * 0.5, 4, 6.5, P.m);
+          g.ell(24.5 + sway * 0.9, 16.5 - sway * 0.6, 2.4, 2.2, P.l);
+          g.ell(15.5, 23, 6.5, 6, P.m);
+          g.ell(15.5, 23, 3.6, 4.6, P.l);
+          g.rect(11, 27, 3, 2, P.a); g.rect(18, 27, 3, 2, P.a);
+          const tilt = f === 4 ? 1 : 0;
+          g.ox = tilt;
+          g.poly(f === 3 ? [[6, 9], [6, 1], [13, 5]] : [[7, 8], [8, 0], [14, 5]], P.m);
+          g.poly(petMirrorPts([[7, 8], [8, 0], [14, 5]]), P.m);
+          g.poly(f === 3 ? [[6, 3], [6, 1], [8, 2]] : [[7, 3], [8, 0], [10, 2]], P.a);
+          g.poly(petMirrorPts([[7, 3], [8, 0], [10, 2]]), P.a);
+          g.ell(15.5, 11.5, 8.5, 6.5, P.m);
+          g.poly([[7, 12], [15.5, 18.5], [24, 12], [22, 16], [15.5, 19], [9, 16]], P.l);
+          g.ell(11.5, 15, 3.5, 2.3, P.l); g.ell(19.5, 15, 3.5, 2.3, P.l);
+          g.rect(15, 15, 2, 1, PET_EYE);
+          petEyes(g, f, { blink: f === 2 });
+          g.ox = 0;
+        }
+      },
+
+      panda: {
+        P: { m: '#f3f2ec', l: '#ffffff', a: '#2a2a33', bam: '#6fbf4a', bamD: '#3f8a2c' },
+        head: { top: 4, eyeY: 11, neck: 18 },
+        seq: [0, 1, 2, 3, 2, 3, 1, 0, 4],
+        draw(g, P, f) {
+          g.ell(15.5, 23, 7.5, 6.5, P.m);
+          g.rect(10, 27, 4, 2, P.a); g.rect(18, 27, 4, 2, P.a);
+          // Bamboo stalk travels from lap (0/4) up to the mouth (1-3)
+          const atMouth = f >= 1 && f <= 3;
+          const by = atMouth ? 13 : 19;
+          const len = f === 3 ? 7 : 9;
+          g.rect(20, by, 2, len, P.bam);
+          g.dots([[20, by + 3], [20, by + 6]], P.bamD);
+          g.poly([[22, by], [26, by - 2], [23, by + 1]], P.bam);
+          // Black arms hugging the bamboo
+          g.ell(10, 21, 2.5, 3.5, P.a);
+          g.ell(20.5, atMouth ? 18 : 22, 2.6, 2.4, P.a);
+          g.ell(8.5, 5.5, 2.6, 2.6, P.a); g.ell(22.5, 5.5, 2.6, 2.6, P.a);
+          g.ell(15.5, 12, 9, 7, P.m);
+          g.ell(12, 11.8, 2.6, 2.2, P.a); g.ell(19, 11.8, 2.6, 2.2, P.a);
+          if (f === 4) {
+            g.rect(11, 12, 2, 1, '#ffffff'); g.rect(19, 12, 2, 1, '#ffffff');
+          } else {
+            g.rect(11, 11, 2, 2, '#ffffff'); g.rect(19, 11, 2, 2, '#ffffff');
+            g.set(12, 12, PET_EYE); g.set(19, 12, PET_EYE);
+          }
+          g.rect(15, 14, 2, 1, P.a);
+          if (f === 2) g.rect(14, 16, 4, 2, '#7a3b45'); else g.dots([[15, 16], [16, 16]], P.a);
+          petBlush(g, 15);
+          if (atMouth) g.rect(20, by, 2, 2, P.bam); // stalk tip in front of the mouth
+        }
+      },
+
+      bunny: {
+        P: { m: '#ece2d4', l: '#fffaf2', a: '#f4a3b4' },
+        head: { top: 6, eyeY: 12, neck: 19 },
+        seq: [0, 1, 0, 1, 2, 2, 0, 3, 4, 0, 5],
+        draw(g, P, f) {
+          if (f === 3) g.oy = -3;
+          g.ell(23.5, 25, 2.2, 2.2, P.l); // cotton tail
+          g.ell(15.5, 23.5, 7, 5.5, P.m);
+          g.ell(15.5, 24.5, 4, 3.5, P.l);
+          g.rect(10, 27, 4, 2, P.l); g.rect(18, 27, 4, 2, P.l);
+          // Ears: upright, right one flops over on frame 2
+          g.ell(12, 4.5, 2, 5.5, P.m); g.ell(12, 5, 0.9, 4.2, P.a);
+          if (f === 2) {
+            g.poly([[18, 8], [21, 4], [27, 6], [27, 8], [21, 8]], P.m);
+            g.poly([[21, 6], [26, 6.5], [21, 7.2]], P.a);
+          } else {
+            g.ell(19, 4.5, 2, 5.5, P.m); g.ell(19, 5, 0.9, 4.2, P.a);
+          }
+          g.ell(15.5, 13.5, 8, 6.5, P.m);
+          g.ell(15.5, 16, 3.4, 2, P.l);
+          if (f === 1) g.rect(15, 15, 2, 2, P.a); else g.rect(15, 15, 2, 1, P.a);
+          g.rect(15, 17, 2, 1, '#ffffff');
+          petBlush(g, 15, P.a, 10, 20);
+          petEyes(g, f, { y: 12, blink: f === 5, happy: f === 3 });
+          g.oy = 0;
+        }
+      },
+
+      owl: {
+        P: { m: '#8a6243', l: '#ead4ae', a: '#f2a43a', st: '#6b4a32', iris: '#f7d24a' },
+        head: { top: 4, eyeY: 11, neck: 19 },
+        seq: [0, 1, 1, 0, 2, 2, 0, 3, 0, 4, 5, 4, 0],
+        draw(g, P, f) {
+          // Wings: tucked (0-3) or raised mid-flap (4/5)
+          if (f === 4) {
+            g.poly([[8, 16], [1, 10], [3, 20], [8, 24]], P.st);
+            g.poly(petMirrorPts([[8, 16], [1, 10], [3, 20], [8, 24]]), P.st);
+          } else if (f === 5) {
+            g.poly([[8, 17], [2, 21], [5, 25], [9, 24]], P.st);
+            g.poly(petMirrorPts([[8, 17], [2, 21], [5, 25], [9, 24]]), P.st);
+          }
+          g.poly([[8, 7], [8, 2], [12, 5]], P.m); g.poly(petMirrorPts([[8, 7], [8, 2], [12, 5]]), P.m);
+          g.ell(15.5, 16.5, 9, 11, P.m);
+          g.ell(15.5, 21.5, 5.5, 6, P.l);
+          g.dots([[13, 19], [17, 19], [15, 22], [12, 23], [18, 23], [15, 25]], P.st);
+          if (f < 4) { g.ell(7.5, 20, 2, 5, P.st); g.ell(23.5, 20, 2, 5, P.st); }
+          g.ell(11.5, 11.5, 3.6, 3.6, P.l); g.ell(19.5, 11.5, 3.6, 3.6, P.l);
+          if (f === 3) {
+            g.rect(10, 11, 4, 1, P.st); g.rect(18, 11, 4, 1, P.st);
+          } else {
+            const look = f === 1 ? -1 : (f === 2 ? 1 : 0);
+            g.ell(11.5, 11.5, 2.2, 2.2, P.iris); g.ell(19.5, 11.5, 2.2, 2.2, P.iris);
+            g.rect(11 + look, 11, 2, 2, PET_EYE); g.rect(19 + look, 11, 2, 2, PET_EYE);
+            g.set(11 + look, 11, '#ffffff'); g.set(19 + look, 11, '#ffffff');
+          }
+          g.poly([[14.5, 14], [17.5, 14], [16, 17]], P.a);
+          g.rect(12, 28, 3, 1, P.a); g.rect(17, 28, 3, 1, P.a);
+        }
+      },
+
+      penguin: {
+        P: { m: '#2f3a52', l: '#f7f7f2', a: '#f4a12c' },
+        head: { top: 7, eyeY: 12, neck: 18 },
+        seq: [0, 1, 0, 1, 0, 2, 3, 2, 3, 0, 4],
+        draw(g, P, f) {
+          const wobble = f === 2 ? -1 : (f === 3 ? 1 : 0);
+          g.ox = wobble;
+          // Feet (one lifts while waddling)
+          g.rect(10, f === 2 ? 27 : 28, 4, 2, P.a); g.rect(18, f === 3 ? 27 : 28, 4, 2, P.a);
+          if (f === 1) {
+            g.poly([[8, 16], [2, 12], [4, 15], [8, 21]], P.m);
+            g.poly(petMirrorPts([[8, 16], [2, 12], [4, 15], [8, 21]]), P.m);
+          } else {
+            g.poly([[8, 15], [5, 22], [6, 25], [9, 22]], P.m);
+            g.poly(petMirrorPts([[8, 15], [5, 22], [6, 25], [9, 22]]), P.m);
+          }
+          g.ell(15.5, 17.5, 8, 10.5, P.m);
+          g.ell(15.5, 20, 5.5, 7.5, P.l);
+          g.ell(12.5, 12.5, 2.8, 2.6, P.l); g.ell(18.5, 12.5, 2.8, 2.6, P.l);
+          petEyes(g, f, { y: 12, lx: 11, rx: 19, blink: f === 4 });
+          g.rect(15, 14, 2, 1, P.a); g.rect(15, 15, 2, 1, petShadeHex(P.a, -0.2));
+          petBlush(g, 15, '#f59aa8', 10, 20);
+          g.ox = 0;
+        }
+      },
+
+      dragon: {
+        P: { m: '#5bbf6a', l: '#f6e7a0', a: '#f4e3b5', wing: '#e8718d', st: '#3e9450' },
+        head: { top: 3, eyeY: 11, neck: 18 },
+        seq: [0, 1, 2, 1, 0, 1, 2, 1, 3, 3, 4],
+        draw(g, P, f) {
+          const wing = [
+            [[9, 18], [1, 8], [4, 14], [2, 17], [6, 19]],
+            [[9, 18], [1, 13], [4, 17], [3, 21], [7, 21]],
+            [[9, 19], [2, 20], [4, 23], [4, 26], [8, 23]]
+          ][f === 1 ? 1 : (f === 2 ? 2 : 0)];
+          g.poly(wing, P.wing); g.poly(petMirrorPts(wing), P.wing);
+          g.dots([[23, 26], [25, 25], [27, 23], [28, 21]], P.m, 2);
+          g.poly([[28, 20], [31, 18], [30, 22]], P.wing);
+          g.ell(15.5, 23, 7, 6, P.m);
+          g.ell(15.5, 24, 3.6, 4.4, P.l);
+          g.dots([[14, 22], [16, 22], [14, 25], [16, 25]], petShadeHex(P.l, -0.15));
+          g.rect(10, 27, 4, 2, P.m); g.rect(18, 27, 4, 2, P.m);
+          g.poly([[9, 7], [8, 1], [12, 5]], P.a); g.poly(petMirrorPts([[9, 7], [8, 1], [12, 5]]), P.a);
+          g.ell(15.5, 12, 8.5, 7, P.m);
+          g.dots([[15, 4], [15, 3]], P.wing); g.set(16, 4, P.wing);
+          g.ell(15.5, 15.5, 4, 2.4, P.l);
+          g.dots([[14, 14], [17, 14]], P.st);
+          if (f === 3) {
+            g.rect(14, 16, 4, 2, '#7a3b45');
+            g.ell(5.5, 16.5, 2.6, 1.7, '#ffd166'); g.ell(2.5, 16, 2.2, 2, '#ff9f43'); g.dots([[0, 13], [1, 18]], '#ff5e3a');
+          }
+          petEyes(g, f, { blink: f === 4, happy: f === 3 });
+          petBlush(g, 14, '#f59aa8', 9, 21);
+        }
+      },
+
+      hamster: {
+        P: { m: '#e7a868', l: '#fff4e2', a: '#f6a5b5', seed: '#4a4552', seedL: '#d9d4c7' },
+        head: { top: 6, eyeY: 12, neck: 19 },
+        seq: [0, 1, 2, 1, 2, 3, 4, 4, 0],
+        draw(g, P, f) {
+          g.ell(9.5, 8, 2.4, 2.4, P.m); g.ell(21.5, 8, 2.4, 2.4, P.m);
+          g.ell(9.5, 8, 1.2, 1.2, P.a); g.ell(21.5, 8, 1.2, 1.2, P.a);
+          g.ell(15.5, 19, 10, 9, P.m);
+          g.ell(15.5, 22, 6, 5.5, P.l);
+          const puffed = f >= 2;
+          g.ell(10, 16, puffed ? 3.3 : 2.4, puffed ? 2.7 : 2, P.l);
+          g.ell(21, 16, puffed ? 3.3 : 2.4, puffed ? 2.7 : 2, P.l);
+          petBlush(g, 16, P.a, 8, 22);
+          g.rect(15, 15, 2, 1, P.a);
+          g.dots([[15, 16], [16, 16]], petShadeHex(P.m, -0.35));
+          // Sunflower seed held in the paws, nibbled smaller each frame
+          if (f !== 4) {
+            const sy = f === 0 ? 20 : 17, big = f < 2;
+            g.ell(15.5, sy + 2, 1.6, big ? 2.6 : 1.7, P.seed);
+            g.rect(15, sy + (big ? 1 : 2), 1, big ? 2 : 1, P.seedL);
+          }
+          g.ell(12.5, f === 0 || f === 4 ? 23 : 20, 1.6, 1.4, P.l);
+          g.ell(18.5, f === 0 || f === 4 ? 23 : 20, 1.6, 1.4, P.l);
+          g.rect(10, 27, 3, 1, P.a); g.rect(19, 27, 3, 1, P.a);
+          petEyes(g, f, { y: 12, lx: 11, rx: 19, blink: f === 3, happy: f === 4 });
+        }
+      },
+
+      turtle: {
+        P: { m: '#9ccf6a', l: '#e9d7a0', a: '#3f6b27', shell: '#5d8f3c', rim: '#c9a35a' },
+        head: { top: 14, eyeY: 18, neck: 23, side: true },
+        seq: [0, 1, 0, 1, 0, 2, 3, 3, 3, 2, 0, 4],
+        draw(g, P, f) {
+          // Side view, walking left. 0/1 = step, 2 = head halfway in, 3 = hiding, 4 = blink
+          const step = f === 1;
+          g.rect(step ? 8 : 9, 25, 3, 4, P.m); g.rect(step ? 21 : 22, 25, 3, 4, P.m);
+          g.rect(step ? 13 : 12, 26, 3, 3, petShadeHex(P.m, -0.15)); g.rect(step ? 18 : 19, 26, 3, 3, petShadeHex(P.m, -0.15));
+          g.poly([[27, 23], [31, 25], [27, 26]], P.m);
+          const headX = f === 3 ? 9 : (f === 2 ? 7 : 5);
+          if (f !== 3) {
+            g.rect(headX + 2, 21, 6, 3, P.m);
+            g.ell(headX + 1.5, 20, 4, 3.2, P.m);
+            g.rect(headX - 1, 21, 2, 1, PET_EYE); // smile
+            if (f === 4) g.rect(headX, 19, 2, 1, PET_EYE);
+            else { g.rect(headX, 18, 2, 2, PET_EYE); g.set(headX, 18, '#ffffff'); }
+            g.set(headX + 3, 21, '#f59aa8');
+          }
+          g.ell(17, 19.5, 10, 7.5, P.shell);
+          g.rect(6, 22, 22, 3, P.rim);
+          g.rect(7, 25, 20, 1, P.l);
+          g.poly([[14, 14], [20, 14], [21, 18], [17, 20], [13, 18]], P.a);
+          g.dots([[10, 18], [11, 17], [24, 18], [23, 17]], P.a, 2);
+          g.dots([[9, 23], [13, 23], [17, 23], [21, 23], [25, 23]], petShadeHex(P.rim, -0.25));
+          if (f === 3) {
+            g.rect(6, 19, 2, 2, PET_EYE); g.set(6, 19, '#ffffff'); // peeking out of the shell
+          }
+        }
+      }
     };
 
-    const petPhotoImgCache = {};   // basePath -> { img, loaded, callbacks[] }
-    const petSpriteTintCache = {}; // "species|skin|frame" -> finished tinted data URL
-    let petUiRefreshPending = false;
-
-    // Loads (once) and caches the <img> for a given photo path, calling onReady(img)
-    // immediately if already loaded, or once the load finishes.
-    function getPetPhotoImage(basePath, onReady) {
-      let entry = petPhotoImgCache[basePath];
-      if (!entry) {
-        entry = { img: new Image(), loaded: false, callbacks: [] };
-        petPhotoImgCache[basePath] = entry;
-        entry.img.onload = () => {
-          entry.loaded = true;
-          entry.callbacks.forEach(cb => cb(entry.img));
-          entry.callbacks = [];
-        };
-        entry.img.src = basePath;
+    // Skin accessories, positioned from each species' head anchor.
+    function drawPetAccessory(g, sp, skin) {
+      const h = sp.head, t = h.top, cx = h.side ? 6 : 15;
+      switch (skin.acc) {
+        case 'crown':
+          g.rect(cx - 3, t - 1, 7, 2, '#facc15');
+          g.dots([[cx - 3, t - 2], [cx, t - 3], [cx + 3, t - 2]], '#fde047');
+          g.set(cx, t - 2, '#ef4444');
+          break;
+        case 'halo':
+          g.rect(cx - 3, t - 4, 8, 1, '#fef08a');
+          g.dots([[cx - 4, t - 3], [cx + 5, t - 3]], '#fef08a');
+          break;
+        case 'bow':
+          g.poly([[cx + 3, t + 1], [cx + 7, t - 1], [cx + 7, t + 3]], '#f43f5e');
+          g.poly([[cx + 3, t + 1], [cx - 1, t - 1], [cx - 1, t + 3]], '#f43f5e');
+          g.rect(cx + 2, t, 2, 2, '#be123c');
+          break;
+        case 'visor':
+        case 'helmet':
+          g.rect(h.side ? 3 : 9, h.eyeY, h.side ? 6 : 14, 2, skin.acc === 'visor' ? '#22d3ee' : '#cbd5e1');
+          break;
+        case 'wizard':
+          g.poly([[cx - 4, t + 1], [cx + 1, t - 7], [cx + 5, t + 1]], '#4338ca');
+          g.rect(cx - 5, t, 11, 2, '#312e81');
+          g.set(cx + 1, t - 3, '#fde047');
+          break;
+        case 'scarf':
+        case 'bandana':
+          g.rect(h.side ? 5 : 9, h.neck, h.side ? 8 : 14, 2, skin.acc === 'scarf' ? '#ef4444' : '#1e293b');
+          g.rect(h.side ? 11 : 19, h.neck + 2, 2, 3, skin.acc === 'scarf' ? '#ef4444' : '#1e293b');
+          break;
+        case 'leaf':
+          g.poly([[cx, t], [cx + 4, t - 4], [cx + 2, t]], '#22c55e');
+          g.set(cx, t - 1, '#15803d');
+          break;
+        case 'flame':
+          g.ell(cx + 1, t - 2, 2, 2.5, '#f97316'); g.ell(cx + 1, t - 1.5, 1, 1.4, '#fde047');
+          break;
+        case 'eyepatch':
+          g.rect(h.side ? 4 : 18, h.eyeY - 1, 4, 4, '#111827');
+          g.rect(h.side ? 3 : 9, h.eyeY - 2, h.side ? 8 : 14, 1, '#111827');
+          break;
       }
-      if (entry.loaded) onReady(entry.img);
-      else entry.callbacks.push(onReady);
     }
 
-    // Debounced refresh so many async tint completions (e.g. rendering all 16 skin
-    // thumbnails in the shop) don't each trigger their own re-render.
-    function schedulePetUiRefresh() {
-      if (petUiRefreshPending) return;
-      petUiRefreshPending = true;
-      setTimeout(() => {
-        petUiRefreshPending = false;
-        try { updateDeskPetDisplay(); } catch (e) {}
-        const modal = document.getElementById('modalPets');
-        if (modal && !modal.classList.contains('hidden')) {
-          try { renderPetsModal(); } catch (e) {}
-        }
-      }, 60);
+    // Auto-shade: darken the main color where it borders empty space below or
+    // to the right, then outline every filled shape in a dark 1px border.
+    function finishPetGrid(g, P) {
+      const c = g.cells, shade = petShadeHex(P.m, -0.18), toShade = [];
+      for (let y = 0; y < PET_GRID; y++) for (let x = 0; x < PET_GRID; x++) {
+        if (c[y][x] === P.m && (g.get(x, y + 1) === null || g.get(x + 1, y) === null)) toShade.push([x, y]);
+      }
+      toShade.forEach(([x, y]) => { c[y][x] = shade; });
+      const outline = [];
+      for (let y = 0; y < PET_GRID; y++) for (let x = 0; x < PET_GRID; x++) {
+        if (c[y][x] !== null) continue;
+        if (g.get(x - 1, y) || g.get(x + 1, y) || g.get(x, y - 1) || g.get(x, y + 1)) outline.push([x, y]);
+      }
+      outline.forEach(([x, y]) => { c[y][x] = PET_OUTLINE; });
     }
 
-    // Draws the real photo onto a canvas and, for non-default skins, washes a tinted
-    // color overlay over it (multiply blend, low-medium alpha) so purchased skins
-    // still look visibly different from the free default, without pixel-perfect work.
-    function drawTintedPetPhoto(img, skin) {
-      const c = document.createElement('canvas');
-      c.width = img.naturalWidth || 512;
-      c.height = img.naturalHeight || 512;
-      const ctx = c.getContext('2d');
-      ctx.drawImage(img, 0, 0, c.width, c.height);
-      if (skin.id !== 'default') {
-        ctx.globalCompositeOperation = 'multiply';
-        ctx.globalAlpha = 0.32;
-        ctx.fillStyle = skin.primary;
-        ctx.fillRect(0, 0, c.width, c.height);
-        ctx.globalAlpha = 1;
-        ctx.globalCompositeOperation = 'source-over';
-      }
-      return c.toDataURL('image/png');
-    }
+    const petPixelCache = {};
 
-    function generatePetSpriteDataUrl(speciesId, skinId, animFrame = 0) {
-      const photo = PET_PHOTO_MANIFEST[speciesId];
-      if (photo) {
-        const skin = PET_SKIN_THEMES.find(s => s.id === skinId) || PET_SKIN_THEMES[0];
-        const frameKey = (animFrame % 2 === 1) ? 'frameB' : 'frameA';
-        const basePath = photo[frameKey];
-        const cacheKey = speciesId + '|' + skinId + '|' + frameKey;
-        if (petSpriteTintCache[cacheKey]) return petSpriteTintCache[cacheKey];
-        // Kick off (or reuse) the async photo load + tint; return the plain photo
-        // path immediately so callers always get something to show right away.
-        getPetPhotoImage(basePath, (img) => {
-          if (petSpriteTintCache[cacheKey]) return;
-          petSpriteTintCache[cacheKey] = drawTintedPetPhoto(img, skin);
-          schedulePetUiRefresh();
-        });
-        return basePath;
-      }
-      // --- Fallback: original procedural canvas drawing for any species without
-      //     a completed real-photo set in PET_PHOTO_MANIFEST ---
+    // Renders one animation frame to a transparent PNG data URL (cached).
+    function renderPetPixelFrame(speciesId, skinId, frameIdx) {
+      const key = speciesId + '|' + skinId + '|' + frameIdx;
+      if (petPixelCache[key]) return petPixelCache[key];
+      const sp = PET_PIXEL_SPECIES[speciesId] || PET_PIXEL_SPECIES.cat;
       const skin = PET_SKIN_THEMES.find(s => s.id === skinId) || PET_SKIN_THEMES[0];
-      const c = document.createElement('canvas');
-      c.width = 64;
-      c.height = 56;
-      const ctx = c.getContext('2d');
-      ctx.imageSmoothingEnabled = false;
+      const P = { ...sp.P };
+      if (skin.id !== 'default') {
+        P.m = skin.primary;
+        P.l = petShadeHex(skin.secondary, 0);
+      }
+      const g = makePetGrid();
+      sp.draw(g, P, frameIdx);
+      drawPetAccessory(g, sp, skin);
+      finishPetGrid(g, P);
 
-      const bounce = (animFrame % 2 === 1) ? -2 : 0;
-      const px = (x, y, w, h, col) => {
+      const s = PET_PIXEL_SCALE;
+      const cv = document.createElement('canvas');
+      cv.width = PET_GRID * s;
+      cv.height = PET_GRID * s;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      for (let x = 7; x < 25; x++) ctx.fillRect(x * s, 30 * s, s, s);
+      ctx.fillRect(9 * s, 31 * s, 14 * s, s);
+      for (let y = 0; y < PET_GRID; y++) for (let x = 0; x < PET_GRID; x++) {
+        const col = g.cells[y][x];
+        if (!col) continue;
         ctx.fillStyle = col;
-        ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
-      };
-
-      // Soft shadow under pet
-      px(16, 48, 32, 4, 'rgba(0,0,0,0.45)');
-
-      // Body
-      px(18, 28 + bounce, 28, 20, skin.primary);
-      px(22, 32 + bounce, 20, 14, skin.secondary);
-
-      // Head
-      px(16, 12 + bounce, 32, 20, skin.primary);
-      px(20, 16 + bounce, 24, 14, skin.secondary);
-
-      // Species-specific Ears / Features
-      if (speciesId === 'cat' || speciesId === 'fox') {
-        px(16, 6 + bounce, 8, 6, skin.primary);
-        px(40, 6 + bounce, 8, 6, skin.primary);
-        px(18, 8 + bounce, 4, 4, '#fda4af');
-        px(42, 8 + bounce, 4, 4, '#fda4af');
-        // Tail
-        px(46, 30 + bounce, 6, 14, skin.primary);
-      } else if (speciesId === 'dog') {
-        px(12, 14 + bounce, 5, 12, skin.primary);
-        px(47, 14 + bounce, 5, 12, skin.primary);
-      } else if (speciesId === 'bunny') {
-        px(20, 1 + bounce, 6, 12, skin.primary);
-        px(38, 1 + bounce, 6, 12, skin.primary);
-        px(22, 3 + bounce, 2, 8, '#fda4af');
-        px(40, 3 + bounce, 2, 8, '#fda4af');
-      } else if (speciesId === 'panda') {
-        px(15, 7 + bounce, 8, 7, '#0f172a');
-        px(41, 7 + bounce, 8, 7, '#0f172a');
-        px(21, 18 + bounce, 6, 6, '#0f172a');
-        px(37, 18 + bounce, 6, 6, '#0f172a');
-      } else if (speciesId === 'owl' || speciesId === 'penguin') {
-        px(13, 28 + bounce, 5, 14, skin.primary);
-        px(46, 28 + bounce, 5, 14, skin.primary);
-        px(30, 23 + bounce, 4, 4, '#f97316'); // beak
-      } else if (speciesId === 'dragon') {
-        px(18, 4 + bounce, 5, 8, '#facc15');
-        px(41, 4 + bounce, 5, 8, '#facc15');
-        px(10, 24 + bounce, 8, 12, '#fb7185'); // wings
-        px(46, 24 + bounce, 8, 12, '#fb7185');
-      } else if (speciesId === 'turtle') {
-        px(14, 24 + bounce, 36, 22, '#047857');
-        px(18, 28 + bounce, 28, 14, skin.primary);
-      } else {
-        // Hamster round ears
-        px(15, 8 + bounce, 7, 6, skin.primary);
-        px(42, 8 + bounce, 7, 6, skin.primary);
+        ctx.fillRect(x * s, y * s, s, s);
       }
+      petPixelCache[key] = cv.toDataURL('image/png');
+      return petPixelCache[key];
+    }
 
-      // Cute Eyes & Blush
-      px(23, 20 + bounce, 4, 4, '#0f172a');
-      px(37, 20 + bounce, 4, 4, '#0f172a');
-      px(24, 20 + bounce, 2, 2, '#ffffff');
-      px(38, 20 + bounce, 2, 2, '#ffffff');
-      px(20, 24 + bounce, 4, 2, '#fb7185');
-      px(40, 24 + bounce, 4, 2, '#fb7185');
-
-      // Skin Accessories (Crown, Halo, Wizard Hat, Visor, Bow, Scarf)
-      if (skin.acc === 'crown') {
-        px(24, 3 + bounce, 16, 6, '#facc15');
-        px(24, 1 + bounce, 3, 3, '#fde047');
-        px(30, 0 + bounce, 4, 4, '#ef4444');
-        px(37, 1 + bounce, 3, 3, '#fde047');
-      } else if (skin.acc === 'visor') {
-        px(20, 19 + bounce, 24, 5, '#22d3ee');
-      } else if (skin.acc === 'halo') {
-        px(22, 1 + bounce, 20, 3, '#fef08a');
-      } else if (skin.acc === 'bow') {
-        px(36, 8 + bounce, 10, 5, '#f43f5e');
-      } else if (skin.acc === 'wizard') {
-        px(20, 5 + bounce, 24, 4, '#312e81');
-        px(26, 0 + bounce, 12, 6, '#4338ca');
-      } else if (skin.acc === 'scarf') {
-        px(18, 29 + bounce, 28, 5, '#ef4444');
-        px(36, 33 + bounce, 6, 9, '#ef4444');
-      }
-
-      return c.toDataURL('image/png');
+    // animTick walks the species' frame sequence like a flipbook.
+    function generatePetSpriteDataUrl(speciesId, skinId, animTick = 0) {
+      const sp = PET_PIXEL_SPECIES[speciesId] || PET_PIXEL_SPECIES.cat;
+      const frame = sp.seq[animTick % sp.seq.length];
+      return renderPetPixelFrame(speciesId, skinId, frame);
     }
 
     function updateDeskPetDisplay() {
@@ -5374,15 +5683,13 @@
       if (previewImg) previewImg.src = spriteUrl;
     }
 
-    // Idle animation driver: alternates the desk pet between frame A/B (real photo
-    // species) or the bounce pose (procedural fallback species). Kept separate from
-    // the avatar widget's own `catFrameIdx`/580ms loop so the two systems never fight
-    // over the same frame counter.
+    // Idle animation driver: steps the desk pet through its species' pixel-art
+    // flipbook (PET_PIXEL_SPECIES[...].seq), one frame every 320ms.
     let petIdleAnimFrame = 0;
     setInterval(() => {
-      petIdleAnimFrame = petIdleAnimFrame === 0 ? 1 : 0;
+      petIdleAnimFrame++;
       updateDeskPetDisplay();
-    }, 900);
+    }, 320);
 
     function renderPetsModal() {
       updateCoinDisplays();
@@ -5396,7 +5703,7 @@
           const isSel = item.id === petState.activeSpecies;
           return `
             <button type="button" onclick="selectPetSpecies('${item.id}')" class="p-2 rounded-xl border text-left flex items-center gap-2 transition ${isSel ? 'bg-terracotta-600/40 border-dusty-400 text-white ring-1 ring-dusty-400' : 'bg-warm-950 border-warm-800 text-warm-300 hover:bg-warm-800'}">
-              <span class="text-xl">${item.icon}</span>
+              <img src="${generatePetSpriteDataUrl(item.id, d.activeSkin, 0)}" alt="${item.name}" class="w-8 h-8 shrink-0 pixelated" />
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-extrabold truncate">${idx + 1}. ${d.customName} (${item.name})</div>
                 <div class="text-[10px] text-amber-300">Lv.${d.level} • ${d.ownedSkins.length}/16 Skin</div>
