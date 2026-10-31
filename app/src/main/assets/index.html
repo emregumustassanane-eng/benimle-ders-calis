@@ -5145,7 +5145,99 @@
       };
     });
 
+    // --- REAL GEMINI-GENERATED PET PHOTOS (2-frame idle animation per species) ---
+    // Only species listed here use the real generated photos; any species NOT listed
+    // (e.g. if a future species is added without art) falls back to the original
+    // procedural canvas drawing further below, untouched.
+    const PET_PHOTO_MANIFEST = {
+      cat: { frameA: 'pets/pet_cat_a.png', frameB: 'pets/pet_cat_b.png' },
+      dog: { frameA: 'pets/pet_dog_a.png', frameB: 'pets/pet_dog_b.png' },
+      fox: { frameA: 'pets/pet_fox_a.png', frameB: 'pets/pet_fox_b.png' },
+      panda: { frameA: 'pets/pet_panda_a.png', frameB: 'pets/pet_panda_b.png' },
+      bunny: { frameA: 'pets/pet_bunny_a.png', frameB: 'pets/pet_bunny_b.png' },
+      owl: { frameA: 'pets/pet_owl_a.png', frameB: 'pets/pet_owl_b.png' },
+      penguin: { frameA: 'pets/pet_penguin_a.png', frameB: 'pets/pet_penguin_b.png' },
+      dragon: { frameA: 'pets/pet_dragon_a.png', frameB: 'pets/pet_dragon_b.png' },
+      hamster: { frameA: 'pets/pet_hamster_a.png', frameB: 'pets/pet_hamster_b.png' },
+      turtle: { frameA: 'pets/pet_turtle_a.png', frameB: 'pets/pet_turtle_b.png' }
+    };
+
+    const petPhotoImgCache = {};   // basePath -> { img, loaded, callbacks[] }
+    const petSpriteTintCache = {}; // "species|skin|frame" -> finished tinted data URL
+    let petUiRefreshPending = false;
+
+    // Loads (once) and caches the <img> for a given photo path, calling onReady(img)
+    // immediately if already loaded, or once the load finishes.
+    function getPetPhotoImage(basePath, onReady) {
+      let entry = petPhotoImgCache[basePath];
+      if (!entry) {
+        entry = { img: new Image(), loaded: false, callbacks: [] };
+        petPhotoImgCache[basePath] = entry;
+        entry.img.onload = () => {
+          entry.loaded = true;
+          entry.callbacks.forEach(cb => cb(entry.img));
+          entry.callbacks = [];
+        };
+        entry.img.src = basePath;
+      }
+      if (entry.loaded) onReady(entry.img);
+      else entry.callbacks.push(onReady);
+    }
+
+    // Debounced refresh so many async tint completions (e.g. rendering all 16 skin
+    // thumbnails in the shop) don't each trigger their own re-render.
+    function schedulePetUiRefresh() {
+      if (petUiRefreshPending) return;
+      petUiRefreshPending = true;
+      setTimeout(() => {
+        petUiRefreshPending = false;
+        try { updateDeskPetDisplay(); } catch (e) {}
+        const modal = document.getElementById('modalPets');
+        if (modal && !modal.classList.contains('hidden')) {
+          try { renderPetsModal(); } catch (e) {}
+        }
+      }, 60);
+    }
+
+    // Draws the real photo onto a canvas and, for non-default skins, washes a tinted
+    // color overlay over it (multiply blend, low-medium alpha) so purchased skins
+    // still look visibly different from the free default, without pixel-perfect work.
+    function drawTintedPetPhoto(img, skin) {
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth || 512;
+      c.height = img.naturalHeight || 512;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      if (skin.id !== 'default') {
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.globalAlpha = 0.32;
+        ctx.fillStyle = skin.primary;
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      return c.toDataURL('image/png');
+    }
+
     function generatePetSpriteDataUrl(speciesId, skinId, animFrame = 0) {
+      const photo = PET_PHOTO_MANIFEST[speciesId];
+      if (photo) {
+        const skin = PET_SKIN_THEMES.find(s => s.id === skinId) || PET_SKIN_THEMES[0];
+        const frameKey = (animFrame % 2 === 1) ? 'frameB' : 'frameA';
+        const basePath = photo[frameKey];
+        const cacheKey = speciesId + '|' + skinId + '|' + frameKey;
+        if (petSpriteTintCache[cacheKey]) return petSpriteTintCache[cacheKey];
+        // Kick off (or reuse) the async photo load + tint; return the plain photo
+        // path immediately so callers always get something to show right away.
+        getPetPhotoImage(basePath, (img) => {
+          if (petSpriteTintCache[cacheKey]) return;
+          petSpriteTintCache[cacheKey] = drawTintedPetPhoto(img, skin);
+          schedulePetUiRefresh();
+        });
+        return basePath;
+      }
+      // --- Fallback: original procedural canvas drawing for any species without
+      //     a completed real-photo set in PET_PHOTO_MANIFEST ---
       const skin = PET_SKIN_THEMES.find(s => s.id === skinId) || PET_SKIN_THEMES[0];
       const c = document.createElement('canvas');
       c.width = 64;
@@ -5243,7 +5335,7 @@
     function updateDeskPetDisplay() {
       const sp = PET_SPECIES.find(s => s.id === petState.activeSpecies) || PET_SPECIES[0];
       const pData = petState.petsData[sp.id];
-      const spriteUrl = generatePetSpriteDataUrl(sp.id, pData.activeSkin, catFrameIdx);
+      const spriteUrl = generatePetSpriteDataUrl(sp.id, pData.activeSkin, petIdleAnimFrame);
 
       const deskImg = document.getElementById('deskCatSprite');
       if (deskImg) deskImg.src = spriteUrl;
@@ -5257,6 +5349,16 @@
       const previewImg = document.getElementById('petStudioPreviewImg');
       if (previewImg) previewImg.src = spriteUrl;
     }
+
+    // Idle animation driver: alternates the desk pet between frame A/B (real photo
+    // species) or the bounce pose (procedural fallback species). Kept separate from
+    // the avatar widget's own `catFrameIdx`/580ms loop so the two systems never fight
+    // over the same frame counter.
+    let petIdleAnimFrame = 0;
+    setInterval(() => {
+      petIdleAnimFrame = petIdleAnimFrame === 0 ? 1 : 0;
+      updateDeskPetDisplay();
+    }, 900);
 
     function renderPetsModal() {
       updateCoinDisplays();

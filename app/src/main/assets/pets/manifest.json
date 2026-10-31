@@ -1,0 +1,62 @@
+[
+  {
+    "species": "cat",
+    "frameA": "pets/pet_cat_a.png",
+    "frameB": "pets/pet_cat_b.png",
+    "description": "a fluffy cream-and-orange tabby kitten, sitting, tail curled around its paws (frame B: eyes closed, blinking)"
+  },
+  {
+    "species": "dog",
+    "frameA": "pets/pet_dog_a.png",
+    "frameB": "pets/pet_dog_b.png",
+    "description": "a golden-cinnamon puppy (shiba/golden-retriever-mix look), sitting, happy expression (frame B: tongue out / mouth open slightly)"
+  },
+  {
+    "species": "fox",
+    "frameA": "pets/pet_fox_a.png",
+    "frameB": "pets/pet_fox_b.png",
+    "description": "a small red fox with white chest fur, sitting upright, fluffy tail (frame B: ears perked differently / head tilted slightly)"
+  },
+  {
+    "species": "panda",
+    "frameA": "pets/pet_panda_a.png",
+    "frameB": "pets/pet_panda_b.png",
+    "description": "a baby giant panda, sitting, hugging a small bamboo stalk (frame B: chewing bamboo, mouth open slightly)"
+  },
+  {
+    "species": "bunny",
+    "frameA": "pets/pet_bunny_a.png",
+    "frameB": "pets/pet_bunny_b.png",
+    "description": "a cream-white bunny, sitting, long ears up (frame B: one ear flopped slightly / nose twitch)"
+  },
+  {
+    "species": "owl",
+    "frameA": "pets/pet_owl_a.png",
+    "frameB": "pets/pet_owl_b.png",
+    "description": "a small brown-and-cream owl, perched, big round eyes (frame B: eyes half-closed/blinking)"
+  },
+  {
+    "species": "penguin",
+    "frameA": "pets/pet_penguin_a.png",
+    "frameB": "pets/pet_penguin_b.png",
+    "description": "a small black-and-white baby penguin chick, standing, flippers out (frame B: flippers slightly raised, as if flapping)"
+  },
+  {
+    "species": "dragon",
+    "frameA": "pets/pet_dragon_a.png",
+    "frameB": "pets/pet_dragon_b.png",
+    "description": "a tiny warm orange-red baby dragon, sitting, small friendly wings, cute not fierce (frame B: small puff of smoke/sparkle from nostrils)"
+  },
+  {
+    "species": "hamster",
+    "frameA": "pets/pet_hamster_a.png",
+    "frameB": "pets/pet_hamster_b.png",
+    "description": "a golden-brown hamster sitting up holding a sunflower seed (frame B: cheeks puffed out full)"
+  },
+  {
+    "species": "turtle",
+    "frameA": "pets/pet_turtle_a.png",
+    "frameB": "pets/pet_turtle_b.png",
+    "description": "a small green turtle with a warm-toned shell, smiling (frame B: head slightly tucked / eyes closed happily)"
+  }
+]
