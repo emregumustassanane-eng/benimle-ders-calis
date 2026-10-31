@@ -54,6 +54,9 @@ public class MainActivity extends Activity {
         );
 
         webView = new WebView(this);
+        // Same dark tone as the web splash, so there's no white/stale flash before the page paints
+        webView.setBackgroundColor(0xFF1C1712);
+        getWindow().getDecorView().setBackgroundColor(0xFF1C1712);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
