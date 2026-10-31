@@ -267,19 +267,27 @@ function roomRand(i) {
   return x - Math.floor(x);
 }
 
-// Tall (portrait) rooms get a taller window and wall items spread upward so
-// the wall doesn't sit empty; short (landscape) rooms pack everything low.
+// Rooms taller than ROOM_BASE_MAX don't stretch the wall: the extra height
+// becomes a visible ceiling on top and more floor in front of the desk, so
+// the room feels cosy (not a tall empty wall) on portrait phones.
+const ROOM_BASE_MAX = 184;
+
 function roomLayout(H) {
-  const deskY = H - 32;
-  const extra = Math.max(0, Math.min(64, deskY - 74 - 28));
-  const winTop = Math.max(4, deskY - 74 - extra);
+  const excess = Math.max(0, H - ROOM_BASE_MAX);
+  const ceil = Math.min(56, Math.round(excess * 0.5));
+  const front = excess - ceil;
+  const deskY = H - 32 - front;
+  const extra = Math.max(0, Math.min(40, deskY - 74 - 28 - ceil));
+  const winTop = Math.max(ceil + 5, deskY - 74 - extra);
   return {
-    H, deskY, floorTop: H - 40, extra,
+    H, deskY, floorTop: deskY - 8, extra, ceil, front,
+    itemBase: deskY + 31,
+    rugY: front >= 16 ? deskY + 32 + Math.round((front - 14) / 2) : H - 14,
     win: { x: 6, y: winTop, w: 46, h: deskY - 30 - winTop },
     decorBottom: deskY - 46 - Math.round(extra * 0.45),
     shelfY: deskY - 50 - Math.round(extra * 0.55),
-    lightsY: Math.max(1, winTop - 12),
-    ceilingLen: Math.max(4, winTop - 6),
+    lightsY: Math.max(ceil + 2, winTop - 12),
+    ceilingLen: Math.max(4, winTop - 6 - ceil),
     avatar: { x: 56, y: deskY - AV_DESK_ROW },
     pet: { x: 30, y: deskY - 28 },
     clock: { cx: 121, baseY: deskY + 3 }
@@ -359,6 +367,29 @@ function drawWall(ctx, L) {
   // Baseboard
   rr(ctx, 0, H - 3, ROOM_W, 3, pxShade(paint, -0.45));
   rr(ctx, 0, H - 3, ROOM_W, 1, pxShade(paint, -0.25));
+}
+
+function drawCeiling(ctx, L) {
+  if (!L.ceil) return;
+  const paint = roomItem('wallPaint', roomState.wallPaint).c;
+  const base = '#3a2c28', beam = '#2c211e', top = L.ceil;
+  rr(ctx, 0, 0, ROOM_W, top, base);
+  // Wooden boards converging toward the room's vanishing point
+  for (let y = 0; y < top; y++) {
+    const t = y / top;
+    for (let i = -7; i <= 7; i++) {
+      const x = Math.round(80 + i * 34 + (i * 18 - i * 34) * t);
+      if (x >= 0 && x < ROOM_W) rr(ctx, x, y, 1, 1, beam);
+    }
+  }
+  for (let y = 4, step = 4; y < top - 4; y += step, step += 2) rr(ctx, 0, y, ROOM_W, 1, pxShade(base, -0.12));
+  // Crown molding where the ceiling meets the wall
+  rr(ctx, 0, top - 4, ROOM_W, 4, pxShade(paint, 0.22));
+  rr(ctx, 0, top - 4, ROOM_W, 1, pxShade(paint, 0.35));
+  rr(ctx, 0, top - 1, ROOM_W, 1, pxShade(paint, -0.35));
+  ctx.globalAlpha = 0.2;
+  rr(ctx, 0, top, ROOM_W, 3, '#000');
+  ctx.globalAlpha = 1;
 }
 
 function drawFloor(ctx, L) {
@@ -984,33 +1015,49 @@ function buildRoomLayers(H) {
   const inner = { x: win.x + 3, y: win.y + 3, w: win.w - 6, h: win.h - 7 };
   drawWindowViewStatic(b, inner, roomState.window);
   drawFloor(b, L);
+  drawCeiling(b, L);
+  const hits = [];
   const rug = roomItem('rug', roomState.rug);
-  if (rug && rug.k) b.drawImage(rugSprite(rug), 80 - 38, H - 14);
+  if (rug && rug.k) {
+    const sp = rugSprite(rug);
+    b.drawImage(sp, 80 - 38, L.rugY);
+    hits.push({ cat: 'rug', sprite: sp, x: 80 - 38, y: L.rugY });
+  }
 
   // MID (drawn after window particles): frame, curtain, decor, shelf, floor items, chair
-  m.drawImage(windowFrameSprite(win), win.x, win.y);
+  // Every placed sprite is remembered as a tap target (pixel-accurate) so
+  // tapping anything in the room opens its category in the room editor.
+  const put = (ctx, cat, sp, x, y) => { ctx.drawImage(sp, x, y); hits.push({ cat, sprite: sp, x, y }); };
+  hits.push({ cat: 'window', rect: [win.x, win.y, win.w, win.h] });
+  put(m, 'window', windowFrameSprite(win), win.x, win.y);
   const cur = roomItem('curtain', roomState.curtain);
-  if (cur && cur.c) m.drawImage(curtainSprite(cur, win.h + 2), win.x - 6, win.y - 4);
+  if (cur && cur.c) put(m, 'curtain', curtainSprite(cur, win.h + 2), win.x - 6, win.y - 4);
   const dec = roomState.wallDecor;
   if (DECOR_DRAW[dec]) {
     const sp = decorSprite(dec);
-    m.drawImage(sp, 80 - Math.floor(sp.width / 2), L.decorBottom - sp.height);
+    put(m, 'wallDecor', sp, 80 - Math.floor(sp.width / 2), L.decorBottom - sp.height);
   }
-  if (roomState.shelf !== 'none') m.drawImage(shelfSprite(roomState.shelf), 108, L.shelfY - 20);
-  if (roomState.floorLeft !== 'none') m.drawImage(floorItemSprite(roomState.floorLeft), -1, H - 57);
-  if (roomState.floorRight !== 'none') m.drawImage(floorItemSprite(roomState.floorRight), ROOM_W - 21, H - 57);
-  m.drawImage(chairSprite(roomItem('chair', roomState.chair)), 58, L.deskY - 38);
-  if (roomState.ceiling && roomState.ceiling !== 'none') m.drawImage(ceilingSprite(roomState.ceiling, L.ceilingLen), 80 - 15, 0);
+  if (roomState.shelf !== 'none') put(m, 'shelf', shelfSprite(roomState.shelf), 108, L.shelfY - 20);
+  if (roomState.floorLeft !== 'none') put(m, 'floorLeft', floorItemSprite(roomState.floorLeft), -1, L.itemBase - 56);
+  if (roomState.floorRight !== 'none') put(m, 'floorRight', floorItemSprite(roomState.floorRight), ROOM_W - 21, L.itemBase - 56);
+  put(m, 'chair', chairSprite(roomItem('chair', roomState.chair)), 58, L.deskY - 38);
+  if (roomState.ceiling && roomState.ceiling !== 'none') put(m, 'ceiling', ceilingSprite(roomState.ceiling, L.ceilingLen), 80 - 15, L.ceil);
+  if (roomState.lights !== 'none') hits.push({ cat: 'lights', rect: [0, L.lightsY - 1, ROOM_W, 9] });
 
   // FRONT: desk + desk item
-  f.drawImage(deskSprites(roomItem('desk', roomState.desk)), 18, L.deskY);
-  if (roomState.deskItem !== 'none') f.drawImage(deskItemSprite(roomState.deskItem), 20, L.deskY + 3 - 34);
+  put(f, 'desk', deskSprites(roomItem('desk', roomState.desk)), 18, L.deskY);
+  if (roomState.deskItem !== 'none') put(f, 'deskItem', deskItemSprite(roomState.deskItem), 20, L.deskY + 3 - 34);
+  // Broad surfaces are only fallbacks, checked after every item
+  const fallback = [];
+  if (L.ceil) fallback.push({ cat: 'ceiling', rect: [0, 0, ROOM_W, L.ceil] });
+  fallback.push({ cat: 'floor', rect: [0, L.floorTop, ROOM_W, H - L.floorTop] });
+  fallback.push({ cat: 'wallPaint', rect: [0, 0, ROOM_W, L.floorTop] });
 
   const di = roomItem('deskItem', roomState.deskItem);
   const glow = di && di.glow ? glowCanvas(28, 0, 34, roomState.deskItem === 'lava_lamp' ? '#ff9ac0' : '#ffcf7a') : null;
   const ci = roomItem('ceiling', roomState.ceiling);
   const ceilGlow = ci && ci.glow ? glowCanvas(80, 1, 40, '#ffd890') : null;
-  roomScene.layers = { L, back, mid, front, inner, glow, ceilGlow };
+  roomScene.layers = { L, back, mid, front, inner, glow, ceilGlow, hits: hits.reverse().concat(fallback) };
 }
 
 function currentAvatarPose() {
@@ -1039,7 +1086,12 @@ function drawRoomScene() {
   if (typeof renderPetPixelCanvas === 'function') {
     const sp = PET_PIXEL_SPECIES[petState.activeSpecies] || PET_PIXEL_SPECIES.cat;
     const frame = sp.seq[petIdleAnimFrame % sp.seq.length];
-    ctx.drawImage(renderPetPixelCanvas(petState.activeSpecies, petState.petsData[petState.activeSpecies].activeSkin, frame), L.pet.x, L.pet.y);
+    const pData = petState.petsData[petState.activeSpecies];
+    const mood = typeof petMoodNow === 'function' ? petMoodNow() : 'normal';
+    const scale = typeof petGrowthScale === 'function' ? petGrowthScale(pData.level) : 1;
+    ctx.drawImage(renderPetPixelCanvas(petState.activeSpecies, pData.activeSkin, frame, mood, scale), L.pet.x, L.pet.y);
+    // A happy pet (focus session running) sends a little heart now and then
+    if (mood === 'happy' && sc.tick % 45 === 0) sc.hearts.push({ x: L.pet.x + 14, y: L.pet.y + 8, life: 12 });
   }
 
   // Desk clock (live timer)
@@ -1052,7 +1104,7 @@ function drawRoomScene() {
   }
 
   if (glow) ctx.drawImage(glow, 28 - 34, L.deskY - 24 - 34);
-  if (ceilGlow) ctx.drawImage(ceilGlow, 80 - 40, L.ceilingLen + 10 - 40);
+  if (ceilGlow) ctx.drawImage(ceilGlow, 80 - 40, L.ceil + L.ceilingLen + 10 - 40);
 
   // Floating hearts after petting
   sc.hearts = sc.hearts.filter(h => h.life > 0);
@@ -1107,19 +1159,43 @@ function invalidateRoomScene() {
   if (typeof roomEditorPreviewDraw === 'function') roomEditorPreviewDraw();
 }
 
-// Canvas is drawn with object-fit: cover semantics (it already matches the
-// host's aspect), so CSS px -> art px is a plain ratio.
+function spriteHit(sp, x, y) {
+  const px = Math.floor(x), py = Math.floor(y);
+  if (px < 0 || py < 0 || px >= sp.width || py >= sp.height) return false;
+  return sp.getContext('2d').getImageData(px, py, 1, 1).data[3] > 0;
+}
+
+const ROOM_CAT_LABELS = { wallPaint: 'Duvar', floor: 'Zemin', rug: 'Halı', window: 'Pencere', curtain: 'Perde', wallDecor: 'Duvar Süsü', shelf: 'Raf', lights: 'Işıklar', ceiling: 'Tavan', floorLeft: 'Sol Köşe', floorRight: 'Sağ Köşe', chair: 'Sandalye', desk: 'Masa', deskItem: 'Masa Objesi', clock: 'Masa Saati' };
+
+// The canvas already matches the host's aspect, so CSS px -> art px is a plain ratio.
 function onRoomSceneTap(e) {
   const cv = roomScene.canvas, rect = cv.getBoundingClientRect();
   const x = (e.clientX - rect.left) / rect.width * ROOM_W;
   const y = (e.clientY - rect.top) / rect.height * roomScene.H;
-  const L = roomScene.layers && roomScene.layers.L;
-  if (!L) return;
+  const ly = roomScene.layers;
+  if (!ly) return;
+  const L = ly.L;
   if (x >= L.pet.x + 4 && x <= L.pet.x + 28 && y >= L.pet.y + 4 && y <= L.pet.y + 31) {
     roomScene.hearts.push({ x: Math.round(L.pet.x + 14), y: L.pet.y + 4, life: 12 });
     if (typeof petDeskCat === 'function') petDeskCat();
-  } else if (x >= L.clock.cx - 17 && x <= L.clock.cx + 17 && y >= L.clock.baseY - 30 && y <= L.clock.baseY + 2) {
-    if (typeof openRoomEditor === 'function') openRoomEditor('clock');
+    return;
+  }
+  const fp = typeof getDeskClockFootprint === 'function' ? getDeskClockFootprint(roomState.clock) : { w: 32, h: 24 };
+  if (x >= L.clock.cx - fp.w / 2 - 1 && x <= L.clock.cx + fp.w / 2 + 1 && y >= L.clock.baseY - fp.h - 1 && y <= L.clock.baseY + 1) {
+    openRoomEditor('clock');
+    return;
+  }
+  const av = buildAvatarLayers(avatarConfig, currentAvatarPose(), false);
+  if (spriteHit(av.front, x - L.avatar.x, y - L.avatar.y) || spriteHit(av.body, x - L.avatar.x, y - L.avatar.y)) {
+    if (typeof openModal === 'function') openModal('avatar');
+    return;
+  }
+  const hit = ly.hits.find(h => h.rect
+    ? (x >= h.rect[0] && x < h.rect[0] + h.rect[2] && y >= h.rect[1] && y < h.rect[1] + h.rect[3])
+    : spriteHit(h.sprite, x - h.x, y - h.y));
+  if (hit) {
+    if (typeof showToast === 'function') showToast('🛋️ ' + (ROOM_CAT_LABELS[hit.cat] || 'Oda') + ' düzenleniyor');
+    openRoomEditor(hit.cat);
   }
 }
 
@@ -1229,7 +1305,8 @@ function openRoomEditor(cat) {
 
 function closeRoomEditor() {
   revertRoomTrial();
-  openModal('none');
+  if (typeof switchMobileTab === 'function' && typeof currentMobileTab !== 'undefined' && currentMobileTab !== 'room' && currentMobileTab !== 'study') switchMobileTab('room');
+  else openModal('none');
 }
 
 function revertRoomTrial() {
@@ -1324,6 +1401,7 @@ function pickRoomItem(catKey, id) {
     invalidateRoomScene();
     renderRoomEditor();
     if (typeof updateStudioPreview === 'function') updateStudioPreview();
+    if (typeof achTrack === 'function') achTrack('roomEdits');
     return;
   }
   // Not owned yet: try it on in the preview and offer to buy
@@ -1354,6 +1432,7 @@ function buyRoomTrialItem() {
   }
   roomState.owned.push(t.cat + ':' + t.item.id);
   roomEditorTrial = null;
+  if (typeof achTrack === 'function') { achTrack('roomBuys'); achTrack('roomEdits'); }
   saveRoomState();
   invalidateRoomScene();
   if (typeof playSoftChime === 'function') playSoftChime(783.99, 0.18);

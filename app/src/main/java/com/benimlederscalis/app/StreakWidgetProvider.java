@@ -6,7 +6,12 @@ import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.view.View;
+
+import java.io.File;
 import android.widget.RemoteViews;
 
 import java.text.SimpleDateFormat;
@@ -14,6 +19,8 @@ import java.util.Calendar;
 import java.util.Locale;
 
 public class StreakWidgetProvider extends AppWidgetProvider {
+    public static final String PET_NORMAL_FILE = "widget_pet_normal.png";
+    public static final String PET_SAD_FILE = "widget_pet_sad.png";
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
@@ -49,6 +56,23 @@ public class StreakWidgetProvider extends AppWidgetProvider {
         views.setTextViewText(R.id.widgetStreakStatus, studiedToday ? "Bugün tamamlandı!" : (days > 0 ? "Bugün henüz çalışmadın" : "Çalışmaya başla!"));
         int flameColor = studiedToday ? Color.parseColor("#F59E0B") : Color.parseColor("#9A8F82");
         views.setInt(R.id.widgetStreakFlame, "setColorFilter", flameColor);
+
+        // Current pet: happy after studying today, sad while today is still empty
+        File petFile = new File(context.getFilesDir(), studiedToday ? PET_NORMAL_FILE : PET_SAD_FILE);
+        if (!petFile.exists()) petFile = new File(context.getFilesDir(), PET_NORMAL_FILE);
+        Bitmap pet = petFile.exists() ? BitmapFactory.decodeFile(petFile.getAbsolutePath()) : null;
+        if (pet != null) {
+            views.setImageViewBitmap(R.id.widgetPetImage, pet);
+            views.setViewVisibility(R.id.widgetPetImage, View.VISIBLE);
+        } else {
+            views.setViewVisibility(R.id.widgetPetImage, View.GONE);
+        }
+        String petName = prefs.getString("pet_name", null);
+        if (petName != null && !petName.isEmpty()) {
+            views.setTextViewText(R.id.widgetStreakStatus, studiedToday
+                ? petName + " çok mutlu! ✓"
+                : (days > 0 ? petName + " seni bekliyor…" : petName + " ile çalışmaya başla!"));
+        }
 
         Intent launchIntent = new Intent(context, MainActivity.class);
         PendingIntent pendingIntent = PendingIntent.getActivity(

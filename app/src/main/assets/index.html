@@ -98,6 +98,8 @@
       display: none !important;
     }
     body.focus-fullscreen #mainWorkspaceGrid { padding-bottom: 0 !important; }
+    #focusMiniControls { display: none; }
+    body.focus-fullscreen #focusMiniControls { display: flex; }
     #appSplash {
       position: fixed; inset: 0; z-index: 100; background: #1C1712;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
@@ -178,7 +180,7 @@
 
       /* Dock modals between the header and the bottom tab bar instead of a full-screen takeover */
       #modalTechniques, #modalAvatar, #modalGuide, #modalQuiz, #modalGames,
-      #modalMusic, #modalRoomUpgrade, #modalPets, #modalSchedule, #modalStreak {
+      #modalMusic, #modalRoomUpgrade, #modalPets, #modalSchedule, #modalStreak, #modalAchievements {
         top: 80px !important;
         bottom: 68px !important;
         left: 0 !important;
@@ -187,7 +189,7 @@
         padding: 6px !important;
       }
       #modalTechniques > div, #modalAvatar > div, #modalGuide > div, #modalQuiz > div, #modalGames > div,
-      #modalMusic > div, #modalRoomUpgrade > div, #modalPets > div, #modalSchedule > div, #modalStreak > div {
+      #modalMusic > div, #modalRoomUpgrade > div, #modalPets > div, #modalSchedule > div, #modalStreak > div, #modalAchievements > div {
         max-height: 100% !important;
         height: 100%;
       }
@@ -246,6 +248,8 @@
       <button type="button" onclick="openModal('streak')" class="px-2 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-[11px] font-extrabold flex items-center gap-1 transition" title="Duolingo Tarzı Çalışma Zinciri (28 Özel Görsel)">
         <span>🔥</span><span id="headerStreakCount">7 Gün</span>
       </button>
+
+      <button type="button" onclick="openModal('achievements')" class="px-1.5 py-1 rounded-xl bg-yellow-500/15 hover:bg-yellow-500/25 border border-yellow-500/40 text-[12px] leading-none" title="Başarımlar">🏆</button>
 
       <!-- Unlimited Coin System Pill (Test Mode) -->
       <div class="flex items-center bg-yellow-500/15 border border-yellow-500/40 rounded-xl px-2 py-0.5 text-[11px] font-extrabold text-yellow-300 gap-1" title="Test için Sınırsız Altın Sistemi Aktif">
@@ -319,10 +323,14 @@
         </div>
       </div>
 
-      <!-- Leave fullscreen focus mode -->
-      <button type="button" id="exitFocusFullscreenBtn" onclick="exitFocusFullscreenMode()" class="hidden absolute top-2 right-2 z-20 px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-warm-950/80 hover:bg-warm-800 text-warm-200 border border-warm-700/70 shadow-lg items-center gap-1 transition">
-        <span>↙️</span><span>Menüyü Göster</span>
-      </button>
+      <!-- Focus mode controls: pause / finish / show menu -->
+      <div id="focusMiniControls" class="absolute top-2 right-2 z-20 items-center gap-1">
+        <button type="button" id="focusPauseBtn" onclick="toggleTimerStartPause()" class="px-2 py-1 rounded-xl text-[11px] font-extrabold bg-warm-950/80 hover:bg-warm-800 text-warm-200 border border-warm-700/70 shadow-lg">⏸️</button>
+        <button type="button" onclick="requestFinishSession()" class="px-2 py-1 rounded-xl text-[11px] font-extrabold bg-warm-950/80 hover:bg-warm-800 text-rose-300 border border-warm-700/70 shadow-lg" title="Seansı Bitir">⏹</button>
+        <button type="button" id="exitFocusFullscreenBtn" onclick="exitFocusFullscreenMode()" class="hidden px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-warm-950/80 hover:bg-warm-800 text-warm-200 border border-warm-700/70 shadow-lg items-center gap-1 transition">
+          <span>↙️</span><span>Menüyü Göster</span>
+        </button>
+      </div>
 
       <!-- POSE PICKER POPOVER: opened by the single "Poz" button in the bottom bar -->
       <div id="posePickerPopover" class="hidden absolute left-2 right-2 sm:right-auto sm:w-80 bottom-12 z-30 rounded-xl bg-warm-950/95 backdrop-blur-md border border-warm-700 shadow-2xl p-2">
@@ -345,10 +353,12 @@
         <button type="button" id="roomStartBtn" onclick="toggleTimerStartPause()" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-sage-600 hover:bg-sage-500 text-white flex items-center gap-1 shrink-0">
           <span>▶️</span><span>Başla</span>
         </button>
+        <button type="button" id="roomFinishBtn" onclick="requestFinishSession()" class="hidden px-2 py-1.5 rounded-lg text-[11px] font-extrabold bg-rose-600/30 hover:bg-rose-600/50 text-rose-200 border border-rose-500/40 shrink-0" title="Seansı Bitir">⏹</button>
         <button type="button" onclick="togglePosePicker()" class="px-2 py-1.5 rounded-lg text-[10px] font-bold bg-warm-800 hover:bg-warm-700 text-warm-100 border border-warm-700 flex items-center gap-1 min-w-0">
           <span>✨</span><span id="posePickerCurrentLabel" class="truncate">🔄 Oto</span>
         </button>
         <div class="flex-1"></div>
+        <button type="button" onclick="enterFocusFullscreenMode()" class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-warm-800 hover:bg-warm-700 text-warm-100 border border-warm-700 shrink-0" title="Tam Ekran Odak">⛶</button>
         <button type="button" onclick="openRoomEditor()" class="px-2 py-1.5 rounded-lg text-[10px] font-bold bg-terracotta-600/30 hover:bg-terracotta-600/50 text-terracotta-200 border border-terracotta-500/40 flex items-center gap-1 shrink-0">
           <span>🛋️</span><span>Oda</span>
         </button>
@@ -408,6 +418,7 @@
               <span id="timerStartPauseLabel">Sayacı Başlat</span>
             </button>
             <div class="flex items-center gap-1">
+              <button type="button" onclick="requestFinishSession()" class="p-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 text-rose-300 border border-rose-500/40 text-xs transition" title="Seansı Bitir">⏹</button>
               <button type="button" onclick="resetCurrentTimer()" class="p-2 rounded-xl bg-warm-800 hover:bg-warm-700 text-warm-300 border border-warm-700 text-xs transition" title="Sayacı Sıfırla">🔄</button>
               <button type="button" onclick="switchTimerPhase()" class="px-2 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[10px] font-bold transition" title="Molaya Geç">
                 ☕ Mola
@@ -493,11 +504,16 @@
             <span class="text-[11px] font-bold text-warm-200">📌 Oturum Çalışma Hedeflerin</span>
             <span id="goalCountBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-warm-800 text-warm-300">1/3 Tamamlandı</span>
           </div>
-          <div id="studyGoalsList" class="space-y-1 max-h-[68px] overflow-y-auto pr-1 text-xs"></div>
+          <div id="studyGoalsList" class="space-y-1 max-h-[120px] overflow-y-auto pr-1 text-xs"></div>
           <form onsubmit="addStudyGoal(event)" class="mt-1.5 flex items-center gap-1.5">
+            <select id="newGoalSubject" class="w-24 shrink-0 bg-warm-950 border border-warm-800 rounded-lg px-1 py-1 text-[11px] text-warm-100"></select>
             <input type="text" id="newGoalInput" placeholder="Yeni ders/konu hedefi ekle..." class="flex-1 bg-warm-950 border border-warm-800 rounded-lg px-2 py-1 text-xs text-warm-100 placeholder-warm-500 focus:outline-none focus:border-terracotta-500" />
             <button type="submit" class="px-2.5 py-1 rounded-lg bg-terracotta-600 hover:bg-terracotta-500 text-white text-xs font-semibold shrink-0">+ Ekle</button>
           </form>
+          <div class="mt-2 flex items-center justify-between">
+            <span class="text-[11px] font-bold text-warm-200">📓 Seans Notların</span>
+          </div>
+          <div id="sessionLogList" class="mt-1 space-y-1 max-h-[160px] overflow-y-auto pr-1"></div>
         </div>
       </div>
 
@@ -604,7 +620,7 @@
         <div class="flex-1 min-h-0 flex flex-col md:flex-row items-stretch gap-2">
 
           <!-- Character Preview Stage: on top in portrait, left column on wider screens -->
-          <div class="h-[32%] md:h-auto w-full md:w-[30%] shrink-0 flex flex-col gap-1 rounded-xl border border-warm-700 bg-warm-950 p-1.5 relative overflow-hidden">
+          <div class="h-[24%] md:h-auto w-full md:w-[30%] shrink-0 flex flex-col gap-1 rounded-xl border border-warm-700 bg-warm-950 p-1.5 relative overflow-hidden">
             <div class="flex-1 min-h-0 w-full flex items-center justify-center relative overflow-hidden">
               <canvas id="studioPreviewCanvas" width="72" height="58" class="h-full max-w-full pixelated object-contain"></canvas>
             </div>
@@ -616,7 +632,7 @@
               <span id="avatarWizardStepTitle" class="text-[11px] font-extrabold text-amber-300 truncate">Temel Özellikler</span>
               <button type="button" onclick="randomizeAvatarWizardStep()" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-dusty-600/30 hover:bg-dusty-600/50 text-dusty-200 border border-dusty-500/40 shrink-0">🎲 Rastgele</button>
             </div>
-            <div id="avatarWizardStepBody" class="flex-1 min-h-0 min-w-0 flex flex-col gap-1 justify-center overflow-y-auto"></div>
+            <div id="avatarWizardStepBody" class="flex-1 min-h-0 min-w-0 flex flex-col gap-0.5 md:gap-1 justify-center overflow-y-auto"></div>
           </div>
 
         </div>
@@ -891,9 +907,9 @@
 
             <!-- Feed / Play / Train Buttons -->
             <div class="grid grid-cols-3 gap-1.5 pt-1">
-              <button type="button" onclick="interactWithPet('feed')" class="py-1.5 rounded-xl bg-sage-600/25 hover:bg-sage-600/40 border border-sage-500/40 text-sage-200 text-[11px] font-bold">🍎 Besle (+25 XP)</button>
-              <button type="button" onclick="interactWithPet('play')" class="py-1.5 rounded-xl bg-sky-600/25 hover:bg-sky-600/40 border border-sky-500/40 text-sky-200 text-[11px] font-bold">🧶 Oyun Oyna (+35 XP)</button>
-              <button type="button" onclick="interactWithPet('train')" class="py-1.5 rounded-xl bg-dusty-600/25 hover:bg-dusty-600/40 border border-dusty-500/40 text-dusty-200 text-[11px] font-bold">🎓 Eğit (+50 XP)</button>
+              <button type="button" onclick="interactWithPet('feed')" class="py-1.5 rounded-xl bg-sage-600/25 hover:bg-sage-600/40 border border-sage-500/40 text-sage-200 text-[11px] font-bold">🍎 Besle</button>
+              <button type="button" onclick="interactWithPet('play')" class="py-1.5 rounded-xl bg-sky-600/25 hover:bg-sky-600/40 border border-sky-500/40 text-sky-200 text-[11px] font-bold">🧶 Oyna</button>
+              <button type="button" onclick="interactWithPet('train')" class="py-1.5 rounded-xl bg-dusty-600/25 hover:bg-dusty-600/40 border border-dusty-500/40 text-dusty-200 text-[11px] font-bold">🎓 Eğit</button>
             </div>
           </div>
         </div>
@@ -1060,6 +1076,31 @@
     </div>
   </div>
 
+  <!-- MODAL 11: BAŞARIMLAR (js/achievements.js) -->
+  <div id="modalAchievements" class="fixed inset-0 z-40 hidden bg-warm-950/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
+    <div class="compact-modal-box bg-warm-900 border border-warm-700 rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-3 py-2 bg-warm-950/90 border-b border-warm-800 flex items-center justify-between gap-2 shrink-0">
+        <h2 class="text-sm font-extrabold text-white flex items-center gap-2"><span>🏆</span><span>Başarımlar</span>
+          <span id="achievementsSummary" class="px-2 py-0.5 rounded-full bg-yellow-500/15 border border-yellow-500/40 text-[10px] text-yellow-300">0 / 0</span></h2>
+        <button type="button" onclick="openModal('none')" class="w-8 h-8 rounded-lg bg-warm-800 hover:bg-warm-700 text-warm-300 font-bold text-sm">✕</button>
+      </div>
+      <div id="achievementsBody" class="flex-1 min-h-0 flex flex-col gap-2 p-2"></div>
+    </div>
+  </div>
+
+  <!-- Finish-early confirmation (shown above everything, also in focus mode) -->
+  <div id="finishConfirmDialog" class="hidden fixed inset-0 z-[90] bg-warm-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl border border-warm-700 bg-warm-900 shadow-2xl p-4 text-center space-y-3">
+      <div class="text-3xl">⏳</div>
+      <div class="text-sm font-extrabold text-white">Seansı bitirmek istiyor musun?</div>
+      <p id="finishConfirmText" class="text-xs text-warm-300">Bitmesine biraz daha var.</p>
+      <div class="flex gap-2 justify-center">
+        <button type="button" onclick="closeFinishConfirm()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-sage-600 hover:bg-sage-500 text-white">💪 Devam Et</button>
+        <button type="button" onclick="closeFinishConfirm(); finishSessionNow(false)" class="px-4 py-2 rounded-xl text-xs font-bold bg-warm-800 hover:bg-warm-700 text-rose-300 border border-warm-700">⏹ Yine de Bitir</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toastBanner" class="fixed bottom-3 right-3 z-50 hidden bg-warm-900/95 border border-terracotta-500/60 text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2">
     <span id="toastIcon">✨</span>
@@ -1071,6 +1112,9 @@
   <script src="js/desk_clocks.js"></script>
   <script src="js/pixel_room.js"></script>
   <script src="js/break_games.js"></script>
+  <script src="js/native_bridge.js"></script>
+  <script src="js/achievements.js"></script>
+  <script src="js/study_log.js"></script>
   <script>
     // =========================================================================
     // 1. 10 BİLİMSEL ÇALIŞMA TEKNİĞİ VERİTABANI (POMODORO + 9 FARKLI TEKNİK)
@@ -1308,6 +1352,7 @@
         { id: 'cat', label: '🐾 Masadaki Evcil Hayvan' }
       ]
     };
+    extendAvatarOptions(AVATAR_OPTIONS);
 
     // =========================================================================
     // 2.b "STARDEW VALLEY" STYLE 3-STEP AVATAR WIZARD STATE
@@ -1327,6 +1372,7 @@
         { field: 'gender', list: 'genders', label: 'Cinsiyet' },
         { field: 'skin', list: 'skins', label: 'Ten Rengi', swatch: 'hex' },
         { field: 'eye', list: 'eyes', label: 'Göz Rengi', swatch: 'hex' },
+        { field: 'eyeShape', list: 'eyeShapes', label: 'Göz Şekli' },
         { field: 'hairStyle', list: 'hairStyles', label: 'Saç Modeli' },
         { field: 'hairColor', list: 'hairColors', label: 'Saç Rengi', swatch: 'hex' },
         { field: 'outfitStyle', list: 'outfitStyles', label: 'Kıyafet' },
@@ -1344,6 +1390,7 @@
       gender: 'female',
       skin: 'wheat',
       eye: 'brown',
+      eyeShape: 'round',
       hairStyle: 'long_wave',
       hairColor: 'brown',
       outfitStyle: 'hoodie',
@@ -1511,7 +1558,7 @@
       const arrowBtn = (dir, onclick) => `<button type="button" onclick="${onclick}" class="w-6 h-6 shrink-0 rounded-full bg-warm-900 border border-warm-700 text-warm-200 text-[11px] font-bold hover:bg-terracotta-600 hover:text-white transition">${dir}</button>`;
 
       const rowWrap = (label, inner) => `
-        <div class="flex items-center gap-1.5 min-w-0 bg-warm-950/60 border border-warm-800 rounded-lg px-2 py-1 md:py-1.5">
+        <div class="flex items-center gap-1.5 min-w-0 bg-warm-950/60 border border-warm-800 rounded-lg px-2 py-0.5 md:py-1.5">
           <span class="text-[10px] font-bold text-warm-300 w-[70px] shrink-0 truncate">${label}</span>
           ${inner}
         </div>`;
@@ -1537,6 +1584,7 @@
 
     function updateAvatarProp(key, val) {
       avatarConfig[key] = val;
+      if (typeof achTrack === 'function') achTrack('avatarEdits');
       saveStateToStorage();
       rebuildAllAvatarAssets();
       renderAvatarCustomizerControls();
@@ -1547,6 +1595,7 @@
       avatarConfig.gender = pick(AVATAR_OPTIONS.genders);
       avatarConfig.skin = pick(AVATAR_OPTIONS.skins);
       avatarConfig.eye = pick(AVATAR_OPTIONS.eyes);
+      avatarConfig.eyeShape = pick(AVATAR_OPTIONS.eyeShapes);
       avatarConfig.hairStyle = pick(AVATAR_OPTIONS.hairStyles);
       avatarConfig.hairColor = pick(AVATAR_OPTIONS.hairColors);
       avatarConfig.outfitStyle = pick(AVATAR_OPTIONS.outfitStyles);
@@ -1755,7 +1804,11 @@
       }
 
       const roomStartBtn = document.getElementById('roomStartBtn');
-      if (roomStartBtn) roomStartBtn.innerHTML = timerState.running ? '<span>⏸️</span><span>Duraklat</span>' : '<span>▶️</span><span>Başla</span>';
+      if (roomStartBtn) roomStartBtn.innerHTML = timerState.running ? '<span>⏸️</span><span>Duraklat</span>' : (sessionInProgress() ? '<span>▶️</span><span>Devam</span>' : '<span>▶️</span><span>Başla</span>');
+      const roomFinishBtn = document.getElementById('roomFinishBtn');
+      if (roomFinishBtn) roomFinishBtn.classList.toggle('hidden', !sessionInProgress());
+      const focusPauseBtn = document.getElementById('focusPauseBtn');
+      if (focusPauseBtn) focusPauseBtn.textContent = timerState.running ? '⏸️' : '▶️';
 
       const startBtn = document.getElementById('timerStartPauseBtn');
       const startIcon = document.getElementById('timerStartPauseIcon');
@@ -1799,6 +1852,8 @@
           timerState.remainingSec--;
           if (timerState.phase === 'work' && timerState.remainingSec % 60 === 0) {
             timerState.totalStudiedMin++;
+            petGainFocusXp(1);
+            if (typeof achTrack === 'function') achTrack('focusMin');
           }
           updateTimerUI();
         } else {
@@ -1814,6 +1869,7 @@
         timerState.intervalId = null;
       }
       timerState.activeTechId = techId;
+      if (typeof achNoteTechnique === 'function') achNoteTechnique(techId);
       const tech = getActiveTechnique();
       timerState.phase = 'work';
       timerState.totalPhaseSec = tech.workMin * 60;
@@ -1839,6 +1895,7 @@
         clearInterval(timerState.intervalId);
         timerState.intervalId = null;
         timerState.running = false;
+        if (typeof nativeCancelTimerEnd === 'function') nativeCancelTimerEnd();
         document.getElementById('avatarBubbleText').textContent = '"Sayacı duraklattık. Hazır olduğunda kaldığımız yerden devam edelim! ☕"';
         updateTimerUI();
       } else {
@@ -1855,7 +1912,44 @@
       }
     }
 
+    function sessionInProgress() {
+      return timerState.running || timerState.remainingSec < timerState.totalPhaseSec;
+    }
+
+    // ⏹ Bitir: past 95% it simply completes; earlier asks first.
+    function requestFinishSession() {
+      if (!sessionInProgress()) { showToast('Henüz başlamış bir seans yok.'); return; }
+      const done = 1 - timerState.remainingSec / Math.max(1, timerState.totalPhaseSec);
+      if (done >= 0.95) { finishSessionNow(true); return; }
+      const what = timerState.phase === 'work' ? 'çalışmanın' : 'molanın';
+      document.getElementById('finishConfirmText').innerHTML =
+        `Bu ${what} bitmesine daha <strong class="text-amber-300">${formatTimerSeconds(timerState.remainingSec)}</strong> var. Yine de bitirmek istiyor musun?`;
+      document.getElementById('finishConfirmDialog').classList.remove('hidden');
+    }
+
+    function closeFinishConfirm() {
+      document.getElementById('finishConfirmDialog').classList.add('hidden');
+    }
+
+    function finishSessionNow(completed) {
+      if (timerState.intervalId) { clearInterval(timerState.intervalId); timerState.intervalId = null; }
+      timerState.running = false;
+      if (typeof nativeCancelTimerEnd === 'function') nativeCancelTimerEnd();
+      if (completed) { handlePhaseComplete(); return; }
+      const tech = getActiveTechnique();
+      const studiedMin = timerState.phase === 'work' ? Math.floor((timerState.totalPhaseSec - timerState.remainingSec) / 60) : 0;
+      timerState.phase = 'work';
+      timerState.totalPhaseSec = tech.workMin * 60;
+      timerState.remainingSec = timerState.totalPhaseSec;
+      setAvatarAction('auto');
+      exitFocusFullscreenMode();
+      updateTimerUI();
+      document.getElementById('avatarBubbleText').textContent = '"Seansı erken bitirdik. Hazır olduğunda yeniden başlarız! 🌿"';
+      if (studiedMin >= 1 && typeof openSessionNoteDialog === 'function') openSessionNoteDialog(studiedMin);
+    }
+
     function resetCurrentTimer() {
+      if (typeof nativeCancelTimerEnd === 'function') nativeCancelTimerEnd();
       if (timerState.intervalId) {
         clearInterval(timerState.intervalId);
         timerState.intervalId = null;
@@ -1903,7 +1997,10 @@
     function handlePhaseComplete() {
       playSoftChime(659.25, 0.25);
       const tech = getActiveTechnique();
+      if (typeof nativeCancelTimerEnd === 'function' && !document.hidden) nativeCancelTimerEnd();
       if (timerState.phase === 'work') {
+        if (typeof achOnSessionComplete === 'function') achOnSessionComplete(tech.workMin);
+        if (typeof openSessionNoteDialog === 'function') setTimeout(() => openSessionNoteDialog(tech.workMin), 1200);
         timerState.round = (timerState.round % tech.roundsBeforeLong) + 1;
         if (!streakState.studiedToday) {
           streakState.studiedToday = true;
@@ -2278,8 +2375,9 @@
 
       list.innerHTML = studyGoals.map(g => `
         <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-warm-950/70 border border-warm-800/80">
-          <label class="flex items-center gap-2 cursor-pointer truncate flex-1">
+          <label class="flex items-center gap-2 cursor-pointer truncate flex-1 min-w-0">
             <input type="checkbox" ${g.done ? 'checked' : ''} onchange="toggleStudyGoal(${g.id})" class="rounded border-warm-700 text-sage-500 focus:ring-0" />
+            ${typeof subjectChipHtml === 'function' ? subjectChipHtml(g.subject) : ''}
             <span class="${g.done ? 'line-through text-warm-500' : 'text-warm-200'} truncate">${g.text}</span>
           </label>
           <button type="button" onclick="removeStudyGoal(${g.id})" class="text-warm-500 hover:text-rose-400 text-[10px] px-1">✕</button>
@@ -2292,7 +2390,8 @@
       const inp = document.getElementById('newGoalInput');
       const val = (inp.value || '').trim();
       if (!val) return;
-      studyGoals.push({ id: Date.now(), text: val, done: false });
+      const subSel = document.getElementById('newGoalSubject');
+      studyGoals.push({ id: Date.now(), text: val, done: false, subject: subSel ? subSel.value : '' });
       inp.value = '';
       renderStudyGoals();
       saveStateToStorage();
@@ -2301,6 +2400,7 @@
     function toggleStudyGoal(id) {
       const g = studyGoals.find(x => x.id === id);
       if (g) g.done = !g.done;
+      if (g && g.done && typeof achTrack === 'function') achTrack('goalsDone');
       renderStudyGoals();
       saveStateToStorage();
     }
@@ -2315,10 +2415,6 @@
       // On mobile the Avatar/Mağaza/Ayarlar tabs are just docked modals — closing
       // one (✕, "Kaydet", wizard "Tamamla") would leave an empty screen, so send
       // the user back to the room tab instead.
-      if (modalName === 'none' && ['avatarpet', 'shop', 'settings'].includes(currentMobileTab)) {
-        switchMobileTab('room');
-        return;
-      }
       if (modalName !== 'none') togglePosePicker(false);
       const map = {
         techniques: 'modalTechniques',
@@ -2330,8 +2426,17 @@
         roomUpgrade: 'modalRoomUpgrade',
         pets: 'modalPets',
         schedule: 'modalSchedule',
-        streak: 'modalStreak'
+        streak: 'modalStreak',
+        achievements: 'modalAchievements'
       };
+      // On mobile the Avatar/Mağaza/Ayarlar tabs are docked screens: their ✕ just
+      // dismisses the info header at the top instead of leaving the screen.
+      if (modalName === 'none' && ['avatarpet', 'shop', 'settings'].includes(currentMobileTab)) {
+        const open = Object.values(map).map(id => document.getElementById(id)).find(el => el && !el.classList.contains('hidden'));
+        const header = open && open.querySelector('.compact-modal-box > div');
+        if (header) header.classList.add('hidden');
+        return;
+      }
       Object.values(map).forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
@@ -2354,6 +2459,7 @@
         if (modalName === 'pets') renderPetsModal();
         if (modalName === 'schedule') renderScheduleModal();
         if (modalName === 'streak') renderStreakModal();
+        if (modalName === 'achievements') renderAchievementsModal();
       }
     }
 
@@ -2401,7 +2507,8 @@
         renderMobileSubTabBar([
           { key: 'schedule', icon: '🔔', label: 'Bildirim & Hedef' },
           { key: 'music', icon: '🎵', label: 'Ses Ayarı' },
-          { key: 'streak', icon: '🔥', label: 'Seri' }
+          { key: 'streak', icon: '🔥', label: 'Seri' },
+          { key: 'achievements', icon: '🏆', label: 'Başarım' }
         ], mobileSettingsSub, 'settings');
         openModal(mobileSettingsSub);
       } else {
@@ -2486,8 +2593,19 @@
 
     function initApp() {
       loadStateFromStorage();
+      loadPetState();
       evaluateStreakOnLoad();
+      try {
+        const rt = JSON.parse(localStorage.getItem('studyWithMe_reminders_v1') || 'null');
+        if (Array.isArray(rt)) scheduleState.reminderTimes = rt;
+      } catch (e) {}
+      syncDailyReminders();
       initRoomScene('roomSceneCanvas');
+      const subSel = document.getElementById('newGoalSubject');
+      if (subSel && typeof subjectOptionsHtml === 'function') subSel.innerHTML = subjectOptionsHtml('');
+      renderSessionLog();
+      syncPetToWidget();
+      achCheckAll();
       renderAvatarCustomizerControls();
       renderTechniquesGrid();
       renderStudyGoals();
@@ -2632,12 +2750,14 @@
     const PET_OUTLINE = '#2a1f24';
     const PET_EYE = '#1f1a2b';
 
-    function makePetGrid() {
+    function makePetGrid(scale = 1) {
       const cells = Array.from({ length: PET_GRID }, () => Array(PET_GRID).fill(null));
       const g = {
         cells, ox: 0, oy: 0,
         set(x, y, c) {
-          x = Math.round(x + g.ox); y = Math.round(y + g.oy);
+          x = x + g.ox; y = y + g.oy;
+          if (scale !== 1) { x = 16 + (x - 16) * scale; y = 29 + (y - 29) * scale; }
+          x = Math.round(x); y = Math.round(y);
           if (x >= 0 && y >= 0 && x < PET_GRID && y < PET_GRID) cells[y][x] = c;
         },
         get(x, y) {
@@ -2692,6 +2812,12 @@
     // closed lines, `happy` into ^ ^ arcs, `look` shifts the pupils sideways.
     function petEyes(g, f, o = {}) {
       const y = o.y ?? 11, lx = o.lx ?? 11, rx = o.rx ?? 19, look = o.look || 0;
+      if (petRenderMood === 'sad' && !o.blink) {
+        g.rect(lx, y + 1, 2, 1, PET_EYE); g.rect(rx, y + 1, 2, 1, PET_EYE);
+        g.set(lx + 1, y, PET_EYE); g.set(rx, y, PET_EYE);
+        g.set(lx, y + 2, '#7fc4f0'); g.set(lx, y + 3, '#7fc4f0');
+        return;
+      }
       if (o.blink) {
         g.rect(lx, y + 1, 2, 1, PET_EYE); g.rect(rx, y + 1, 2, 1, PET_EYE);
       } else if (o.happy) {
@@ -3073,11 +3199,37 @@
     }
 
     const petPixelCache = {};
+    let petRenderMood = 'normal';
+
+    // Growth stages: pets start as babies and grow as you focus (XP = focus minutes).
+    function petGrowthScale(level) {
+      return level <= 2 ? 0.72 : (level <= 5 ? 0.86 : 1);
+    }
+    function petGrowthLabel(level) {
+      return level <= 2 ? '🍼 Yavru' : (level <= 5 ? '🌱 Genç' : '🌟 Yetişkin');
+    }
+
+    // Sad when today is still empty in the afternoon or the last study day was
+    // before yesterday; happy while a focus session runs.
+    function petMoodNow() {
+      if (typeof timerState !== 'undefined' && timerState.running && timerState.phase === 'work') return 'happy';
+      if (typeof streakState === 'undefined' || streakState.studiedToday) return 'normal';
+      const last = streakState.lastStudyDateISO;
+      if (new Date().getHours() >= 14 || !last || last < getStreakLocalISODate(-1)) return 'sad';
+      return 'normal';
+    }
+
+    // Little rain cloud over a sad pet's head
+    function drawPetSadCloud(g, sp) {
+      const t = Math.max(1, sp.head.top - 6), cx = sp.head.side ? 8 : 16;
+      g.ell(cx - 2, t + 1, 3, 2, '#a8b0c0'); g.ell(cx + 2, t + 1, 3.5, 2.2, '#a8b0c0'); g.ell(cx, t, 2.6, 2, '#c4cad6');
+      g.dots([[cx - 3, t + 4], [cx + 1, t + 5], [cx + 4, t + 4]], '#7fc4f0');
+    }
 
     // Renders one animation frame onto a 32x32 canvas (1 art px = 1 canvas px,
     // with a soft floor shadow). Cached; the room scene draws these directly.
-    function renderPetPixelCanvas(speciesId, skinId, frameIdx) {
-      const key = speciesId + '|' + skinId + '|' + frameIdx;
+    function renderPetPixelCanvas(speciesId, skinId, frameIdx, mood = 'normal', scale = 1) {
+      const key = speciesId + '|' + skinId + '|' + frameIdx + '|' + mood + '|' + scale;
       if (petPixelCache[key]) return petPixelCache[key];
       const sp = PET_PIXEL_SPECIES[speciesId] || PET_PIXEL_SPECIES.cat;
       const skin = PET_SKIN_THEMES.find(s => s.id === skinId) || PET_SKIN_THEMES[0];
@@ -3086,9 +3238,12 @@
         P.m = skin.primary;
         P.l = skin.secondary;
       }
-      const g = makePetGrid();
+      const g = makePetGrid(scale);
+      petRenderMood = mood;
       sp.draw(g, P, frameIdx);
+      petRenderMood = 'normal';
       drawPetAccessory(g, sp, skin);
+      if (mood === 'sad') drawPetSadCloud(g, sp);
       finishPetGrid(g, P);
 
       const cv = document.createElement('canvas');
@@ -3109,9 +3264,9 @@
     }
 
     const petPixelUrlCache = {};
-    function renderPetPixelFrame(speciesId, skinId, frameIdx) {
-      const key = speciesId + '|' + skinId + '|' + frameIdx;
-      if (!petPixelUrlCache[key]) petPixelUrlCache[key] = pxCanvasToDataUrl(renderPetPixelCanvas(speciesId, skinId, frameIdx), PET_PIXEL_SCALE);
+    function renderPetPixelFrame(speciesId, skinId, frameIdx, mood = 'normal', scale = 1) {
+      const key = speciesId + '|' + skinId + '|' + frameIdx + '|' + mood + '|' + scale;
+      if (!petPixelUrlCache[key]) petPixelUrlCache[key] = pxCanvasToDataUrl(renderPetPixelCanvas(speciesId, skinId, frameIdx, mood, scale), PET_PIXEL_SCALE);
       return petPixelUrlCache[key];
     }
 
@@ -3122,13 +3277,62 @@
       return renderPetPixelFrame(speciesId, skinId, frame);
     }
 
+    const PET_STATE_KEY = 'studyWithMe_pets_v1';
+    function savePetState() {
+      try { localStorage.setItem(PET_STATE_KEY, JSON.stringify(petState)); } catch (e) {}
+    }
+    function loadPetState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(PET_STATE_KEY) || 'null');
+        if (saved && saved.petsData) {
+          petState.activeSpecies = saved.activeSpecies || petState.activeSpecies;
+          Object.keys(saved.petsData).forEach(k => { if (petState.petsData[k]) Object.assign(petState.petsData[k], saved.petsData[k]); });
+        }
+      } catch (e) {}
+    }
+
+    // Every focused minute feeds the active pet: +5 XP, 100 XP per level.
+    function petGainFocusXp(minutes = 1) {
+      const sp = PET_SPECIES.find(s => s.id === petState.activeSpecies) || PET_SPECIES[0];
+      const pData = petState.petsData[sp.id];
+      const oldStage = petGrowthScale(pData.level);
+      pData.xp += 5 * minutes;
+      while (pData.xp >= 100) {
+        pData.xp -= 100;
+        pData.level++;
+        playSoftChime(783.99, 0.2);
+        const grew = petGrowthScale(pData.level) !== oldStage;
+        showToast(grew ? `🌟 ${pData.customName} büyüdü! Artık ${petGrowthLabel(pData.level)} (Seviye ${pData.level})` : `🎉 ${pData.customName} Seviye ${pData.level} oldu!`);
+        if (grew) syncPetToWidget();
+      }
+      savePetState();
+      const modal = document.getElementById('modalPets');
+      if (modal && !modal.classList.contains('hidden')) renderPetsModal();
+    }
+
+    // Home-screen widget shows the active pet (normal + sad pose).
+    function syncPetToWidget() {
+      try {
+        if (!window.AndroidStreakBridge || typeof window.AndroidStreakBridge.syncPet !== 'function') return;
+        const sp = PET_SPECIES.find(s => s.id === petState.activeSpecies) || PET_SPECIES[0];
+        const pData = petState.petsData[sp.id];
+        const scale = petGrowthScale(pData.level);
+        const normal = pxCanvasToDataUrl(renderPetPixelCanvas(sp.id, pData.activeSkin, 0, 'normal', scale), 4);
+        const sad = pxCanvasToDataUrl(renderPetPixelCanvas(sp.id, pData.activeSkin, 0, 'sad', scale), 4);
+        window.AndroidStreakBridge.syncPet(normal, sad, pData.customName);
+      } catch (e) {}
+    }
+
     function updateDeskPetDisplay() {
       const sp = PET_SPECIES.find(s => s.id === petState.activeSpecies) || PET_SPECIES[0];
       const pData = petState.petsData[sp.id];
       const modal = document.getElementById('modalPets');
       if (!modal || modal.classList.contains('hidden')) return;
       const previewImg = document.getElementById('petStudioPreviewImg');
-      if (previewImg) previewImg.src = generatePetSpriteDataUrl(sp.id, pData.activeSkin, petIdleAnimFrame);
+      if (previewImg) {
+        const spx = PET_PIXEL_SPECIES[sp.id];
+        previewImg.src = renderPetPixelFrame(sp.id, pData.activeSkin, spx.seq[petIdleAnimFrame % spx.seq.length], petMoodNow(), petGrowthScale(pData.level));
+      }
     }
 
     // Idle animation driver: steps the desk pet through its species' pixel-art
@@ -3162,7 +3366,8 @@
       }
 
       document.getElementById('petStudioSpeciesBadge').textContent = `${sp.icon} ${sp.name}`;
-      document.getElementById('petStudioLevelText').textContent = `Seviye ${pData.level} (${pData.xp}/100 XP)`;
+      const moodTxt = { happy: '😊 Mutlu', normal: '🙂 Keyifli', sad: '🥺 Üzgün — bugün henüz çalışmadınız' }[petMoodNow()];
+      document.getElementById('petStudioLevelText').textContent = `${petGrowthLabel(pData.level)} • Seviye ${pData.level} (${pData.xp}/100 XP) • ${moodTxt} • Her odak dakikası +5 XP`;
       document.getElementById('petCustomNameInput').value = pData.customName;
       document.getElementById('petXpProgressBar').style.width = `${Math.min(100, pData.xp)}%`;
       document.getElementById('petSkinShopTitle').textContent = `🎨 ${pData.customName} (${sp.name}) İçin 16 Skin (1 Default + 15 Parayla Alınabilir)`;
@@ -3191,6 +3396,8 @@
 
     function selectPetSpecies(speciesId) {
       petState.activeSpecies = speciesId;
+      savePetState();
+      syncPetToWidget();
       renderPetsModal();
     }
 
@@ -3199,23 +3406,19 @@
       const val = (inp.value || '').trim();
       if (!val) return;
       petState.petsData[petState.activeSpecies].customName = val;
+      savePetState();
+      syncPetToWidget();
+      if (typeof achTrack === 'function') achTrack('petNames');
       renderPetsModal();
       showToast(`🐾 Evcil hayvanının yeni ismi "${val}" olarak kaydedildi!`);
     }
 
     function interactWithPet(action) {
       const pData = petState.petsData[petState.activeSpecies];
-      const gain = action === 'feed' ? 25 : (action === 'play' ? 35 : 50);
-      pData.xp += gain;
-      if (pData.xp >= 100) {
-        pData.level++;
-        pData.xp -= 100;
-        playSoftChime(783.99, 0.2);
-        showToast(`🎉 ${pData.customName} Seviye ${pData.level} oldu!`);
-      } else {
-        playSoftChime(587.33, 0.1);
-        showToast(`🐾 ${pData.customName} çok mutlu oldu! (+${gain} XP)`);
-      }
+      const msg = { feed: 'afiyetle yedi', play: 'oyuna bayıldı', train: 'yeni bir numara öğrendi' }[action] || 'çok mutlu oldu';
+      playSoftChime(587.33, 0.1);
+      showToast(`🐾 ${pData.customName} ${msg}! Büyümesi için birlikte odaklanın (her odak dakikası +5 XP).`);
+      if (typeof achTrack === 'function') achTrack('petCare');
       renderPetsModal();
     }
 
@@ -3229,6 +3432,9 @@
       userCoins -= sk.price;
       if (!pData.ownedSkins.includes(skinId)) pData.ownedSkins.push(skinId);
       pData.activeSkin = skinId;
+      savePetState();
+      syncPetToWidget();
+      if (typeof achTrack === 'function') achTrack('petSkins');
       playSoftChime(659.25, 0.15);
       renderPetsModal();
       showToast(`✨ "${sk.name}" satın alındı ve kuşanıldı!`);
@@ -3251,9 +3457,12 @@
     petDeskCat = function() {
       const sp = PET_SPECIES.find(s => s.id === petState.activeSpecies) || PET_SPECIES[0];
       const pData = petState.petsData[sp.id];
-      pData.xp = (pData.xp + 10) % 100;
       const bubble = document.getElementById('avatarBubbleText');
-      if (bubble) bubble.textContent = `"${pData.customName}: ${sp.sound} ❤️ (+10 XP)"`;
+      const mood = petMoodNow();
+      if (bubble) bubble.textContent = mood === 'sad'
+        ? `"${pData.customName}: Bugün hiç çalışmadık... 🥺 Bir seans başlatalım mı?"`
+        : `"${pData.customName}: ${sp.sound} ❤️"`;
+      if (typeof achTrack === 'function') achTrack('petPets');
       playSoftChime(587.33, 0.12);
     };
 
@@ -3445,16 +3654,30 @@
       const val = (inp.value || '').trim();
       if (!val || scheduleState.reminderTimes.includes(val)) return;
       scheduleState.reminderTimes.push(val);
+      scheduleState.reminderTimes.sort();
+      syncDailyReminders();
       renderScheduleModal();
       showToast(`⏰ ${val} için günlük çalışma bildirimi kuruldu!`);
     }
 
     function removeScheduledReminderTime(t) {
       scheduleState.reminderTimes = scheduleState.reminderTimes.filter(x => x !== t);
+      syncDailyReminders();
       renderScheduleModal();
     }
 
+    // Daily reminder times are saved and handed to Android's alarm scheduler, so
+    // reminders arrive even when the app is closed (skipped if you already studied).
+    function syncDailyReminders() {
+      try { localStorage.setItem('studyWithMe_reminders_v1', JSON.stringify(scheduleState.reminderTimes)); } catch (e) {}
+      if (typeof nativeSetDailyReminders === 'function') nativeSetDailyReminders(scheduleState.reminderTimes);
+    }
+
     function requestBrowserNotificationPermission() {
+      if (typeof nativeRequestNotificationPermission === 'function') {
+        nativeRequestNotificationPermission(granted => showToast(granted ? '🔔 Bildirim izni verildi!' : '🔔 Bildirim izni verilmedi, ayarlardan açabilirsin.'));
+        return;
+      }
       if ('Notification' in window) {
         Notification.requestPermission().then(perm => {
           showToast(perm === 'granted' ? '🔔 Bildirim izni verildi!' : '🔔 Uygulama içi bildirim kartları aktif!');
@@ -3499,9 +3722,7 @@
         playSoftChime(659.25, 0.2);
       }
 
-      if ('Notification' in window && Notification.permission === 'granted') {
-        try { new Notification(title, { body }); } catch (e) {}
-      }
+      if (document.hidden && typeof nativeNotifyNow === 'function') nativeNotifyNow(title, body);
     }
 
     // Reset inactivity timer on user activity & check every 5 seconds
@@ -3644,6 +3865,14 @@
     const _origStartTimerIntervalOnly = startTimerIntervalOnly;
     startTimerIntervalOnly = function() {
       _origStartTimerIntervalOnly();
+      if (typeof nativeScheduleTimerEnd === 'function') nativeScheduleTimerEnd(Date.now() + timerState.remainingSec * 1000, timerState.phase);
+      // Ask for notification permission once, the first time a session starts
+      try {
+        if (!localStorage.getItem('studyWithMe_notifAsked') && typeof nativeRequestNotificationPermission === 'function') {
+          localStorage.setItem('studyWithMe_notifAsked', '1');
+          nativeRequestNotificationPermission();
+        }
+      } catch (e) {}
       if (autoStartAudioOnTimer && timerState.phase === 'work' && !autoFocusRainActive) {
         toggleAutoFocusAndRainCombo(true);
       }

@@ -12,10 +12,18 @@
     android:paddingBottom="10dp">
 
     <ImageView
+        android:id="@+id/widgetPetImage"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginRight="6dp"
+        android:scaleType="fitCenter"
+        android:visibility="gone" />
+
+    <ImageView
         android:id="@+id/widgetStreakFlame"
-        android:layout_width="34dp"
-        android:layout_height="34dp"
-        android:layout_marginRight="10dp"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:layout_marginRight="8dp"
         android:src="@drawable/ic_flame" />
 
     <LinearLayout

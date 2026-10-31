@@ -6,7 +6,11 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.util.Base64;
+import java.io.File;
+import java.io.FileOutputStream;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -35,6 +39,33 @@ public class MainActivity extends Activity {
                 .getAppWidgetIds(new ComponentName(getApplication(), StreakWidgetProvider.class));
             updateIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
             sendBroadcast(updateIntent);
+        }
+
+        // The widget shows the pet currently in use: the web app renders its pixel
+        // sprite in a normal and a sad pose (base64 PNG) and we keep both as files.
+        @JavascriptInterface
+        public void syncPet(String normalPngBase64, String sadPngBase64, String petName) {
+            try {
+                writePng(StreakWidgetProvider.PET_NORMAL_FILE, normalPngBase64);
+                writePng(StreakWidgetProvider.PET_SAD_FILE, sadPngBase64);
+                getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit().putString("pet_name", petName).apply();
+                Intent updateIntent = new Intent(MainActivity.this, StreakWidgetProvider.class);
+                updateIntent.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+                int[] ids = AppWidgetManager.getInstance(getApplication())
+                    .getAppWidgetIds(new ComponentName(getApplication(), StreakWidgetProvider.class));
+                updateIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
+                sendBroadcast(updateIntent);
+            } catch (Exception e) {
+                // ignore: the widget keeps its previous image
+            }
+        }
+
+        private void writePng(String name, String b64) throws Exception {
+            if (b64 == null || b64.isEmpty()) return;
+            int comma = b64.indexOf(',');
+            byte[] bytes = Base64.decode(comma >= 0 ? b64.substring(comma + 1) : b64, Base64.DEFAULT);
+            FileOutputStream out = new FileOutputStream(new File(getFilesDir(), name));
+            try { out.write(bytes); } finally { out.close(); }
         }
     }
 
@@ -68,8 +99,24 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient());
         webView.addJavascriptInterface(new StreakBridge(), "AndroidStreakBridge");
+        webView.addJavascriptInterface(new NotifyBridge(this), "AndroidNotify");
+        NotificationHelper.armDaily(this);
         webView.loadUrl("file:///android_asset/index.html");
         setContentView(webView);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == NotifyBridge.PERMISSION_REQUEST_CODE && webView != null) {
+            final boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            webView.post(new Runnable() {
+                @Override
+                public void run() {
+                    webView.evaluateJavascript("window.onNativeNotifyPermission && window.onNativeNotifyPermission(" + granted + ")", null);
+                }
+            });
+        }
     }
 
     @Override

@@ -2,6 +2,8 @@
 // MOLA OYUNLARI (BREAK GAMES) — fullscreen, touch-first mini-games
 // Public API: BREAK_GAMES, renderBreakGameList(el), openBreakGame(id),
 //             closeBreakGame(), restartBreakGame()
+// Host hook:  window.onBreakGameEvent(type, gameId, extra) — 'open' | 'win' |
+//             'daily_word_win' {tries} | 'score' {score}
 // Every game draws into #breakGameArea and sizes itself from the area's real
 // size, so nothing ever scrolls. All listeners/timers go through bgOn/bgEvery/
 // bgLater/bgLoop so closing or restarting a game cleans everything up.
@@ -16,7 +18,15 @@ const BREAK_GAMES = [
   { id: 'four', name: 'Dört Taş', icon: '🟠', desc: 'Sütunlara taş bırak, 4 tanesini hizala.', badge: 'vs AI' },
   { id: 'slide', name: 'Kayan Sayılar', icon: '🔢', desc: '1–15 arası karoları kaydırıp sıraya diz.', badge: 'Bulmaca' },
   { id: 'simon', name: 'Renk Sırası', icon: '🎨', desc: 'Yanan renklerin sırasını aklında tut ve tekrarla.', badge: 'Hafıza' },
-  { id: 'bubbles', name: 'Zen Baloncuklar', icon: '🫧', desc: 'Süzülen baloncukları patlat, nefeslen.', badge: 'Rahatla' }
+  { id: 'bubbles', name: 'Zen Baloncuklar', icon: '🫧', desc: 'Süzülen baloncukları patlat, nefeslen.', badge: 'Rahatla' },
+  { id: 'sudoku', name: 'Sudoku', icon: '🧩', desc: '9x9 tabloyu 1–9 rakamlarıyla tamamla.', badge: 'Bulmaca' },
+  { id: 'hangman', name: 'Adam Asmaca', icon: '🪢', desc: 'Kategori ipucuyla gizli kelimeyi harf harf bul.', badge: 'Kelime' },
+  { id: 'wordsearch', name: 'Kelime Avı', icon: '🔍', desc: 'Harf tablosunda saklı kelimeleri sürükleyerek bul.', badge: 'Kelime' },
+  { id: 'bricks', name: 'Tuğla Kırıcı', icon: '🧱', desc: 'Topu sektir, bütün tuğlaları kır.', badge: 'Arcade' },
+  { id: 'math', name: 'Hızlı Matematik', icon: '➗', desc: '60 saniyede çözebildiğin kadar işlem çöz.', badge: 'Zihin' },
+  { id: 'lights', name: 'Işıkları Söndür', icon: '💡', desc: 'Lambaya dokun, komşularıyla birlikte değişsin.', badge: 'Bulmaca' },
+  { id: 'anagram', name: 'Kelime Karıştırma', icon: '🔀', desc: 'Karışık harflerden doğru kelimeyi kur.', badge: 'Kelime' },
+  { id: 'reaction', name: 'Refleks Testi', icon: '⚡', desc: 'Ekran yeşile dönünce en hızlı sen dokun.', badge: 'Refleks' }
 ];
 
 const _bg = { id: null, inst: null, cleanups: [], audio: null };
@@ -131,6 +141,11 @@ function bgSwipe(el, cb) {
   bgOn(el, 'touchend', () => { active = false; }, { passive: true });
 }
 
+// Achievement hook: the host may define window.onBreakGameEvent(type, gameId, extra).
+function bgReport(type, gameId, extra) {
+  try { if (typeof window.onBreakGameEvent === 'function') window.onBreakGameEvent(type, gameId, extra || {}); } catch (e) {}
+}
+
 function bgFitCanvas(canvas, cssW, cssH) {
   const dpr = window.devicePixelRatio || 1;
   canvas.style.width = cssW + 'px';
@@ -223,6 +238,8 @@ function startWordleGame(area) {
       stats.best = Math.max(stats.best, stats.streak);
       stats.lastWin = day;
       stats.dist[st.guesses.length - 1]++;
+      bgReport('win', 'wordle');
+      bgReport('daily_word_win', 'wordle', { tries: st.guesses.length });
       bgBeep(660, 0.12); bgLater(() => bgBeep(880, 0.2), 130);
     } else {
       stats.streak = 0;
@@ -417,6 +434,7 @@ function startSnakeGame(area) {
       alive = false;
       bgBeep(160, 0.35, 'sawtooth', 0.06);
       if (score > best) { best = score; bgSave('bg_snake_best_v1', best); }
+      bgReport('score', 'snake', { score });
       updateInfo(); draw();
       bgBanner(ui.board, '💥 Oyun Bitti', `Skorun: <b class="text-amber-300">${score}</b> • Rekor: ${best}`, '🔄 Tekrar Oyna', reset);
       return;
@@ -544,6 +562,7 @@ function startMinesGame(area) {
       if (!best || seconds < best) bgSave('bg_mines_best_v1', seconds);
       render();
       bgBeep(660, 0.12); bgLater(() => bgBeep(990, 0.2), 140);
+      bgReport('win', 'mines', { seconds });
       bgBanner(ui.board, '🎉 Tarlayı temizledin!', `Süre: <b class="text-amber-300">${seconds} sn</b>`, '🔄 Yeni Oyun', reset);
       return;
     }
@@ -632,6 +651,7 @@ function startMemoryGame(area) {
           const best = bgLoad('bg_memory_best_v1', null);
           if (!best || moves < best) bgSave('bg_memory_best_v1', moves);
           render();
+          bgReport('win', 'memory', { moves });
           bgBanner(ui.board, '🎉 Hepsini eşleştirdin!', `<b class="text-amber-300">${moves}</b> hamlede bitirdin.`, '🔄 Tekrar Oyna', reset);
           return;
         }
@@ -710,7 +730,7 @@ function startXoxGame(area) {
     const w = winner(board);
     if (!w) return;
     over = true; winLine = w.line;
-    if (w.p === 'X') { score.w++; bgBeep(780, 0.15); }
+    if (w.p === 'X') { score.w++; bgBeep(780, 0.15); bgReport('win', 'xox', { diff }); }
     else if (w.p === 'O') { score.l++; bgBeep(200, 0.3, 'sawtooth', 0.05); }
     else score.d++;
     bgSave('bg_xox_score_v1', score);
@@ -851,7 +871,7 @@ function startFourGame(area) {
     const w = findWin(b);
     if (w) {
       over = true; winCells = w.cells.map(([x, y]) => y * C + x);
-      if (w.p === 1) score.w++; else score.l++;
+      if (w.p === 1) { score.w++; bgReport('win', 'four', { diff }); } else score.l++;
       bgSave('bg_four_score_v1', score);
       bgLater(() => bgBanner(ui.board, w.p === 1 ? '🎉 Kazandın!' : '🤖 Yapay zeka kazandı', `Skor: Sen ${score.w} – ${score.l} AI`, '▶ Yeni Tur', reset), 500);
     } else if (b.every(Boolean)) {
@@ -952,6 +972,7 @@ function startSlideGame(area) {
       if (!best || moves < best) bgSave('bg_slide_best_v1', moves);
       render();
       bgBeep(660, 0.12); bgLater(() => bgBeep(990, 0.2), 140);
+      bgReport('win', 'slide', { moves, seconds });
       bgBanner(ui.board, '🎉 Bulmaca çözüldü!', `<b class="text-amber-300">${moves}</b> hamle • ${seconds} sn`, '🔀 Yeniden Karıştır', reset);
       return;
     }
@@ -1022,6 +1043,7 @@ function startSimonGame(area) {
       phase = 'over';
       const lvl = seq.length - 1;
       if (lvl > best) { best = lvl; bgSave('bg_simon_best_v1', best); }
+      bgReport('score', 'simon', { score: lvl });
       bgLater(() => bgBeep(150, 0.4, 'sawtooth', 0.06), 230);
       bgBanner(ui.board, '❌ Sıra karıştı!', `Ulaştığın seviye: <b class="text-amber-300">${lvl}</b> • Rekor: ${best}`, '▶ Tekrar Başla', () => { reset(); nextRound(); });
       render();
@@ -1132,6 +1154,806 @@ function startBubblesGame(area) {
 }
 
 // =========================================================================
+// 10. SUDOKU (9x9, unique-solution generator)
+// =========================================================================
+function bgSudokuSolve(g, limit) {
+  // Counts solutions (stops at `limit`); g is a flat array of 81 (0 = empty).
+  let count = 0;
+  const ok = (i, v) => {
+    const r = Math.floor(i / 9), c = i % 9, br = r - r % 3, bc = c - c % 3;
+    for (let k = 0; k < 9; k++) {
+      if (g[r * 9 + k] === v || g[k * 9 + c] === v) return false;
+      if (g[(br + Math.floor(k / 3)) * 9 + bc + k % 3] === v) return false;
+    }
+    return true;
+  };
+  const rec = () => {
+    let best = -1, bestOpts = null;
+    for (let i = 0; i < 81; i++) {
+      if (g[i]) continue;
+      const opts = [];
+      for (let v = 1; v <= 9; v++) if (ok(i, v)) opts.push(v);
+      if (!opts.length) return;
+      if (!bestOpts || opts.length < bestOpts.length) { best = i; bestOpts = opts; if (opts.length === 1) break; }
+    }
+    if (best < 0) { count++; return; }
+    for (const v of bestOpts) {
+      g[best] = v; rec(); g[best] = 0;
+      if (count >= limit) return;
+    }
+  };
+  rec();
+  return count;
+}
+
+function bgSudokuFull() {
+  const g = Array(81).fill(0);
+  const ok = (i, v) => {
+    const r = Math.floor(i / 9), c = i % 9, br = r - r % 3, bc = c - c % 3;
+    for (let k = 0; k < 9; k++) {
+      if (g[r * 9 + k] === v || g[k * 9 + c] === v) return false;
+      if (g[(br + Math.floor(k / 3)) * 9 + bc + k % 3] === v) return false;
+    }
+    return true;
+  };
+  const fill = i => {
+    if (i === 81) return true;
+    const vals = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
+    for (const v of vals) { if (ok(i, v)) { g[i] = v; if (fill(i + 1)) return true; g[i] = 0; } }
+    return false;
+  };
+  fill(0);
+  return g;
+}
+
+function startSudokuGame(area) {
+  const ui = bgFrame(area);
+  let diff = bgLoad('bg_sudoku_diff_v1', 'easy');
+  let sol, puzzle, cells, given, sel, mistakes, done, seconds;
+
+  function reset() {
+    sol = bgSudokuFull();
+    puzzle = sol.slice();
+    const target = diff === 'easy' ? 38 : 50;
+    const order = [...Array(81).keys()].sort(() => Math.random() - 0.5);
+    let removed = 0;
+    for (const i of order) {
+      if (removed >= target) break;
+      const keep = puzzle[i];
+      puzzle[i] = 0;
+      if (bgSudokuSolve(puzzle.slice(), 2) !== 1) puzzle[i] = keep; else removed++;
+    }
+    cells = puzzle.slice();
+    given = puzzle.map(v => v > 0);
+    sel = cells.indexOf(0); mistakes = 0; done = false; seconds = 0;
+    const b = ui.board.querySelector('.bg-banner'); if (b) b.remove();
+    render();
+  }
+
+  function put(v) {
+    if (done || sel < 0 || given[sel]) return;
+    cells[sel] = v;
+    if (v && v !== sol[sel]) { mistakes++; bgBeep(180, 0.15, 'triangle', 0.05); }
+    else if (v) bgBeep(620, 0.05, 'triangle', 0.04);
+    if (cells.every((x, i) => x === sol[i])) {
+      done = true;
+      render();
+      bgBeep(660, 0.12); bgLater(() => bgBeep(990, 0.2), 140);
+      bgReport('win', 'sudoku', { diff, seconds, mistakes });
+      const key = 'bg_sudoku_best_' + diff + '_v1', best = bgLoad(key, null);
+      if (!best || seconds < best) bgSave(key, seconds);
+      bgBanner(ui.board, '🎉 Sudoku çözüldü!', `${Math.floor(seconds / 60)} dk ${seconds % 60} sn • ${mistakes} hata`, '🔄 Yeni Sudoku', reset);
+      return;
+    }
+    render();
+  }
+
+  bgEvery(() => { if (!done) { seconds++; const el = document.getElementById('bgSudokuTime'); if (el) el.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'); } }, 1000);
+  bgOn(window, 'keydown', e => {
+    if (/^[1-9]$/.test(e.key)) put(+e.key);
+    else if (e.key === 'Backspace' || e.key === '0') put(0);
+  });
+
+  function render() {
+    ui.info.innerHTML =
+      `<button type="button" data-d="easy" class="px-2.5 py-1 rounded-lg border ${diff === 'easy' ? 'bg-terracotta-600 border-terracotta-400 text-white' : 'bg-warm-900 border-warm-700 text-warm-300'}">Kolay</button>` +
+      `<button type="button" data-d="medium" class="px-2.5 py-1 rounded-lg border ${diff === 'medium' ? 'bg-terracotta-600 border-terracotta-400 text-white' : 'bg-warm-900 border-warm-700 text-warm-300'}">Orta</button>` +
+      bgPill('⏱️', Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'), 'bgSudokuTime') + bgPill('❌', mistakes);
+    ui.info.querySelectorAll('[data-d]').forEach(b => { b.onclick = () => { diff = b.dataset.d; bgSave('bg_sudoku_diff_v1', diff); reset(); }; });
+
+    const bw = ui.board.clientWidth, bh = ui.board.clientHeight;
+    const s = Math.max(26, Math.floor(Math.min(bw - 10, bh - 10, 480) / 9));
+    const selV = sel >= 0 ? cells[sel] : 0;
+    const sr = Math.floor(sel / 9), sc = sel % 9;
+    let html = '';
+    for (let i = 0; i < 81; i++) {
+      const r = Math.floor(i / 9), c = i % 9, v = cells[i];
+      const peer = sel >= 0 && (r === sr || c === sc || (Math.floor(r / 3) === Math.floor(sr / 3) && Math.floor(c / 3) === Math.floor(sc / 3)));
+      let bg = (Math.floor(r / 3) + Math.floor(c / 3)) % 2 ? 'bg-warm-900' : 'bg-warm-800';
+      if (peer) bg = 'bg-warm-700';
+      if (v && selV && v === selV) bg = 'bg-terracotta-700';
+      if (i === sel) bg = 'bg-terracotta-500';
+      const col = given[i] ? 'text-warm-50' : (v && v !== sol[i] ? 'text-rose-300' : 'text-amber-300');
+      const bt = r % 3 === 0 ? 'border-t-2' : 'border-t', bl = c % 3 === 0 ? 'border-l-2' : 'border-l';
+      const bb = r === 8 ? 'border-b-2' : '', br = c === 8 ? 'border-r-2' : '';
+      html += `<button type="button" data-i="${i}" class="${bg} ${col} ${bt} ${bl} ${bb} ${br} border-warm-950 font-extrabold flex items-center justify-center" style="width:${s}px;height:${s}px;font-size:${Math.round(s * 0.52)}px">${v || ''}</button>`;
+    }
+    const banner = ui.board.querySelector('.bg-banner');
+    ui.board.innerHTML = `<div class="grid rounded-lg overflow-hidden" style="grid-template-columns:repeat(9,${s}px)">${html}</div>`;
+    if (banner) ui.board.appendChild(banner);
+    ui.board.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { sel = +b.dataset.i; render(); }; });
+
+    const counts = Array(10).fill(0); cells.forEach(v => { if (v) counts[v]++; });
+    const key = v => `<button type="button" data-v="${v}" class="flex-1 h-11 rounded-lg text-lg font-extrabold active:scale-95 transition ${v && counts[v] >= 9 ? 'bg-warm-900 text-warm-600' : 'bg-warm-700 text-warm-50'}">${v || '⌫'}</button>`;
+    ui.ctrl.innerHTML = `<div class="flex flex-col gap-1.5"><div class="flex gap-1">${[1, 2, 3, 4, 5].map(key).join('')}</div><div class="flex gap-1">${[6, 7, 8, 9, 0].map(key).join('')}</div></div>`;
+    ui.ctrl.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => put(+b.dataset.v); });
+  }
+
+  reset();
+  return { resize: render };
+}
+
+// =========================================================================
+// 11. ADAM ASMACA (Turkish hangman with category hints)
+// =========================================================================
+const BG_TR_KEYS = [
+  ['E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'Ğ', 'Ü'],
+  ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ş', 'İ'],
+  ['Z', 'C', 'V', 'B', 'N', 'M', 'Ö', 'Ç']
+];
+
+const BG_HANGMAN_WORDS = [
+  ['MEYVE', ['KARPUZ', 'ÇİLEK', 'MANDALİNA', 'ŞEFTALİ', 'ARMUT', 'KİRAZ', 'MUZ', 'ANANAS', 'ÜZÜM', 'İNCİR']],
+  ['HAYVAN', ['ZÜRAFA', 'PENGUEN', 'KAPLUMBAĞA', 'TİLKİ', 'SİNCAP', 'KELEBEK', 'YUNUS', 'BAYKUŞ', 'ÖRDEK', 'ÇİTA']],
+  ['ŞEHİR', ['İSTANBUL', 'ANKARA', 'İZMİR', 'TRABZON', 'ESKİŞEHİR', 'ANTALYA', 'MARDİN', 'BURSA', 'KONYA', 'ÇANAKKALE']],
+  ['OKUL', ['DEFTER', 'SİLGİ', 'KALEMLİK', 'ÖĞRETMEN', 'TENEFFÜS', 'KÜTÜPHANE', 'SÖZLÜK', 'CETVEL', 'KARNE', 'ÖDEV']],
+  ['MESLEK', ['DOKTOR', 'MÜHENDİS', 'AŞÇI', 'PİLOT', 'HEMŞİRE', 'AVUKAT', 'RESSAM', 'FIRINCI', 'ECZACI', 'MİMAR']],
+  ['DOĞA', ['ŞELALE', 'GÖKKUŞAĞI', 'YANARDAĞ', 'ORMAN', 'ÇÖL', 'BULUT', 'NEHİR', 'BUZUL', 'YILDIZ', 'MAĞARA']],
+  ['YİYECEK', ['MERCİMEK', 'BÖREK', 'MANTI', 'PİLAV', 'KÖFTE', 'BAKLAVA', 'SİMİT', 'DONDURMA', 'ÇORBA', 'LAHMACUN']]
+];
+
+function startHangmanGame(area) {
+  const ui = bgFrame(area);
+  const MAX = 7;
+  let word, cat, guessed, wrong, over;
+  const score = bgLoad('bg_hangman_score_v1', { w: 0, l: 0 });
+
+  function reset() {
+    const [c, list] = BG_HANGMAN_WORDS[Math.floor(Math.random() * BG_HANGMAN_WORDS.length)];
+    cat = c; word = list[Math.floor(Math.random() * list.length)];
+    guessed = new Set(); wrong = 0; over = false;
+    const b = ui.board.querySelector('.bg-banner'); if (b) b.remove();
+    render();
+  }
+
+  function press(k) {
+    if (over || guessed.has(k)) return;
+    guessed.add(k);
+    if (!word.includes(k)) { wrong++; bgBeep(200, 0.15, 'triangle', 0.05); }
+    else bgBeep(640, 0.06, 'triangle', 0.05);
+    const won = [...word].every(ch => guessed.has(ch));
+    if (won || wrong >= MAX) {
+      over = true;
+      if (won) { score.w++; bgReport('win', 'hangman', { wrong }); bgBeep(660, 0.12); bgLater(() => bgBeep(990, 0.2), 140); }
+      else score.l++;
+      bgSave('bg_hangman_score_v1', score);
+      render();
+      bgLater(() => bgBanner(ui.board, won ? '🎉 Bildin!' : '😵 Asıldı!', `Kelime: <b class="text-amber-300">${word}</b>`, '▶ Yeni Kelime', reset), 400);
+      return;
+    }
+    render();
+  }
+
+  function gallows(w, h) {
+    const part = n => wrong >= n ? '#ead4ae' : 'transparent';
+    return `<svg viewBox="0 0 120 120" width="${w}" height="${h}" shape-rendering="crispEdges">
+      <rect x="10" y="110" width="70" height="6" fill="#7a5236"/><rect x="24" y="8" width="6" height="104" fill="#7a5236"/>
+      <rect x="24" y="8" width="64" height="6" fill="#7a5236"/><rect x="84" y="8" width="3" height="16" fill="#c49a6a"/>
+      <circle cx="85.5" cy="33" r="9" fill="none" stroke="${part(1)}" stroke-width="4"/>
+      <rect x="84" y="42" width="4" height="30" fill="${part(2)}"/>
+      <line x1="86" y1="50" x2="72" y2="62" stroke="${part(3)}" stroke-width="4"/>
+      <line x1="86" y1="50" x2="100" y2="62" stroke="${part(4)}" stroke-width="4"/>
+      <line x1="86" y1="71" x2="74" y2="90" stroke="${part(5)}" stroke-width="4"/>
+      <line x1="86" y1="71" x2="98" y2="90" stroke="${part(6)}" stroke-width="4"/>
+      <rect x="80" y="30" width="3" height="3" fill="${part(7) === 'transparent' ? 'transparent' : '#c43a4a'}"/><rect x="88" y="30" width="3" height="3" fill="${part(7) === 'transparent' ? 'transparent' : '#c43a4a'}"/>
+    </svg>`;
+  }
+
+  function render() {
+    ui.info.innerHTML = bgPill('🏷️ Kategori', cat) + bgPill('❤️', (MAX - wrong) + '/' + MAX) + bgPill('🏆', score.w + '–' + score.l);
+    const bw = ui.board.clientWidth, bh = ui.board.clientHeight;
+    const letters = [...word];
+    const slot = Math.max(20, Math.min(40, Math.floor((bw - 16) / letters.length) - 4));
+    const gh = Math.max(80, Math.min(bh - slot - 40, 260));
+    const banner = ui.board.querySelector('.bg-banner');
+    ui.board.innerHTML = `<div class="flex flex-col items-center gap-3">
+      ${gallows(gh, gh)}
+      <div class="flex gap-1">${letters.map(ch => {
+        const show = guessed.has(ch) || over;
+        const missed = over && !guessed.has(ch);
+        return `<div class="flex items-end justify-center border-b-4 border-warm-400 font-extrabold ${missed ? 'text-rose-300' : 'text-warm-50'}" style="width:${slot}px;height:${slot + 6}px;font-size:${Math.round(slot * 0.7)}px">${show ? ch : ''}</div>`;
+      }).join('')}</div></div>`;
+    if (banner) ui.board.appendChild(banner);
+    ui.ctrl.innerHTML = `<div class="flex flex-col gap-1.5">${BG_TR_KEYS.map(row => `<div class="flex gap-1 justify-center">${row.map(k => {
+      const st = guessed.has(k) ? (word.includes(k) ? 'bg-sage-600 text-white' : 'bg-warm-950 text-warm-600') : 'bg-warm-700 text-warm-50';
+      return `<button type="button" data-k="${k}" class="flex-1 max-w-[44px] h-11 rounded-lg text-sm font-extrabold active:scale-95 transition ${st}">${k}</button>`;
+    }).join('')}</div>`).join('')}</div>`;
+    ui.ctrl.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => press(b.dataset.k); });
+  }
+
+  bgOn(window, 'keydown', e => {
+    if (/^[a-zA-ZçğıöşüÇĞİÖŞÜ]$/.test(e.key)) press(bgUpperTR(e.key));
+  });
+  reset();
+  return { resize: render };
+}
+
+// =========================================================================
+// 12. KELİME AVI (word search, drag or tap-tap to select)
+// =========================================================================
+const BG_SEARCH_SETS = [
+  ['OKUL', ['KALEM', 'DEFTER', 'SİLGİ', 'KİTAP', 'ÖDEV', 'SINAV', 'TAHTA', 'ÇANTA']],
+  ['DOĞA', ['AĞAÇ', 'ÇİÇEK', 'DENİZ', 'BULUT', 'GÜNEŞ', 'YAĞMUR', 'TOPRAK', 'RÜZGAR']],
+  ['HAYVAN', ['KEDİ', 'KÖPEK', 'TİLKİ', 'AYI', 'KUZU', 'PANDA', 'BAYKUŞ', 'TAVŞAN']],
+  ['MUTFAK', ['TABAK', 'KAŞIK', 'ÇATAL', 'TENCERE', 'BARDAK', 'FIRIN', 'ÇAYDANLIK', 'KUPA']],
+  ['RENK', ['KIRMIZI', 'MAVİ', 'YEŞİL', 'SARI', 'MOR', 'TURUNCU', 'PEMBE', 'BEYAZ']]
+];
+
+function startWordSearchGame(area) {
+  const ui = bgFrame(area);
+  const N = 9;
+  const ALPHA = 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ';
+  const COLORS = ['bg-sage-600', 'bg-terracotta-600', 'bg-sky-700', 'bg-amber-600', 'bg-dusty-500', 'bg-rose-700'];
+  let grid, words, found, foundCells, anchor, drag, cat, seconds, done;
+
+  function place(word) {
+    const dirs = [[1, 0], [0, 1], [1, 1], [-1, 0], [0, -1], [1, -1]];
+    const L = [...word];
+    for (let t = 0; t < 200; t++) {
+      const [dx, dy] = dirs[Math.floor(Math.random() * dirs.length)];
+      const x0 = Math.floor(Math.random() * N), y0 = Math.floor(Math.random() * N);
+      const x1 = x0 + dx * (L.length - 1), y1 = y0 + dy * (L.length - 1);
+      if (x1 < 0 || x1 >= N || y1 < 0 || y1 >= N) continue;
+      let fits = true;
+      for (let k = 0; k < L.length; k++) { const c = grid[(y0 + dy * k) * N + x0 + dx * k]; if (c && c !== L[k]) { fits = false; break; } }
+      if (!fits) continue;
+      const cells = [];
+      for (let k = 0; k < L.length; k++) { const i = (y0 + dy * k) * N + x0 + dx * k; grid[i] = L[k]; cells.push(i); }
+      return cells;
+    }
+    return null;
+  }
+
+  function reset() {
+    const set = BG_SEARCH_SETS[Math.floor(Math.random() * BG_SEARCH_SETS.length)];
+    cat = set[0];
+    const pool = set[1].filter(w => [...w].length <= N).sort(() => Math.random() - 0.5);
+    grid = Array(N * N).fill('');
+    words = [];
+    for (const w of pool) { if (words.length >= 6) break; const cells = place(w); if (cells) words.push({ w, cells }); }
+    grid = grid.map(c => c || ALPHA[Math.floor(Math.random() * ALPHA.length)]);
+    found = []; foundCells = {}; anchor = -1; drag = null; seconds = 0; done = false;
+    const b = ui.board.querySelector('.bg-banner'); if (b) b.remove();
+    render();
+  }
+
+  function lineCells(a, b) {
+    const ax = a % N, ay = Math.floor(a / N), bx = b % N, by = Math.floor(b / N);
+    const dx = Math.sign(bx - ax), dy = Math.sign(by - ay), len = Math.max(Math.abs(bx - ax), Math.abs(by - ay));
+    if (!(ax === bx || ay === by || Math.abs(bx - ax) === Math.abs(by - ay))) return null;
+    const out = [];
+    for (let k = 0; k <= len; k++) out.push((ay + dy * k) * N + ax + dx * k);
+    return out;
+  }
+
+  function tryLine(cells) {
+    if (!cells || cells.length < 2) return false;
+    const fwd = cells.join(','), rev = cells.slice().reverse().join(',');
+    const hit = words.find(w => !found.includes(w.w) && (w.cells.join(',') === fwd || w.cells.join(',') === rev));
+    if (!hit) { bgBeep(220, 0.08, 'triangle', 0.04); return false; }
+    found.push(hit.w);
+    hit.cells.forEach(i => { foundCells[i] = COLORS[(found.length - 1) % COLORS.length]; });
+    bgBeep(660, 0.08); bgLater(() => bgBeep(880, 0.1), 90);
+    if (found.length === words.length) {
+      done = true;
+      render();
+      bgReport('win', 'wordsearch', { seconds });
+      bgBanner(ui.board, '🎉 Hepsini buldun!', `${words.length} kelime • ${seconds} sn`, '🔄 Yeni Tablo', reset);
+      return true;
+    }
+    return true;
+  }
+
+  function cellAt(x, y) {
+    const el = document.elementFromPoint(x, y);
+    return el && el.dataset && el.dataset.c !== undefined ? +el.dataset.c : -1;
+  }
+
+  bgEvery(() => { if (!done) { seconds++; const el = document.getElementById('bgWsTime'); if (el) el.textContent = seconds + ' sn'; } }, 1000);
+
+  function paintSelection(cells) {
+    ui.board.querySelectorAll('[data-c]').forEach(b => {
+      const i = +b.dataset.c;
+      b.classList.toggle('ring-2', !!(cells && cells.includes(i)));
+      b.classList.toggle('ring-amber-300', !!(cells && cells.includes(i)));
+    });
+  }
+
+  function render() {
+    ui.info.innerHTML = bgPill('🏷️', cat) + bgPill('✅', found.length + '/' + words.length) + bgPill('⏱️', seconds + ' sn', 'bgWsTime');
+    const bw = ui.board.clientWidth, bh = ui.board.clientHeight;
+    const s = Math.max(28, Math.floor(Math.min(bw - 8, bh - 8, 460) / N) - 2);
+    const banner = ui.board.querySelector('.bg-banner');
+    ui.board.innerHTML = `<div id="bgWsGrid" class="grid gap-0.5 p-1 rounded-xl bg-warm-900 border-2 border-warm-700" style="grid-template-columns:repeat(${N},${s}px);touch-action:none">${grid.map((ch, i) => {
+      const fc = foundCells[i];
+      const cls = fc ? fc + ' text-white' : (i === anchor ? 'bg-amber-600 text-white' : 'bg-warm-800 text-warm-100');
+      return `<div data-c="${i}" class="${cls} rounded-md flex items-center justify-center font-extrabold select-none" style="width:${s}px;height:${s}px;font-size:${Math.round(s * 0.5)}px">${ch}</div>`;
+    }).join('')}</div>`;
+    if (banner) ui.board.appendChild(banner);
+    const gridEl = document.getElementById('bgWsGrid');
+    gridEl.onpointerdown = e => {
+      const c = cellAt(e.clientX, e.clientY); if (c < 0 || done) return;
+      drag = { start: c, cur: c };
+      try { gridEl.setPointerCapture(e.pointerId); } catch (er) {}
+    };
+    gridEl.onpointermove = e => {
+      if (!drag) return;
+      const c = cellAt(e.clientX, e.clientY);
+      if (c >= 0 && c !== drag.cur) { drag.cur = c; paintSelection(lineCells(drag.start, c)); }
+    };
+    gridEl.onpointerup = () => {
+      if (!drag) return;
+      const { start, cur } = drag; drag = null;
+      if (start !== cur) { anchor = -1; tryLine(lineCells(start, cur)); if (!done) render(); return; }
+      // Tap-tap mode: first tap sets the anchor, second tap closes the line
+      if (anchor < 0) { anchor = start; render(); return; }
+      const a = anchor; anchor = -1;
+      if (a !== start) tryLine(lineCells(a, start));
+      if (!done) render();
+    };
+    ui.ctrl.innerHTML = `<div class="flex flex-wrap gap-1 justify-center">${words.map(w => {
+      const f = found.includes(w.w);
+      return `<span class="px-2 py-1 rounded-lg text-xs font-extrabold ${f ? 'bg-sage-700 text-sage-200 line-through' : 'bg-warm-800 text-warm-100'}">${w.w}</span>`;
+    }).join('')}</div>`;
+  }
+
+  reset();
+  return { resize: render };
+}
+
+// =========================================================================
+// 13. TUĞLA KIRICI (brick breaker)
+// =========================================================================
+function startBricksGame(area) {
+  const ui = bgFrame(area);
+  const canvas = document.createElement('canvas');
+  canvas.className = 'rounded-xl border-2 border-warm-700 bg-warm-900';
+  canvas.style.touchAction = 'none';
+  let ctx, W = 300, H = 420;
+  let paddle, ball, bricks, lives, score, level, state, best = bgLoad('bg_bricks_best_v1', 0);
+  const ROWS_COLS = ['#c45a5a', '#e0904a', '#e0c45a', '#6fa86a', '#4f7fae', '#8a6aa8'];
+
+  function layout() {
+    const bw = ui.board.clientWidth, bh = ui.board.clientHeight;
+    W = Math.max(240, Math.min(bw - 4, 480)); H = Math.max(260, Math.min(bh - 4, Math.round(W * 1.5)));
+    ctx = bgFitCanvas(canvas, W, H);
+    if (!ui.board.contains(canvas)) { ui.board.innerHTML = ''; ui.board.appendChild(canvas); }
+    if (bricks) buildBricks(true);
+    draw();
+  }
+
+  function buildBricks(keepAlive) {
+    const cols = 8, rows = Math.min(6, 3 + level), gap = 4, top = 40;
+    const bwid = (W - gap * (cols + 1)) / cols, bh = 14;
+    const old = bricks;
+    bricks = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const alive = keepAlive && old ? (old.find(b => b.r === r && b.c === c) || { alive: false }).alive : true;
+      bricks.push({ r, c, x: gap + c * (bwid + gap), y: top + r * (bh + gap), w: bwid, h: bh, alive, color: ROWS_COLS[r % ROWS_COLS.length] });
+    }
+  }
+
+  function serve() {
+    paddle.x = W / 2 - paddle.w / 2;
+    const sp = 4 + level * 0.6;
+    ball = { x: W / 2, y: H - 60, vx: (Math.random() < 0.5 ? -1 : 1) * sp * 0.6, vy: -sp, r: 6 };
+    state = 'ready';
+  }
+
+  function reset() {
+    level = 1; lives = 3; score = 0;
+    paddle = { w: Math.max(60, W * 0.22), h: 10, x: 0 };
+    buildBricks(false); serve();
+    const b = ui.board.querySelector('.bg-banner'); if (b) b.remove();
+    info(); draw();
+  }
+
+  function info() {
+    ui.info.innerHTML = bgPill('⭐', score) + bgPill('❤️', lives) + bgPill('📶 Seviye', level) + bgPill('🏆', best);
+  }
+
+  function step(dt) {
+    if (state !== 'play') return;
+    const k = dt / 16.7;
+    ball.x += ball.vx * k; ball.y += ball.vy * k;
+    if (ball.x < ball.r) { ball.x = ball.r; ball.vx = Math.abs(ball.vx); }
+    if (ball.x > W - ball.r) { ball.x = W - ball.r; ball.vx = -Math.abs(ball.vx); }
+    if (ball.y < ball.r) { ball.y = ball.r; ball.vy = Math.abs(ball.vy); }
+    const py = H - 24;
+    if (ball.vy > 0 && ball.y + ball.r >= py && ball.y + ball.r <= py + paddle.h + 8 && ball.x >= paddle.x - 4 && ball.x <= paddle.x + paddle.w + 4) {
+      const hit = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
+      const sp = Math.hypot(ball.vx, ball.vy);
+      ball.vx = sp * hit * 0.8; ball.vy = -Math.sqrt(Math.max(1, sp * sp - ball.vx * ball.vx));
+      bgBeep(420, 0.04, 'square', 0.03);
+    }
+    for (const b of bricks) {
+      if (!b.alive) continue;
+      if (ball.x + ball.r > b.x && ball.x - ball.r < b.x + b.w && ball.y + ball.r > b.y && ball.y - ball.r < b.y + b.h) {
+        b.alive = false; score += 10;
+        const ox = Math.min(ball.x + ball.r - b.x, b.x + b.w - (ball.x - ball.r));
+        const oy = Math.min(ball.y + ball.r - b.y, b.y + b.h - (ball.y - ball.r));
+        if (ox < oy) ball.vx = -ball.vx; else ball.vy = -ball.vy;
+        bgBeep(600 + b.r * 60, 0.05, 'triangle', 0.04);
+        info();
+        break;
+      }
+    }
+    if (bricks.every(b => !b.alive)) {
+      state = 'between';
+      bgReport('win', 'bricks', { level, score });
+      bgBeep(660, 0.12); bgLater(() => bgBeep(990, 0.2), 140);
+      bgBanner(ui.board, `🎉 Seviye ${level} bitti!`, `Skor: <b class="text-amber-300">${score}</b>`, '▶ Sonraki Seviye', () => { level++; buildBricks(false); serve(); info(); });
+      return;
+    }
+    if (ball.y - ball.r > H) {
+      lives--; info();
+      bgBeep(160, 0.3, 'sawtooth', 0.05);
+      if (lives <= 0) {
+        state = 'over';
+        if (score > best) { best = score; bgSave('bg_bricks_best_v1', best); }
+        bgReport('score', 'bricks', { score });
+        info();
+        bgBanner(ui.board, '💥 Oyun Bitti', `Skorun: <b class="text-amber-300">${score}</b> • Rekor: ${best}`, '🔄 Tekrar Oyna', reset);
+      } else serve();
+    }
+  }
+
+  function draw() {
+    if (!ctx || !paddle) return;
+    ctx.fillStyle = '#2A2420'; ctx.fillRect(0, 0, W, H);
+    for (const b of bricks) {
+      if (!b.alive) continue;
+      ctx.fillStyle = b.color; ctx.fillRect(Math.round(b.x), b.y, Math.round(b.w), b.h);
+      ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(Math.round(b.x), b.y, Math.round(b.w), 3);
+    }
+    ctx.fillStyle = '#DDA986'; ctx.fillRect(Math.round(paddle.x), H - 24, Math.round(paddle.w), paddle.h);
+    ctx.fillStyle = '#F7F3EC'; ctx.fillRect(Math.round(ball.x - ball.r), Math.round(ball.y - ball.r), ball.r * 2, ball.r * 2);
+    if (state === 'ready') {
+      ctx.fillStyle = '#E4D7C0'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Başlamak için dokun', W / 2, H / 2 + 40);
+    }
+  }
+
+  const movePaddle = e => {
+    const r = canvas.getBoundingClientRect();
+    paddle.x = Math.max(0, Math.min(W - paddle.w, e.clientX - r.left - paddle.w / 2));
+    if (state === 'ready') ball.x = paddle.x + paddle.w / 2;
+  };
+  bgOn(canvas, 'pointerdown', e => { movePaddle(e); if (state === 'ready') state = 'play'; });
+  bgOn(canvas, 'pointermove', movePaddle);
+  bgOn(window, 'keydown', e => {
+    if (e.key === 'ArrowLeft') paddle.x = Math.max(0, paddle.x - 24);
+    if (e.key === 'ArrowRight') paddle.x = Math.min(W - paddle.w, paddle.x + 24);
+    if (e.key === ' ' && state === 'ready') state = 'play';
+  });
+  bgLoop(dt => { step(dt); draw(); });
+  ui.ctrl.innerHTML = '<div class="text-center text-[11px] text-warm-400">Parmağını sürükleyerek raketi yönet.</div>';
+  layout(); reset();
+  return { resize: layout };
+}
+
+// =========================================================================
+// 14. HIZLI MATEMATİK (60-second arithmetic sprint)
+// =========================================================================
+function startMathGame(area) {
+  const ui = bgFrame(area);
+  let score, timeLeft, q, state, streak, best = bgLoad('bg_math_best_v1', 0);
+
+  function makeQ() {
+    const lvl = Math.min(4, Math.floor(score / 5));
+    const ops = lvl < 1 ? ['+', '-'] : ['+', '-', '×', '÷'];
+    const op = ops[Math.floor(Math.random() * ops.length)];
+    const R = n => 1 + Math.floor(Math.random() * n);
+    let a, b, ans;
+    if (op === '+') { a = R(10 + lvl * 15); b = R(10 + lvl * 15); ans = a + b; }
+    else if (op === '-') { a = R(10 + lvl * 15); b = R(a); ans = a - b; }
+    else if (op === '×') { a = R(5 + lvl * 2); b = R(9); ans = a * b; }
+    else { b = R(9); ans = R(5 + lvl * 2); a = b * ans; }
+    const opts = new Set([ans]);
+    while (opts.size < 4) { const d = ans + (Math.floor(Math.random() * 11) - 5); if (d >= 0 && d !== ans) opts.add(d); }
+    q = { text: `${a} ${op} ${b}`, ans, opts: [...opts].sort(() => Math.random() - 0.5) };
+  }
+
+  function reset() {
+    score = 0; timeLeft = 60; streak = 0; state = 'ready';
+    const b = ui.board.querySelector('.bg-banner'); if (b) b.remove();
+    makeQ(); render();
+  }
+
+  function answer(v) {
+    if (state === 'ready') state = 'play';
+    if (state !== 'play') return;
+    if (v === q.ans) { score++; streak++; bgBeep(600 + Math.min(streak, 10) * 30, 0.06, 'triangle', 0.05); }
+    else { streak = 0; timeLeft = Math.max(0, timeLeft - 3); bgBeep(180, 0.15, 'triangle', 0.05); }
+    makeQ(); render();
+  }
+
+  bgEvery(() => {
+    if (state !== 'play') return;
+    timeLeft--;
+    if (timeLeft <= 0) {
+      state = 'over';
+      if (score > best) { best = score; bgSave('bg_math_best_v1', best); }
+      bgReport('score', 'math', { score });
+      render();
+      bgBanner(ui.board, '⏰ Süre doldu!', `Doğru: <b class="text-amber-300">${score}</b> • Rekor: ${best}`, '🔄 Tekrar', reset);
+      return;
+    }
+    const el = document.getElementById('bgMathTime'); if (el) el.textContent = timeLeft + ' sn';
+  }, 1000);
+
+  function render() {
+    ui.info.innerHTML = bgPill('✅', score) + bgPill('⏱️', timeLeft + ' sn', 'bgMathTime') + bgPill('🔥', streak) + bgPill('🏆', best);
+    const banner = ui.board.querySelector('.bg-banner');
+    ui.board.innerHTML = `<div class="flex flex-col items-center gap-3 text-center">
+      <div class="text-[11px] text-warm-400">${state === 'ready' ? 'İlk cevabınla 60 saniye başlar • Yanlış: −3 sn' : 'Hızlı ol!'}</div>
+      <div class="font-pixel text-amber-300 text-3xl sm:text-4xl">${q.text}</div>
+      <div class="font-pixel text-warm-500 text-xl">= ?</div></div>`;
+    if (banner) ui.board.appendChild(banner);
+    ui.ctrl.innerHTML = `<div class="grid grid-cols-2 gap-2">${q.opts.map(v => `<button type="button" data-v="${v}" class="h-14 rounded-xl bg-warm-700 hover:bg-warm-600 text-warm-50 text-xl font-extrabold active:scale-95 transition">${v}</button>`).join('')}</div>`;
+    ui.ctrl.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => answer(+b.dataset.v); });
+  }
+
+  bgOn(window, 'keydown', e => { if (/^[1-4]$/.test(e.key) && q) answer(q.opts[+e.key - 1]); });
+  reset();
+  return { resize: render };
+}
+
+// =========================================================================
+// 15. IŞIKLARI SÖNDÜR (5x5 lights-out)
+// =========================================================================
+function startLightsGame(area) {
+  const ui = bgFrame(area);
+  const N = 5;
+  let on, moves, done, level = 1;
+
+  function toggle(i) {
+    const x = i % N, y = Math.floor(i / N);
+    [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
+      const nx = x + dx, ny = y + dy;
+      if (nx >= 0 && nx < N && ny >= 0 && ny < N) on[ny * N + nx] = !on[ny * N + nx];
+    });
+  }
+
+  function reset() {
+    on = Array(N * N).fill(false);
+    // Random presses from the dark board -> always solvable
+    const presses = 4 + level * 2;
+    for (let k = 0; k < presses; k++) toggle(Math.floor(Math.random() * N * N));
+    if (on.every(v => !v)) toggle(12);
+    moves = 0; done = false;
+    const b = ui.board.querySelector('.bg-banner'); if (b) b.remove();
+    render();
+  }
+
+  function tap(i) {
+    if (done) return;
+    toggle(i); moves++;
+    bgBeep(on[i] ? 700 : 450, 0.05, 'triangle', 0.04);
+    if (on.every(v => !v)) {
+      done = true;
+      render();
+      bgReport('win', 'lights', { level, moves });
+      bgBeep(660, 0.12); bgLater(() => bgBeep(990, 0.2), 140);
+      bgBanner(ui.board, '🌙 Tüm ışıklar söndü!', `${moves} hamle • Seviye ${level}`, '▶ Sonraki Seviye', () => { level++; reset(); });
+      return;
+    }
+    render();
+  }
+
+  function render() {
+    ui.info.innerHTML = bgPill('📶 Seviye', level) + bgPill('🔁 Hamle', moves) + bgPill('💡', on.filter(Boolean).length);
+    const bw = ui.board.clientWidth, bh = ui.board.clientHeight, gap = 8;
+    const s = Math.max(40, Math.floor(Math.min((bw - gap * (N - 1) - 16) / N, (bh - gap * (N - 1) - 16) / N, 84)));
+    const banner = ui.board.querySelector('.bg-banner');
+    ui.board.innerHTML = `<div class="grid p-2 rounded-2xl bg-warm-900 border-2 border-warm-700" style="grid-template-columns:repeat(${N},${s}px);gap:${gap}px">${on.map((v, i) =>
+      `<button type="button" data-i="${i}" class="rounded-xl border-b-4 active:scale-95 transition ${v ? 'bg-amber-300 border-amber-500 shadow-lg' : 'bg-warm-800 border-warm-950'}" style="width:${s}px;height:${s}px"></button>`).join('')}</div>`;
+    if (banner) ui.board.appendChild(banner);
+    ui.board.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => tap(+b.dataset.i); });
+    ui.ctrl.innerHTML = '<div class="text-center text-[11px] text-warm-400">Bir lambaya dokunmak onu ve 4 komşusunu değiştirir. Hepsini söndür!</div>';
+  }
+
+  reset();
+  return { resize: render };
+}
+
+// =========================================================================
+// 16. KELİME KARIŞTIRMA (anagram, 5-word rounds)
+// =========================================================================
+const BG_ANAGRAM_WORDS = ['KİTAPLIK', 'BAHÇE', 'GÜNEŞLİ', 'PENCERE', 'ÇİKOLATA', 'DENİZCİ', 'KARDELEN', 'YILDIZ', 'ÖĞRENCİ', 'TELEFON',
+  'MERDİVEN', 'BİSİKLET', 'KUMSAL', 'PAPATYA', 'SÖZLÜK', 'GÖZLÜK', 'ŞEMSİYE', 'BULMACA', 'MÜZİSYEN', 'KAPLUMBAĞA',
+  'ORMAN', 'HAZİNE', 'GECELİK', 'TAKVİM', 'SANDALYE', 'DÜDÜK', 'FENER', 'HALI', 'KANEPE', 'DOLAP', 'YASTIK', 'ÇAYDANLIK'];
+
+function startAnagramGame(area) {
+  const ui = bgFrame(area);
+  const ROUND = 5;
+  let list, idx, word, tiles, picked, score, hints, done;
+
+  function shuffle(w) {
+    const a = [...w];
+    for (let t = 0; t < 10; t++) {
+      a.sort(() => Math.random() - 0.5);
+      if (a.join('') !== w) break;
+    }
+    return a;
+  }
+
+  function newWord() {
+    word = list[idx];
+    tiles = shuffle(word).map((ch, i) => ({ ch, i, used: false }));
+    picked = []; hints = 0;
+    render();
+  }
+
+  function reset() {
+    list = BG_ANAGRAM_WORDS.slice().sort(() => Math.random() - 0.5).slice(0, ROUND);
+    idx = 0; score = 0; done = false;
+    const b = ui.board.querySelector('.bg-banner'); if (b) b.remove();
+    newWord();
+  }
+
+  function pick(t) {
+    if (done || t.used) return;
+    t.used = true; picked.push(t);
+    bgBeep(520 + picked.length * 30, 0.04, 'triangle', 0.04);
+    if (picked.length === [...word].length) check(); else render();
+  }
+
+  function check() {
+    const guess = picked.map(t => t.ch).join('');
+    if (guess === word) {
+      score += Math.max(1, 3 - hints);
+      bgBeep(660, 0.1); bgLater(() => bgBeep(880, 0.12), 110);
+      idx++;
+      if (idx >= ROUND) {
+        done = true;
+        render();
+        bgReport('win', 'anagram', { score });
+        bgBanner(ui.board, '🎉 Tur tamam!', `Puanın: <b class="text-amber-300">${score}</b> / ${ROUND * 3}`, '▶ Yeni Tur', reset);
+        return;
+      }
+      bgToast(area, '✅ Doğru: ' + word);
+      newWord();
+    } else {
+      bgBeep(200, 0.15, 'triangle', 0.05);
+      bgToast(area, '❌ Olmadı, tekrar dene');
+      tiles.forEach(t => { t.used = false; }); picked = [];
+      render();
+    }
+  }
+
+  function hint() {
+    if (done) return;
+    // Rebuild the pick so the next correct letter is placed
+    tiles.forEach(t => { t.used = false; }); picked = [];
+    hints++;
+    const L = [...word];
+    for (let k = 0; k < Math.min(hints, L.length - 1); k++) {
+      const t = tiles.find(tt => !tt.used && tt.ch === L[k]);
+      if (t) { t.used = true; picked.push(t); }
+    }
+    render();
+  }
+
+  function render() {
+    ui.info.innerHTML = bgPill('📝 Kelime', Math.min(idx + 1, ROUND) + '/' + ROUND) + bgPill('⭐', score) + bgPill('💡', hints);
+    const L = [...word];
+    const bw = ui.board.clientWidth;
+    const s = Math.max(30, Math.min(52, Math.floor((bw - 16) / L.length) - 6));
+    const banner = ui.board.querySelector('.bg-banner');
+    ui.board.innerHTML = `<div class="flex flex-col items-center gap-5">
+      <div class="flex gap-1.5">${L.map((_, k) => `<div class="rounded-lg border-2 ${picked[k] ? 'bg-warm-800 border-amber-400 text-amber-300' : 'bg-warm-900 border-warm-700'} flex items-center justify-center font-extrabold" style="width:${s}px;height:${s}px;font-size:${Math.round(s * 0.5)}px">${picked[k] ? picked[k].ch : ''}</div>`).join('')}</div>
+      <div class="flex flex-wrap justify-center gap-1.5">${tiles.map((t, k) => `<button type="button" data-t="${k}" class="rounded-xl border-b-4 font-extrabold active:scale-95 transition ${t.used ? 'bg-warm-900 border-warm-950 text-warm-700' : 'bg-terracotta-600 border-terracotta-700 text-white'}" style="width:${s}px;height:${s}px;font-size:${Math.round(s * 0.5)}px">${t.ch}</button>`).join('')}</div>
+    </div>`;
+    if (banner) ui.board.appendChild(banner);
+    ui.board.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => pick(tiles[+b.dataset.t]); });
+    ui.ctrl.innerHTML = `<div class="grid grid-cols-3 gap-2">
+      <button type="button" id="bgAnUndo" class="h-11 rounded-xl bg-warm-800 text-warm-100 text-sm font-extrabold">⌫ Geri</button>
+      <button type="button" id="bgAnShuf" class="h-11 rounded-xl bg-warm-800 text-warm-100 text-sm font-extrabold">🔀 Karıştır</button>
+      <button type="button" id="bgAnHint" class="h-11 rounded-xl bg-amber-600 text-white text-sm font-extrabold">💡 İpucu</button></div>`;
+    document.getElementById('bgAnUndo').onclick = () => { const t = picked.pop(); if (t) { t.used = false; render(); } };
+    document.getElementById('bgAnShuf').onclick = () => { tiles.sort(() => Math.random() - 0.5); render(); };
+    document.getElementById('bgAnHint').onclick = hint;
+  }
+
+  bgOn(window, 'keydown', e => {
+    if (e.key === 'Backspace') { const t = picked.pop(); if (t) { t.used = false; render(); } return; }
+    if (/^[a-zA-ZçğıöşüÇĞİÖŞÜ]$/.test(e.key)) { const k = bgUpperTR(e.key); const t = tiles.find(tt => !tt.used && tt.ch === k); if (t) pick(t); }
+  });
+  reset();
+  return { resize: render };
+}
+
+// =========================================================================
+// 17. REFLEKS TESTİ (reaction time, 5 tries)
+// =========================================================================
+function startReactionGame(area) {
+  const ui = bgFrame(area);
+  let state, tries, goAt, waitH, best = bgLoad('bg_reaction_best_v1', null);
+
+  function reset() {
+    tries = []; state = 'idle';
+    const b = ui.board.querySelector('.bg-banner'); if (b) b.remove();
+    render();
+  }
+
+  function arm() {
+    state = 'wait';
+    render();
+    waitH = bgLater(() => { state = 'go'; goAt = performance.now(); bgBeep(880, 0.08); render(); }, 1200 + Math.random() * 2500);
+  }
+
+  function tap() {
+    if (state === 'idle' || state === 'result') { arm(); return; }
+    if (state === 'wait') {
+      clearTimeout(waitH);
+      state = 'early'; bgBeep(180, 0.2, 'triangle', 0.05);
+      render();
+      return;
+    }
+    if (state === 'early') { arm(); return; }
+    if (state === 'go') {
+      const ms = Math.round(performance.now() - goAt);
+      tries.push(ms);
+      if (tries.length >= 5) {
+        const avg = Math.round(tries.reduce((a, b) => a + b, 0) / tries.length);
+        if (!best || avg < best) { best = avg; bgSave('bg_reaction_best_v1', best); }
+        bgReport('score', 'reaction', { score: avg, unit: 'ms' });
+        state = 'done';
+        render();
+        bgBanner(ui.board, '⚡ Ortalama: ' + avg + ' ms', tries.join(' • ') + ' ms', '🔄 Tekrar', reset);
+        return;
+      }
+      state = 'result';
+      render();
+    }
+  }
+
+  function render() {
+    ui.info.innerHTML = bgPill('🎯 Deneme', tries.length + '/5') + bgPill('🏆', best ? best + ' ms' : '—');
+    const msgs = {
+      idle: ['bg-warm-800 border-warm-600', '👆 Başlamak için dokun', 'Ekran yeşile dönünce hemen dokun!'],
+      wait: ['bg-rose-800 border-rose-500', '⏳ Bekle...', 'Yeşili bekle'],
+      go: ['bg-sage-600 border-sage-300', '⚡ ŞİMDİ!', 'Dokun!'],
+      early: ['bg-amber-700 border-amber-400', '🙈 Erken!', 'Tekrar denemek için dokun'],
+      result: ['bg-warm-800 border-warm-600', (tries[tries.length - 1] || 0) + ' ms', 'Sonraki deneme için dokun'],
+      done: ['bg-warm-800 border-warm-600', '✔', '']
+    };
+    const [cls, big, small] = msgs[state];
+    const banner = ui.board.querySelector('.bg-banner');
+    ui.board.innerHTML = `<button type="button" id="bgReactPad" class="w-full h-full max-w-md rounded-3xl border-4 ${cls} flex flex-col items-center justify-center gap-2 text-center">
+      <span class="text-3xl font-extrabold text-warm-50">${big}</span><span class="text-sm text-warm-100">${small}</span></button>`;
+    if (banner) ui.board.appendChild(banner);
+    const pad = document.getElementById('bgReactPad');
+    pad.onpointerdown = e => { e.preventDefault(); tap(); };
+    ui.ctrl.innerHTML = '<div class="text-center text-[11px] text-warm-400">5 denemenin ortalaması alınır.</div>';
+  }
+
+  reset();
+  return { resize: render };
+}
+
+// =========================================================================
 // HUB: list rendering + fullscreen overlay management
 // =========================================================================
 const BREAK_GAME_STARTERS = {
@@ -1143,7 +1965,15 @@ const BREAK_GAME_STARTERS = {
   four: startFourGame,
   slide: startSlideGame,
   simon: startSimonGame,
-  bubbles: startBubblesGame
+  bubbles: startBubblesGame,
+  sudoku: startSudokuGame,
+  hangman: startHangmanGame,
+  wordsearch: startWordSearchGame,
+  bricks: startBricksGame,
+  math: startMathGame,
+  lights: startLightsGame,
+  anagram: startAnagramGame,
+  reaction: startReactionGame
 };
 
 function renderBreakGameList(containerEl) {
@@ -1215,6 +2045,7 @@ function openBreakGame(id) {
   document.getElementById('breakGameIcon').textContent = meta.icon;
   document.getElementById('breakGameTitle').textContent = meta.name;
   ov.style.display = 'flex';
+  bgReport('open', meta.id);
   // Start after layout so games can measure the area's real size.
   requestAnimationFrame(_bgStart);
 }

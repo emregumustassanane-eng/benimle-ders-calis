@@ -107,24 +107,97 @@ const AV_HAIR_FRONT = {
   }
 };
 
+// One open eye in the chosen shape; `side` is -1 (left) or 1 (right) so
+// asymmetric shapes mirror correctly.
+function avEyeShape(g, x, y, side, eye, shape) {
+  const D = AV_EYE_DARK, W = '#ffffff';
+  const outer = side < 0 ? x - 1 : x + 2; // pixel just outside the eye, toward the ear
+  switch (shape) {
+    case 'sleepy':
+      g.rect(x, y + 1, 2, 1, D); g.rect(x, y + 2, 2, 1, eye);
+      break;
+    case 'sparkle':
+      g.rect(x, y - 1, 2, 1, D); g.set(outer, y - 1, D);
+      g.rect(x, y, 2, 3, eye); g.set(x, y, W); g.set(x + 1, y + 2, W);
+      break;
+    case 'cat':
+      g.rect(x, y, 2, 1, D); g.set(outer, y - 1, D);
+      g.rect(x, y + 1, 2, 2, eye); g.set(side < 0 ? x + 1 : x, y + 1, D); g.set(side < 0 ? x + 1 : x, y + 2, D);
+      break;
+    case 'doe': {
+      const x0 = side < 0 ? x - 1 : x;
+      g.rect(x0, y, 3, 1, D);
+      g.rect(x0, y + 1, 3, 2, eye); g.set(x0, y + 1, W); g.set(x0 + 1, y + 1, W);
+      g.rect(x0, y + 3, 3, 1, pxShade(eye, -0.35));
+      break;
+    }
+    case 'sharp':
+      if (side < 0) { g.dots([[x - 1, y], [x, y], [x + 1, y + 1]], D); g.dots([[x, y + 1], [x, y + 2], [x + 1, y + 2]], eye); g.set(x, y + 1, W); }
+      else { g.dots([[x + 2, y], [x + 1, y], [x, y + 1]], D); g.dots([[x + 1, y + 1], [x, y + 2], [x + 1, y + 2]], eye); g.set(x + 1, y + 1, W); }
+      break;
+    case 'starry': {
+      const x0 = side < 0 ? x - 1 : x;
+      g.rect(x0, y, 3, 1, D);
+      g.rect(x0, y + 1, 3, 3, eye);
+      g.dots([[x0 + 1, y + 1], [x0, y + 2], [x0 + 2, y + 2], [x0 + 1, y + 3]], '#ffe27a');
+      g.set(x0 + 1, y + 2, W);
+      break;
+    }
+    default:
+      g.rect(x, y, 2, 1, D);
+      g.rect(x, y + 1, 2, 2, eye);
+      g.set(x, y + 1, W);
+  }
+}
+
 function avEyes(g, eye, o) {
   const lx = 18 + (o.lookX || 0), rx = 28 + (o.lookX || 0), y = 15 + (o.lookY || 0);
+  const shape = o.shape || 'round';
   if (o.closed) {
     g.rect(18, 17, 2, 1, AV_EYE_DARK); g.rect(28, 17, 2, 1, AV_EYE_DARK);
-  } else if (o.happy) {
+  } else if (o.happy || shape === 'happy') {
     g.dots([[18, 17], [19, 16], [28, 16], [29, 17]], AV_EYE_DARK);
+  } else if (shape === 'wink') {
+    avEyeShape(g, lx, y, -1, eye, 'round');
+    g.dots([[28, 16], [29, 17], [28, 18]], AV_EYE_DARK);
   } else {
-    [lx, rx].forEach(x => {
-      g.rect(x, y, 2, 1, AV_EYE_DARK);
-      g.rect(x, y + 1, 2, 2, eye);
-      g.set(x, y + 1, '#ffffff');
-    });
+    avEyeShape(g, lx, y, -1, eye, shape);
+    avEyeShape(g, rx, y, 1, eye, shape);
   }
-  if (o.lashes && !o.closed) { g.set(17, 15, AV_EYE_DARK); g.set(30, 15, AV_EYE_DARK); }
+  if (o.lashes && !o.closed && shape !== 'sparkle' && shape !== 'cat') { g.set(17, 15, AV_EYE_DARK); g.set(30, 15, AV_EYE_DARK); }
 }
 
 function avGlasses(g, type) {
-  if (type === 'none') return;
+  if (!type || type === 'none') return;
+  if (type === 'sunglasses') {
+    const dk = '#1e1b24';
+    g.rect(16, 14, 6, 4, dk); g.rect(26, 14, 6, 4, dk); g.rect(17, 18, 4, 1, dk); g.rect(27, 18, 4, 1, dk);
+    g.rect(22, 15, 4, 1, dk);
+    g.dots([[17, 15], [27, 15]], '#6a6478');
+    return;
+  }
+  if (type === 'heart') {
+    const pk = '#ff6ab0', lens = '#ffb3d4';
+    [16, 26].forEach(x => {
+      g.rect(x, 14, 2, 2, pk); g.rect(x + 3, 14, 2, 2, pk);
+      g.rect(x, 15, 5, 2, pk); g.rect(x + 1, 17, 3, 1, pk); g.set(x + 2, 18, pk);
+      g.dots([[x + 1, 15], [x + 3, 15], [x + 2, 16]], lens);
+    });
+    g.rect(21, 15, 5, 1, pk);
+    return;
+  }
+  if (type === 'halfrim') {
+    const c = '#2b2230';
+    g.rect(16, 13, 6, 2, c); g.rect(26, 13, 6, 2, c); g.rect(22, 14, 4, 1, c);
+    g.dots([[16, 15], [31, 15]], c);
+    return;
+  }
+  if (type === 'monocle') {
+    const c = '#d9a93a';
+    g.rect(27, 13, 4, 1, c); g.rect(27, 19, 4, 1, c); g.rect(26, 14, 1, 5, c); g.rect(31, 14, 1, 5, c);
+    g.line(31, 19, 33, 26, c);
+    return;
+  }
   const col = type === 'round' ? '#d9a93a' : (type === 'thick' ? '#2b2230' : '#5fa8d3');
   const frame = (x) => {
     if (type === 'round') {
@@ -159,6 +232,52 @@ function avHeadwear(g, type, accent, hairC) {
     g.dots([[14, 9], [17, 9], [20, 9], [23, 9], [26, 9], [29, 9], [32, 9]], pxShade(knit, -0.4));
     g.dots([[18, 4], [23, 3], [28, 4]], pxShade(knit, 0.2));
     g.ell(23.5, 1.5, 2.6, 2.2, '#f1ece4');
+  } else if (type === 'bow') {
+    const c = '#e0476a';
+    g.poly([[29, 4], [24, 0], [24, 8]], c); g.poly([[29, 4], [35, 0], [35, 8]], c);
+    g.rect(28, 2, 3, 4, pxShade(c, -0.25));
+    g.dots([[25, 2], [34, 2]], pxShade(c, 0.3));
+  } else if (type === 'flower_crown') {
+    const cols = ['#f4a3b4', '#ffe27a', '#b69ae8', '#ffffff', '#f4a3b4', '#8ad4ff'];
+    g.rect(13, 6, 22, 1, '#5f8a5a');
+    [14, 18, 22, 26, 30, 34].forEach((x, i) => {
+      const y = i === 0 || i === 5 ? 6 : 5;
+      g.dots([[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]], cols[i]);
+      g.set(x, y, '#e0a030');
+    });
+    g.dots([[16, 7], [24, 7], [32, 7]], '#4f8a4f');
+  } else if (type === 'cap') {
+    const c = accent;
+    g.ell(23.5, 7, 11, 5.5, c);
+    g.rect(12, 8, 24, 3, c);
+    g.ell(23.5, 11, 14, 1.8, pxShade(c, -0.3));
+    g.rect(22, 2, 3, 1, pxShade(c, 0.3));
+    g.rect(21, 5, 6, 3, '#f1ece4');
+  } else if (type === 'beret') {
+    const c = '#a33f3a';
+    g.ell(21.5, 6, 12.5, 4.2, c);
+    g.rect(21, 0, 2, 2, c);
+    g.rect(11, 8, 22, 1, pxShade(c, -0.3));
+    g.dots([[15, 4], [19, 3]], pxShade(c, 0.25));
+  } else if (type === 'bunny_ears') {
+    const c = '#f1ece4';
+    g.ell(18, 3, 2.4, 6, c); g.ell(30, 3, 2.4, 6, c);
+    g.ell(18, 3.5, 1, 4.5, '#f4a3b4'); g.ell(30, 3.5, 1, 4.5, '#f4a3b4');
+    g.rect(13, 7, 22, 1, '#3b3048');
+  } else if (type === 'witch_hat') {
+    const c = '#3b2a5a';
+    g.poly([[15, 8], [26, -2], [30, 1], [32, 8]], c);
+    g.ell(23.5, 8.5, 15.5, 2.4, c);
+    g.rect(15, 6, 17, 2, '#c49a3e');
+    g.set(27, 1, pxShade(c, 0.3));
+  } else if (type === 'hair_clips') {
+    g.rect(13, 7, 5, 2, '#ffe27a'); g.rect(14, 10, 5, 2, '#8ad4ff'); g.rect(30, 7, 5, 2, '#f4a3b4');
+    g.dots([[14, 7], [15, 10], [31, 7]], '#ffffff');
+  } else if (type === 'bandana') {
+    const c = '#c43a4a';
+    g.rect(13, 7, 22, 3, c);
+    g.dots([[15, 8], [19, 8], [23, 8], [27, 8], [31, 8]], '#f1ece4');
+    g.poly([[34, 8], [39, 6], [38, 10]], c); g.poly([[34, 9], [38, 13], [35, 13]], c);
   }
 }
 
@@ -185,9 +304,80 @@ function avTorso(g, style, oc, oa, skinC) {
     g.rect(23, 33, 2, 12, shade);
     g.rect(14, 31, 4, 4, oa); g.rect(15, 32, 2, 2, '#efe3cc');
     g.rect(11, 43, 26, 2, '#efe3cc');
+  } else if (style === 'overalls') {
+    g.ell(23.5, 33, 12.5, 7.5, oa); g.rect(11, 33, 26, 13, oa);
+    g.rect(16, 32, 16, 14, oc);
+    g.line(15, 26, 17, 32, oc); g.line(16, 26, 18, 32, oc);
+    g.line(32, 26, 30, 32, oc); g.line(31, 26, 29, 32, oc);
+    g.dots([[17, 33], [30, 33]], '#e0b45a');
+    g.rect(20, 36, 8, 4, shade);
+  } else if (style === 'blazer') {
+    g.poly([[19, 25], [23.5, 38], [28, 25]], '#f1ece4');
+    g.rect(23, 27, 2, 9, oa); g.rect(22, 26, 4, 2, oa);
+    g.line(19, 25, 22, 37, shade); g.line(28, 25, 25, 37, shade);
+    g.rect(14, 37, 4, 1, shade);
+    g.dots([[24, 40], [24, 43]], '#d9a93a');
+  } else if (style === 'sailor') {
+    const top = '#f1ece4';
+    g.ell(23.5, 33, 12.5, 7.5, top); g.rect(11, 33, 26, 13, top);
+    g.poly([[13, 27], [34, 27], [30, 32], [23.5, 36], [17, 32]], oc);
+    g.poly([[19, 25], [23.5, 33], [28, 25]], top);
+    g.line(15, 28, 18, 32, '#f1ece4'); g.line(32, 28, 29, 32, '#f1ece4');
+    g.rect(21, 33, 6, 3, '#c43a4a'); g.poly([[22, 35], [20, 40], [23, 37]], '#c43a4a'); g.poly([[26, 35], [28, 40], [25, 37]], '#c43a4a');
+  } else if (style === 'flannel') {
+    for (let x = 13; x < 36; x += 5) g.rect(x, 27, 2, 19, shade);
+    for (let y = 30; y < 46; y += 5) g.rect(11, y, 26, 1, oa);
+    g.poly([[20, 25], [23.5, 29], [27, 25]], skinC);
+    g.dots([[23, 31], [23, 35], [23, 39]], '#f1ece4');
+  } else if (style === 'turtleneck') {
+    g.rect(19, 21, 10, 5, oc);
+    g.rect(19, 22, 10, 1, shade); g.rect(19, 24, 10, 1, shade);
+    for (let x = 14; x < 34; x += 3) g.rect(x, 30, 1, 14, shade);
+  } else if (style === 'cardigan') {
+    const shirt = '#efe3cc';
+    g.poly([[19, 25], [21, 46], [26, 46], [28, 25]], shirt);
+    g.rect(20, 25, 8, 1, pxShade(shirt, -0.15));
+    g.line(20, 26, 21, 45, shade); g.line(27, 26, 26, 45, shade);
+    g.dots([[19, 31], [19, 35], [19, 39], [28, 31], [28, 35], [28, 39]], oa);
+    g.rect(13, 38, 4, 3, shade);
+  } else if (style === 'raincoat') {
+    g.ell(23.5, 26.5, 9, 3, shade);
+    g.rect(20, 25, 8, 2, skinC);
+    g.rect(23, 28, 2, 18, shade);
+    g.dots([[21, 31], [21, 36], [21, 41], [26, 31], [26, 36], [26, 41]], '#3b3048');
+    g.rect(13, 30, 1, 8, pxShade(oc, 0.3)); g.rect(33, 30, 1, 6, pxShade(oc, 0.3));
+  } else if (style === 'jersey') {
+    g.poly([[20, 25], [23.5, 30], [27, 25]], skinC);
+    g.line(20, 25, 23, 30, oa); g.line(27, 25, 24, 30, oa);
+    g.rect(11, 30, 4, 2, oa); g.rect(33, 30, 4, 2, oa);
+    // "7"
+    g.rect(21, 33, 6, 1, oa); g.line(26, 34, 23, 41, oa); g.line(25, 34, 22, 41, oa);
+  } else if (style === 'kimono') {
+    g.poly([[19, 25], [23.5, 31], [28, 25]], skinC);
+    g.line(19, 25, 29, 39, oa); g.line(20, 25, 30, 39, oa);
+    g.line(28, 25, 24, 31, oa);
+    g.rect(11, 39, 26, 4, oa); g.rect(11, 40, 26, 1, pxShade(oa, -0.25));
+    g.rect(22, 39, 4, 4, pxShade(oa, -0.35));
+  } else if (style === 'pinafore') {
+    const blouse = '#f1ece4';
+    g.ell(23.5, 33, 12.5, 7.5, blouse); g.rect(11, 33, 26, 13, blouse);
+    g.rect(16, 33, 16, 13, oc); g.rect(17, 31, 14, 2, oc);
+    g.line(17, 26, 18, 31, oc); g.line(30, 26, 29, 31, oc);
+    g.dots([[19, 25], [23, 26], [24, 26], [28, 25]], pxShade(blouse, -0.15));
+    g.dots([[19, 37], [23, 39], [27, 37], [21, 42], [26, 42]], oa);
   } else {
     g.rect(20, 25, 8, 1, shade);
     g.dots([[23, 31], [22, 32], [24, 32], [23, 33], [23, 30]], oa);
+  }
+}
+
+// Sleeve color for the arms (front layer) per outfit style.
+function avSleeveColor(style, oc, oa) {
+  switch (style) {
+    case 'varsity': case 'pinafore': case 'sailor': return style === 'varsity' ? '#efe3cc' : '#f1ece4';
+    case 'shirt_vest': return '#f1ece4';
+    case 'overalls': return oa;
+    default: return oc;
   }
 }
 
@@ -217,7 +407,8 @@ function avMug(g, x, y, steam) {
 const avatarLayerCache = new Map();
 
 function buildAvatarLayers(cfg, pose, blink) {
-  const key = [cfg.gender, cfg.skin, cfg.eye, cfg.hairStyle, cfg.hairColor, cfg.outfitStyle, cfg.outfitColor, cfg.glasses, cfg.headwear, pose, blink ? 1 : 0].join('|');
+  const eyeShape = cfg.eyeShape || 'round';
+  const key = [cfg.gender, cfg.skin, cfg.eye, eyeShape, cfg.hairStyle, cfg.hairColor, cfg.outfitStyle, cfg.outfitColor, cfg.glasses, cfg.headwear, pose, blink ? 1 : 0].join('|');
   if (avatarLayerCache.has(key)) return avatarLayerCache.get(key);
 
   const skin = avatarOpt('skins', cfg.skin);
@@ -244,6 +435,7 @@ function buildAvatarLayers(cfg, pose, blink) {
     closed: blink && !closedPose,
     happy: closedPose,
     lookX, lookY,
+    shape: eyeShape,
     lashes: cfg.gender === 'female'
   });
   const brow = cfg.gender === 'male' ? hair.s : pxShade(hair.c, 0.1);
@@ -261,7 +453,7 @@ function buildAvatarLayers(cfg, pose, blink) {
 
   // ---------- FRONT LAYER (arms + desk props) ----------
   const f = makePixelGrid(AV_W, AV_H);
-  const sleeve = cfg.outfitStyle === 'varsity' ? '#efe3cc' : (cfg.outfitStyle === 'shirt_vest' ? '#f1ece4' : oc);
+  const sleeve = avSleeveColor(cfg.outfitStyle, oc, oa);
   const L = [13, 31], R = [34, 31];
   const restLeft = () => { avLimb(f, L[0], L[1], 17, 40, sleeve); avHand(f, 17, 41, skinC); };
 
@@ -324,4 +516,225 @@ function buildAvatarLayers(cfg, pose, blink) {
   if (avatarLayerCache.size > 200) avatarLayerCache.clear();
   avatarLayerCache.set(key, layers);
   return layers;
+}
+
+// ---------------------------------------------------------------- EXTRA HAIR STYLES
+Object.assign(AV_HAIR_BACK, {
+  long_straight(g, h) {
+    g.ell(23.5, 14, 11.6, 10.4, h.c);
+    g.rect(12, 14, 24, 23, h.c);
+    g.dots([[14, 26], [14, 32], [33, 26], [33, 32]], h.s);
+  },
+  hime_cut(g, h) {
+    g.ell(23.5, 14, 11.6, 10.4, h.c);
+    g.rect(12, 14, 24, 23, h.c);
+    g.rect(12, 36, 24, 1, h.s);
+  },
+  twin_tails(g, h) {
+    g.ell(23.5, 13.5, 11, 9.6, h.c);
+    g.ell(8.5, 22, 3.6, 9.5, h.c); g.ell(38.5, 22, 3.6, 9.5, h.c);
+    g.dots([[8, 18], [9, 25], [38, 18], [39, 25]], h.s);
+    g.rect(9, 11, 3, 2, '#f4a3b4'); g.rect(36, 11, 3, 2, '#f4a3b4');
+  },
+  high_ponytail(g, h) {
+    g.ell(23.5, 13.5, 11, 9.6, h.c);
+    g.ell(32, 3, 3, 2.5, h.c);
+    g.ell(37, 10, 3.2, 6.5, h.c); g.ell(38.5, 18, 2.4, 4, h.c);
+    g.rect(31, 2, 2, 2, '#f4a3b4');
+    g.dots([[37, 9], [38, 16]], h.s);
+  },
+  side_braid(g, h) {
+    g.ell(23.5, 13.5, 11.2, 9.8, h.c);
+    for (let i = 0; i < 6; i++) { g.ell(12.5 - (i % 2) * 0.5, 19 + i * 3.5, 2.6, 2, h.c); g.rect(11, 20 + i * 3.5, 3, 1, h.s); }
+    g.rect(11, 40, 3, 1, '#f4a3b4');
+  },
+  buzz_cut(g, h) {
+    g.ell(23.5, 12.5, 10.4, 8.4, h.c);
+  },
+  wolf_cut(g, h) {
+    g.ell(23.5, 13.5, 11.8, 10, h.c);
+    g.rect(12, 14, 24, 11, h.c);
+    g.poly([[12, 24], [14, 29], [16, 25], [18, 28], [20, 25]], h.c);
+    g.poly([[36, 24], [34, 29], [32, 25], [30, 28], [28, 25]], h.c);
+  },
+  undercut(g, h) {
+    g.ell(23.5, 12.5, 10.6, 8.6, h.s);
+  },
+  space_buns(g, h) {
+    g.ell(23.5, 13.5, 11, 9.6, h.c);
+    g.ell(14, 4, 4, 3.6, h.c); g.ell(33, 4, 4, 3.6, h.c);
+    g.dots([[13, 3], [15, 5], [32, 3], [34, 5]], h.s);
+  },
+  mohawk(g, h) {
+    g.ell(23.5, 12.5, 10.4, 8.4, h.s);
+  },
+  short_curly(g, h) {
+    g.ell(23.5, 12.5, 12, 10, h.c);
+    for (let i = 0; i < 16; i++) {
+      const a = Math.PI + i / 15 * Math.PI;
+      g.ell(23.5 + Math.cos(a) * 11.2, 12.5 + Math.sin(a) * 9.2, 1.7, 1.7, h.c);
+    }
+    g.dots([[16, 5], [22, 3], [29, 4], [33, 9]], h.s);
+  },
+  shaved(g, h) {}
+});
+
+Object.assign(AV_HAIR_FRONT, {
+  long_straight(g, h) {
+    g.poly([[13, 13], [15, 6], [23.5, 4.5], [32, 6], [34, 13], [30, 8], [24, 7], [23, 7], [17, 8]], h.c);
+    g.rect(13, 11, 2, 13, h.c); g.rect(33, 11, 2, 13, h.c);
+    g.dots([[18, 6], [19, 6], [28, 6]], h.h);
+  },
+  hime_cut(g, h) {
+    g.rect(14, 6, 20, 6, h.c);
+    g.ell(23.5, 8, 10, 4, h.c);
+    g.rect(13, 10, 3, 14, h.c); g.rect(32, 10, 3, 14, h.c);
+    g.rect(15, 11, 18, 1, h.s);
+    g.dots([[18, 7], [19, 7], [28, 7]], h.h);
+  },
+  twin_tails(g, h) {
+    g.poly([[13, 12], [15, 6], [23, 4.5], [32, 6], [34, 12], [30, 9], [25, 10], [20, 8], [16, 11]], h.c);
+    g.dots([[20, 6], [21, 6]], h.h);
+  },
+  high_ponytail(g, h) {
+    g.poly([[13, 12], [15, 6], [23, 4.5], [32, 6], [34, 12], [31, 8], [24, 7], [17, 8]], h.c);
+    g.dots([[14, 13], [33, 13]], h.c);
+    g.dots([[19, 6], [20, 5]], h.h);
+  },
+  side_braid(g, h) {
+    g.poly([[13, 12], [15, 6], [23, 4.5], [32, 6], [34, 12], [30, 9], [24, 10], [19, 8], [15, 12]], h.c);
+    g.rect(13, 11, 2, 7, h.c);
+    g.dots([[20, 6], [21, 6], [22, 5]], h.h);
+  },
+  buzz_cut(g, h) {
+    g.ell(23.5, 8, 10, 3.6, h.c);
+    g.rect(14, 8, 20, 2, h.c);
+    g.dots([[16, 7], [20, 6], [24, 7], [28, 6], [31, 8], [18, 9], [26, 9]], h.s);
+  },
+  wolf_cut(g, h) {
+    g.ell(23.5, 8, 10.5, 4.2, h.c);
+    g.poly([[14, 9], [16, 14], [18, 10], [21, 13], [23, 10], [26, 13], [28, 10], [31, 14], [33, 9]], h.c);
+    g.rect(13, 10, 2, 12, h.c); g.rect(33, 10, 2, 12, h.c);
+    g.dots([[18, 6], [19, 6], [27, 6]], h.h);
+  },
+  undercut(g, h) {
+    g.poly([[13, 9], [16, 3], [24, 1.5], [33, 3], [37, 8], [34, 11], [28, 9], [21, 9], [16, 11]], h.c);
+    g.rect(13, 10, 2, 5, h.s); g.rect(33, 10, 2, 5, h.s);
+    g.dots([[20, 3], [22, 3], [24, 2]], h.h);
+  },
+  space_buns(g, h) {
+    g.rect(15, 6, 18, 5, h.c);
+    g.ell(23.5, 7.5, 9.6, 3.6, h.c);
+    g.dots([[17, 11], [21, 11], [25, 11], [29, 11]], h.s);
+    g.rect(13, 10, 2, 8, h.c); g.rect(33, 10, 2, 8, h.c);
+  },
+  mohawk(g, h) {
+    g.poly([[20, 10], [20, 4], [21, 0], [23, 3], [24, 0], [26, 3], [27, 1], [28, 4], [28, 10]], h.c);
+    g.dots([[22, 4], [25, 4]], h.h);
+    g.dots([[15, 9], [17, 8], [31, 8], [33, 9], [16, 11], [32, 11]], h.s);
+  },
+  short_curly(g, h) {
+    g.ell(23.5, 8, 10.5, 4.4, h.c);
+    g.dots([[14, 10], [17, 11], [20, 10], [23, 11], [26, 10], [29, 11], [32, 10]], h.c, 2);
+    g.dots([[17, 7], [22, 6], [27, 7]], h.h);
+  },
+  shaved(g, h) {
+    g.dots([[17, 8], [20, 7], [23, 7], [26, 7], [29, 8], [19, 9], [24, 9], [28, 9]], h.s);
+  }
+});
+
+// ---------------------------------------------------------------- MORE OPTIONS
+// Appends the extra choices to AVATAR_OPTIONS (idempotent; existing ids kept).
+function extendAvatarOptions(opts) {
+  const add = (list, items) => {
+    if (!opts[list]) opts[list] = [];
+    items.forEach(it => { if (!opts[list].some(o => o.id === it.id)) opts[list].push(it); });
+  };
+  add('eyeShapes', [
+    { id: 'round', label: 'Yuvarlak', icon: '👀' },
+    { id: 'doe', label: 'İri Ceylan', icon: '🥺' },
+    { id: 'sparkle', label: 'Parıltılı Anime', icon: '✨' },
+    { id: 'starry', label: 'Yıldızlı', icon: '🤩' },
+    { id: 'sleepy', label: 'Uykulu', icon: '😪' },
+    { id: 'cat', label: 'Kedi Gözü', icon: '🐱' },
+    { id: 'sharp', label: 'Kararlı', icon: '😤' },
+    { id: 'wink', label: 'Göz Kırpan', icon: '😉' },
+    { id: 'happy', label: 'Mutlu Kapalı', icon: '😊' }
+  ]);
+  add('eyes', [
+    { id: 'gray', label: 'Fırtına Grisi', hex: '#64748B' },
+    { id: 'teal', label: 'Turkuaz', hex: '#0D9488' },
+    { id: 'ruby', label: 'Yakut Kırmızı', hex: '#B91C1C' },
+    { id: 'pink', label: 'Pembe Kuvars', hex: '#DB2777' },
+    { id: 'gold', label: 'Altın', hex: '#CA8A04' },
+    { id: 'ice', label: 'Buz Mavisi', hex: '#38BDF8' },
+    { id: 'onyx', label: 'Oniks Siyah', hex: '#2A2433' }
+  ]);
+  add('hairStyles', [
+    { id: 'long_straight', label: 'Uzun Düz' },
+    { id: 'hime_cut', label: 'Hime Kesim' },
+    { id: 'twin_tails', label: 'Çift Kuyruk' },
+    { id: 'high_ponytail', label: 'Yüksek At Kuyruğu' },
+    { id: 'side_braid', label: 'Yan Örgü' },
+    { id: 'space_buns', label: 'Çift Topuz' },
+    { id: 'wolf_cut', label: 'Kurt Kesim' },
+    { id: 'short_curly', label: 'Kısa Kıvırcık' },
+    { id: 'undercut', label: 'Undercut' },
+    { id: 'buzz_cut', label: 'Asker Tıraşı' },
+    { id: 'mohawk', label: 'Mohikan' },
+    { id: 'shaved', label: 'Kazınmış' }
+  ]);
+  add('hairColors', [
+    { id: 'honey', label: 'Bal Kahve', hex: '#B07A3A', shade: '#7A4E1E', hi: '#E0B070' },
+    { id: 'copper', label: 'Bakır', hex: '#C25B2A', shade: '#7E3415', hi: '#F0915A' },
+    { id: 'lavender', label: 'Lavanta', hex: '#9A7BD0', shade: '#5E4690', hi: '#CDB8F2' },
+    { id: 'mint', label: 'Nane Yeşili', hex: '#5FB89A', shade: '#2F7A62', hi: '#A8E6CF' },
+    { id: 'teal', label: 'Okyanus', hex: '#1F7A7A', shade: '#0E4545', hi: '#4FB8B8' },
+    { id: 'wine', label: 'Şarap', hex: '#6E1E3A', shade: '#3A0A1C', hi: '#A8456A' },
+    { id: 'ash', label: 'Kül Grisi', hex: '#6B6F7A', shade: '#3E4048', hi: '#A4A8B4' }
+  ]);
+  add('outfitStyles', [
+    { id: 'overalls', label: 'Salopet' },
+    { id: 'blazer', label: 'Okul Blazer' },
+    { id: 'sailor', label: 'Denizci Yaka' },
+    { id: 'flannel', label: 'Oduncu Gömlek' },
+    { id: 'turtleneck', label: 'Balıkçı Yaka' },
+    { id: 'cardigan', label: 'Hırka' },
+    { id: 'raincoat', label: 'Yağmurluk' },
+    { id: 'jersey', label: 'Forma' },
+    { id: 'kimono', label: 'Kimono' },
+    { id: 'pinafore', label: 'Jile Elbise' }
+  ]);
+  add('outfitColors', [
+    { id: 'navy', label: 'Lacivert', hex: '#1E3A8A', accent: '#60A5FA' },
+    { id: 'sky', label: 'Gök Mavisi', hex: '#0EA5E9', accent: '#BAE6FD' },
+    { id: 'sun', label: 'Güneş Sarısı', hex: '#EAB308', accent: '#FEF08A' },
+    { id: 'mint', label: 'Nane', hex: '#3FA88A', accent: '#A7F3D0' },
+    { id: 'coral', label: 'Mercan', hex: '#F06A55', accent: '#FDBA9B' },
+    { id: 'cocoa', label: 'Kakao', hex: '#7C4A2D', accent: '#D6A87A' },
+    { id: 'black', label: 'Gece Siyahı', hex: '#2A2630', accent: '#8A8496' },
+    { id: 'cream', label: 'Krem', hex: '#CDBB98', accent: '#8A6A44' }
+  ]);
+  add('glasses', [
+    { id: 'sunglasses', label: 'Güneş Gözlüğü' },
+    { id: 'heart', label: 'Kalp Gözlük' },
+    { id: 'halfrim', label: 'Yarım Çerçeve' },
+    { id: 'monocle', label: 'Monokl' }
+  ]);
+  add('headwear', [
+    { id: 'bow', label: 'Fiyonk' },
+    { id: 'flower_crown', label: 'Çiçek Taç' },
+    { id: 'cap', label: 'Şapka (Kep)' },
+    { id: 'beret', label: 'Bere (Ressam)' },
+    { id: 'bunny_ears', label: 'Tavşan Kulaklı' },
+    { id: 'witch_hat', label: 'Cadı Şapkası' },
+    { id: 'hair_clips', label: 'Renkli Tokalar' },
+    { id: 'bandana', label: 'Bandana' }
+  ]);
+  add('skins', [
+    { id: 'porcelain_rose', label: 'Pembe Porselen', hex: '#F7D0C4', shadow: '#DDA898', outline: '#B07868' },
+    { id: 'honey_tan', label: 'Bal Esmer', hex: '#D9A066', shadow: '#B57B44', outline: '#86542A' },
+    { id: 'umber', label: 'Koyu Toprak', hex: '#7A4A32', shadow: '#5A3220', outline: '#3A1E10' }
+  ]);
+  return opts;
 }
