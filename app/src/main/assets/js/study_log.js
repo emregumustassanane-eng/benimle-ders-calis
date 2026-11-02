@@ -109,7 +109,6 @@ function saveSessionNote() {
   });
   closeSessionNoteDialog();
   renderSessionLog();
-  if (typeof showToast === 'function') showToast('📓 Seans notun kaydedildi!');
 }
 
 function renderSessionLog() {

@@ -1180,22 +1180,10 @@ function onRoomSceneTap(e) {
     if (typeof petDeskCat === 'function') petDeskCat();
     return;
   }
-  const fp = typeof getDeskClockFootprint === 'function' ? getDeskClockFootprint(roomState.clock) : { w: 32, h: 24 };
-  if (x >= L.clock.cx - fp.w / 2 - 1 && x <= L.clock.cx + fp.w / 2 + 1 && y >= L.clock.baseY - fp.h - 1 && y <= L.clock.baseY + 1) {
-    openRoomEditor('clock');
-    return;
-  }
   const av = buildAvatarLayers(avatarConfig, currentAvatarPose(), false);
   if (spriteHit(av.front, x - L.avatar.x, y - L.avatar.y) || spriteHit(av.body, x - L.avatar.x, y - L.avatar.y)) {
     if (typeof openModal === 'function') openModal('avatar');
     return;
-  }
-  const hit = ly.hits.find(h => h.rect
-    ? (x >= h.rect[0] && x < h.rect[0] + h.rect[2] && y >= h.rect[1] && y < h.rect[1] + h.rect[3])
-    : spriteHit(h.sprite, x - h.x, y - h.y));
-  if (hit) {
-    if (typeof showToast === 'function') showToast('🛋️ ' + (ROOM_CAT_LABELS[hit.cat] || 'Oda') + ' düzenleniyor');
-    openRoomEditor(hit.cat);
   }
 }
 
@@ -1424,7 +1412,8 @@ function buyRoomTrialItem() {
   if (!t) return;
   if (typeof userCoins !== 'undefined') {
     if (userCoins < t.item.price) {
-      if (typeof showToast === 'function') showToast('🪙 Yetersiz altın!');
+      const bar = document.getElementById('roomEditorTrialBar');
+      if (bar) { bar.classList.remove('chest-shake'); void bar.offsetWidth; bar.classList.add('chest-shake'); }
       return;
     }
     userCoins -= t.item.price;
@@ -1436,6 +1425,5 @@ function buyRoomTrialItem() {
   saveRoomState();
   invalidateRoomScene();
   if (typeof playSoftChime === 'function') playSoftChime(783.99, 0.18);
-  if (typeof showToast === 'function') showToast('🛋️ ' + t.item.name + ' odana yerleşti!');
   renderRoomEditor();
 }

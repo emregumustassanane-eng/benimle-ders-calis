@@ -131,31 +131,11 @@ function achCheckAll() {
   saveAchievements();
   const reward = fresh.reduce((sum, a) => sum + a.reward, 0);
   if (typeof userCoins !== 'undefined') {
-    userCoins += reward;
-    if (typeof updateCoinDisplays === 'function') updateCoinDisplays();
+    if (typeof ecoAddGold === 'function') ecoAddGold(ecoAchievementGold(reward));
   }
-  fresh.forEach((a, i) => setTimeout(() => showAchievementCard(a), i * 1800));
   if (document.hidden && typeof nativeNotifyAchievement === 'function') nativeNotifyAchievement(fresh[0].name);
   const modal = document.getElementById('modalAchievements');
   if (modal && !modal.classList.contains('hidden')) renderAchievementsModal();
-}
-
-function showAchievementCard(a) {
-  let card = document.getElementById('achievementPopup');
-  if (!card) {
-    card = document.createElement('div');
-    card.id = 'achievementPopup';
-    card.className = 'fixed left-1/2 top-3 z-[80] -translate-x-1/2 w-[min(92vw,340px)] rounded-2xl border-2 border-yellow-400/80 bg-warm-900/95 backdrop-blur-md shadow-2xl px-3 py-2 flex items-center gap-3 transition-all duration-500 opacity-0 -translate-y-4 pointer-events-none';
-    document.body.appendChild(card);
-  }
-  card.innerHTML = '<div class="w-11 h-11 rounded-xl bg-yellow-500/20 border border-yellow-400/60 flex items-center justify-center text-2xl shrink-0">' + a.icon + '</div>' +
-    '<div class="min-w-0"><div class="text-[10px] font-extrabold uppercase tracking-wider text-yellow-300">🏆 Başarım Açıldı!</div>' +
-    '<div class="text-sm font-extrabold text-white truncate">' + a.name + '</div>' +
-    '<div class="text-[10px] text-warm-300 truncate">' + a.desc + ' • <span class="text-yellow-300 font-bold">+' + a.reward + ' 🪙</span></div></div>';
-  requestAnimationFrame(() => { card.classList.remove('opacity-0', '-translate-y-4'); });
-  if (typeof playSoftChime === 'function') { playSoftChime(659.25, 0.15); setTimeout(() => playSoftChime(880, 0.2), 140); }
-  clearTimeout(card._hide);
-  card._hide = setTimeout(() => card.classList.add('opacity-0', '-translate-y-4'), 3400);
 }
 
 let achFilter = 'all';

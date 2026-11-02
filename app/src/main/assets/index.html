@@ -87,6 +87,64 @@
       }
     }
 
+    /* Sandık, mağaza ve günlük ödül */
+    .pixelated { image-rendering: pixelated; }
+    .chest-overlay {
+      position: fixed; inset: 0; z-index: 95; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; padding: 16px; text-align: center; overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--chest-glow) 28%, #1C1712) 0%, #1C1712 62%);
+    }
+    .chest-rays {
+      position: absolute; left: 50%; top: 42%; width: 620px; height: 620px; margin: -310px 0 0 -310px; opacity: 0; pointer-events: none;
+      background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--chest-glow) 55%, transparent) 0deg 10deg, transparent 10deg 30deg);
+      -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 68%); mask-image: radial-gradient(circle, #000 0%, transparent 68%);
+      transition: opacity .35s ease; animation: chestSpin 14s linear infinite;
+    }
+    .chest-open .chest-rays { opacity: .75; }
+    .chest-title { position: relative; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .chest-name { position: relative; font-size: 18px; font-weight: 800; color: #F7F3EC; }
+    .chest-sprite-btn { position: relative; background: none; border: 0; padding: 0; width: min(72vw, 300px); }
+    .chest-sprite-btn img { width: 100%; display: block; filter: drop-shadow(0 8px 0 rgba(0,0,0,.35)); }
+    .chest-idle { animation: chestBob 1.5s ease-in-out infinite; }
+    .chest-shake { animation: chestShake .6s linear; }
+    .chest-loot { position: relative; min-height: 120px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .chest-hint { font-size: 12px; font-weight: 700; color: #D3BE9E; animation: chestPulse 1.4s ease-in-out infinite; }
+    .chest-item { display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 12px; background: #2A2420; border: 1px solid #5C4C36; color: #F7F3EC; font-size: 14px; font-weight: 800; animation: chestItem .4s cubic-bezier(.2,1.5,.5,1) both; }
+    .chest-item-special { border-color: var(--chest-glow); box-shadow: 0 0 14px var(--chest-glow); }
+    .chest-item-icon { font-size: 20px; line-height: 1; }
+    .chest-close { margin-top: 6px; padding: 8px 28px; border-radius: 12px; background: #657A56; color: #fff; font-size: 13px; font-weight: 800; }
+    @keyframes chestSpin { to { transform: rotate(360deg); } }
+    @keyframes chestBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes chestPulse { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+    @keyframes chestItem { from { opacity: 0; transform: translateY(14px) scale(.8); } to { opacity: 1; transform: none; } }
+    @keyframes chestShake {
+      0%,100% { transform: rotate(0); } 15% { transform: rotate(-4deg) translateX(-4px); } 30% { transform: rotate(4deg) translateX(4px); }
+      45% { transform: rotate(-5deg) translateX(-5px); } 60% { transform: rotate(5deg) translateX(5px); } 80% { transform: rotate(-3deg); }
+    }
+    #roomChestDrop { position: absolute; left: 8%; bottom: 58px; z-index: 15; width: 26%; max-width: 120px; }
+    .chest-drop-btn { display: block; width: 100%; background: none; border: 0; padding: 0; animation: chestFall .85s cubic-bezier(.3,0,.6,1) both, chestBob 1.6s ease-in-out .9s infinite; }
+    .chest-drop-btn img { width: 100%; display: block; filter: drop-shadow(0 0 7px var(--chest-glow)); }
+    @keyframes chestFall {
+      0% { transform: translateY(-340px); } 62% { transform: translateY(0); } 76% { transform: translateY(-26px); } 90% { transform: translateY(0); } 96% { transform: translateY(-6px); } 100% { transform: translateY(0); }
+    }
+    .store-section { padding: 10px; border-radius: 16px; background: #1C1712; border: 1px solid #3D332A; }
+    .store-h { font-size: 12px; font-weight: 800; color: #F7F3EC; margin-bottom: 8px; }
+    .store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; }
+    .store-chest { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 2px; padding: 6px 4px; border-radius: 12px; background: #2A2420; border: 1px solid color-mix(in srgb, var(--chest-glow) 55%, #3D332A); text-align: center; }
+    .store-chest img { width: 100%; max-width: 72px; }
+    .store-chest-count { position: absolute; top: 3px; right: 5px; font-size: 10px; font-weight: 800; color: #fde047; }
+    .store-cant { opacity: .45; }
+    .daily-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-bottom: 8px; }
+    .daily-cell { position: relative; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 2px; padding: 5px 3px; border-radius: 10px; background: #2A2420; border: 1px solid #3D332A; }
+    .daily-seven { grid-column: span 2; border-color: #e0559f; background: linear-gradient(135deg, #2A2420, #3a1f33); }
+    .daily-next { border-color: #9AB683; box-shadow: 0 0 0 1px #9AB683; }
+    .daily-done { opacity: .55; }
+    .daily-chest { width: 42px; }
+    .daily-seven .daily-chest { width: 54px; }
+    .daily-check { position: absolute; top: 2px; right: 5px; color: #BFD0AC; font-size: 11px; font-weight: 800; }
+    .dev-btn { padding: 7px 6px; border-radius: 10px; background: #2A2420; border: 1px solid #5C4C36; color: #EFE7D8; font-size: 10px; font-weight: 700; }
+    body.focus-fullscreen #roomAnimBtn { display: none !important; }
+
     /* Fullscreen Focus Study Mode (Hides sidebars & top nav so user's attention never drifts) */
     body.focus-fullscreen #mainHeaderBar,
     body.focus-fullscreen #rightControlColumn,
@@ -180,7 +238,7 @@
 
       /* Dock modals between the header and the bottom tab bar instead of a full-screen takeover */
       #modalTechniques, #modalAvatar, #modalGuide, #modalQuiz, #modalGames,
-      #modalMusic, #modalRoomUpgrade, #modalPets, #modalSchedule, #modalStreak, #modalAchievements {
+      #modalMusic, #modalRoomUpgrade, #modalPets, #modalSchedule, #modalStreak, #modalAchievements, #modalStore {
         top: 80px !important;
         bottom: 68px !important;
         left: 0 !important;
@@ -189,7 +247,7 @@
         padding: 6px !important;
       }
       #modalTechniques > div, #modalAvatar > div, #modalGuide > div, #modalQuiz > div, #modalGames > div,
-      #modalMusic > div, #modalRoomUpgrade > div, #modalPets > div, #modalSchedule > div, #modalStreak > div, #modalAchievements > div {
+      #modalMusic > div, #modalRoomUpgrade > div, #modalPets > div, #modalSchedule > div, #modalStreak > div, #modalAchievements > div, #modalStore > div {
         max-height: 100% !important;
         height: 100%;
       }
@@ -215,48 +273,38 @@
   </div>
 
     <!-- TOP NAVIGATION BAR (Decluttered & Clustered for Mobile Landscape) -->
-  <header id="mainHeaderBar" class="w-full bg-warm-900/95 backdrop-blur-md border-b border-warm-800/80 px-3 py-1.5 flex items-center justify-between gap-2 z-30 shrink-0">
-    <!-- Left: App Title & Status -->
-    <div class="flex items-center gap-2 min-w-0">
-      <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-br from-terracotta-500 to-sage-500 flex items-center justify-center shadow-md shadow-black/20 shrink-0">
-        <span class="text-sm sm:text-base">📚</span>
-      </div>
-      <div class="truncate">
-        <div class="flex items-center gap-1.5">
-          <h1 class="text-xs sm:text-sm font-extrabold tracking-tight bg-gradient-to-r from-terracotta-300 to-sage-300 bg-clip-text text-transparent truncate">BENİMLE DERS ÇALIŞ</h1>
-          <span class="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-sage-500/15 text-sage-300 border border-sage-500/30">v3.0 Süper Stüdyo</span>
-        </div>
-      </div>
-    </div>
-
+  <header id="mainHeaderBar" class="w-full bg-warm-900/95 backdrop-blur-md border-b border-warm-800/80 px-3 py-1.5 flex items-center justify-end md:justify-between gap-2 z-30 shrink-0">
     <!-- Center: Clustered Primary Mode Switcher (Desktop/Tablet only — mobile uses the bottom tab bar) -->
     <nav class="hidden md:flex items-center gap-1 bg-warm-950/90 p-1 rounded-xl border border-warm-800 overflow-x-auto">
       <button type="button" id="navBtnRoom" onclick="openModal('none')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-terracotta-600 text-white shadow-sm flex items-center gap-1 shrink-0 transition">
         <span>🏠</span><span>Çalışma Odası</span>
       </button>
-      <button type="button" id="navBtnStart" onclick="openModal('techniques')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sage-600/90 hover:bg-sage-500 text-white shadow-sm flex items-center gap-1 shrink-0 transition">
-        <span>▶️</span><span>Başla (10 Teknik)</span>
+      <button type="button" id="navBtnStart" onclick="requestStartMenu()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sage-600/90 hover:bg-sage-500 text-white shadow-sm flex items-center gap-1 shrink-0 transition">
+        <span>▶️</span><span>Başla</span>
       </button>
       <button type="button" id="navBtnGames" onclick="openModal('games')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-warm-800 hover:bg-warm-700 text-dusty-300 flex items-center gap-1 shrink-0 transition">
         <span>🎮</span><span>Mola Oyunları</span>
+      </button>
+      <button type="button" onclick="openStore()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-warm-800 hover:bg-warm-700 text-sky-300 flex items-center gap-1 shrink-0 transition">
+        <span>🎁</span><span>Mağaza</span>
       </button>
     </nav>
 
     <!-- Right: Streak Pill, Unlimited Coins Badge & Quick View Toggles -->
     <div class="flex items-center gap-1.5 shrink-0">
       <!-- Cute Duolingo-Style Streak Pill -->
-      <button type="button" onclick="openModal('streak')" class="px-2 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-[11px] font-extrabold flex items-center gap-1 transition" title="Duolingo Tarzı Çalışma Zinciri (28 Özel Görsel)">
+      <button type="button" onclick="openModal('streak')" class="px-2 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-[11px] font-extrabold flex items-center gap-1 transition" title="Çalışma Zinciri">
         <span>🔥</span><span id="headerStreakCount">7 Gün</span>
       </button>
 
       <button type="button" onclick="openModal('achievements')" class="px-1.5 py-1 rounded-xl bg-yellow-500/15 hover:bg-yellow-500/25 border border-yellow-500/40 text-[12px] leading-none" title="Başarımlar">🏆</button>
 
-      <!-- Unlimited Coin System Pill (Test Mode) -->
-      <div class="flex items-center bg-yellow-500/15 border border-yellow-500/40 rounded-xl px-2 py-0.5 text-[11px] font-extrabold text-yellow-300 gap-1" title="Test için Sınırsız Altın Sistemi Aktif">
-        <span>🪙</span>
-        <span id="headerCoinDisplay">999,999 (∞)</span>
-        <button type="button" onclick="addTestCoins()" class="ml-0.5 px-1 py-0.2 rounded bg-yellow-500/30 hover:bg-yellow-500/50 text-[9px] text-white font-bold" title="+100.000 Test Altını Ekle">+100B</button>
-      </div>
+      <button type="button" onclick="openStore()" class="flex items-center bg-yellow-500/15 border border-yellow-500/40 rounded-xl px-2 py-1 text-[11px] font-extrabold text-yellow-300 gap-1">
+        <span>🪙</span><span data-eco="gold">0</span>
+      </button>
+      <button type="button" onclick="openStore()" class="flex items-center bg-sky-500/15 border border-sky-500/40 rounded-xl px-2 py-1 text-[11px] font-extrabold text-sky-300 gap-1">
+        <span>💎</span><span data-eco="gems">0</span>
+      </button>
 
       <!-- Style toggle, Zen/Focus fullscreen & landscape lock: opt-in extras, desktop/tablet only in the header (mobile users reach Zen mode from the Ayarlar tab) -->
       <div class="hidden md:flex items-center gap-1.5">
@@ -270,18 +318,21 @@
   <!-- ===================================================================== -->
   <!-- MOBILE BOTTOM TAB BAR: Portrait-first navigation, 5 focused panels    -->
   <!-- ===================================================================== -->
-  <nav id="mobileTabBar" class="md:hidden fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 bg-warm-900/97 backdrop-blur-md border-t border-warm-700/80" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+  <nav id="mobileTabBar" class="md:hidden fixed bottom-0 left-0 right-0 z-40 grid grid-cols-6 bg-warm-900/97 backdrop-blur-md border-t border-warm-700/80" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
     <button type="button" id="mtab-room" onclick="switchMobileTab('room')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
-      <span class="text-base">🏠</span><span>Oda</span>
+      <span class="text-base">🏠</span><span>Ana Sayfa</span>
     </button>
     <button type="button" id="mtab-study" onclick="switchMobileTab('study')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
       <span class="text-base">⏱️</span><span>Çalış</span>
+    </button>
+    <button type="button" id="mtab-decor" onclick="switchMobileTab('decor')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
+      <span class="text-base">🛋️</span><span>Oda</span>
     </button>
     <button type="button" id="mtab-avatarpet" onclick="switchMobileTab('avatarpet')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
       <span class="text-base">🧑‍🎨</span><span>Avatar</span>
     </button>
     <button type="button" id="mtab-shop" onclick="switchMobileTab('shop')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
-      <span class="text-base">🛍️</span><span>Mağaza</span>
+      <span class="relative text-base">🛍️<span id="shopChestBadge" class="hidden absolute -top-1 -right-3 min-w-[14px] px-0.5 rounded-full bg-rose-500 text-white text-[9px] font-extrabold leading-[14px] text-center">0</span></span><span>Mağaza</span>
     </button>
     <button type="button" id="mtab-settings" onclick="switchMobileTab('settings')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
       <span class="text-base">⚙️</span><span>Ayarlar</span>
@@ -332,10 +383,18 @@
         </button>
       </div>
 
-      <!-- POSE PICKER POPOVER: opened by the single "Poz" button in the bottom bar -->
+      <!-- Saatlik sandık buraya düşer (js/economy.js) -->
+      <div id="roomChestDrop" class="hidden"></div>
+
+      <!-- Avatar animasyonları: Başla tuşundan ayrı, odanın sağ tarafında -->
+      <button type="button" id="roomAnimBtn" onclick="togglePosePicker()" class="absolute right-2 bottom-12 z-20 px-2 py-1 rounded-xl bg-warm-950/85 backdrop-blur-md border border-warm-700/70 text-warm-100 shadow-lg flex flex-col items-center leading-tight">
+        <span class="text-base">🎬</span><span class="text-[9px] font-bold">Animasyon</span>
+      </button>
+
+      <!-- Animasyon seçici -->
       <div id="posePickerPopover" class="hidden absolute left-2 right-2 sm:right-auto sm:w-80 bottom-12 z-30 rounded-xl bg-warm-950/95 backdrop-blur-md border border-warm-700 shadow-2xl p-2">
         <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[11px] font-extrabold text-amber-300">✨ Poz Seç</span>
+          <span class="text-[11px] font-extrabold text-amber-300">🎬 Animasyon Seç</span>
           <button type="button" onclick="togglePosePicker(false)" class="w-6 h-6 rounded-md bg-warm-800 text-warm-300 text-xs font-bold">✕</button>
         </div>
         <div class="grid grid-cols-3 gap-1.5">
@@ -354,14 +413,8 @@
           <span>▶️</span><span>Başla</span>
         </button>
         <button type="button" id="roomFinishBtn" onclick="requestFinishSession()" class="hidden px-2 py-1.5 rounded-lg text-[11px] font-extrabold bg-rose-600/30 hover:bg-rose-600/50 text-rose-200 border border-rose-500/40 shrink-0" title="Seansı Bitir">⏹</button>
-        <button type="button" onclick="togglePosePicker()" class="px-2 py-1.5 rounded-lg text-[10px] font-bold bg-warm-800 hover:bg-warm-700 text-warm-100 border border-warm-700 flex items-center gap-1 min-w-0">
-          <span>✨</span><span id="posePickerCurrentLabel" class="truncate">🔄 Oto</span>
-        </button>
         <div class="flex-1"></div>
         <button type="button" onclick="enterFocusFullscreenMode()" class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-warm-800 hover:bg-warm-700 text-warm-100 border border-warm-700 shrink-0" title="Tam Ekran Odak">⛶</button>
-        <button type="button" onclick="openRoomEditor()" class="px-2 py-1.5 rounded-lg text-[10px] font-bold bg-terracotta-600/30 hover:bg-terracotta-600/50 text-terracotta-200 border border-terracotta-500/40 flex items-center gap-1 shrink-0">
-          <span>🛋️</span><span>Oda</span>
-        </button>
         <button type="button" onclick="openModal('pets')" class="px-2 py-1.5 rounded-lg text-[10px] font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 shrink-0" title="Evcil Hayvanım">🐾</button>
         <button type="button" onclick="openModal('avatar')" class="px-2 py-1.5 rounded-lg text-[10px] font-bold bg-sage-600/30 hover:bg-sage-600/50 text-sage-200 border border-sage-500/40 shrink-0" title="Avatarı Düzenle">🎨</button>
       </div>
@@ -376,7 +429,7 @@
           <span>⏱️</span><span>Odak &amp; Sayaç</span>
         </button>
         <button type="button" id="clusterTabBtnStreak" onclick="switchRightClusterTab('streak')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold text-amber-300 hover:bg-warm-800 flex items-center justify-center gap-1 transition">
-          <span>🔥</span><span>Zincir (28)</span>
+          <span>🔥</span><span>Zincir</span>
         </button>
         <button type="button" id="clusterTabBtnGoals" onclick="switchRightClusterTab('goals')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold text-warm-300 hover:bg-warm-800 flex items-center justify-center gap-1 transition">
           <span>📌</span><span>Hedef &amp; Rehber</span>
@@ -399,6 +452,12 @@
           <span id="timerPhaseBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-terracotta-500/20 text-terracotta-300 border border-terracotta-500/40 shrink-0">
             📚 ÇALIŞMA MODU
           </span>
+        </div>
+
+        <!-- Varsayılan çalışma tekniği -->
+        <div class="mb-1 flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl bg-warm-950/70 border border-warm-800/90">
+          <label for="defaultTechSelect" class="text-[10px] font-bold text-warm-200 shrink-0">⭐ Varsayılan Çalışma Tekniği</label>
+          <select id="defaultTechSelect" onchange="setDefaultTechnique(this.value)" class="min-w-0 flex-1 bg-warm-900 border border-warm-700 rounded-lg px-1.5 py-1 text-[11px] text-warm-100 font-semibold"></select>
         </div>
 
         <!-- Digital Timer Readout & Controls -->
@@ -467,11 +526,8 @@
             </div>
           </div>
           <div class="flex flex-col gap-1 shrink-0">
-            <button type="button" onclick="incrementStreakTest()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-warm-950 font-extrabold text-[10px] shadow transition">
-              +1 Gün Artır (Test)
-            </button>
             <button type="button" onclick="openModal('streak')" class="px-2.5 py-1 rounded-lg bg-warm-800 hover:bg-warm-700 text-amber-200 border border-amber-500/40 font-bold text-[10px] transition">
-              🖼️ 28 Görseli Aç
+              🖼️ Rozetler
             </button>
           </div>
         </div>
@@ -520,9 +576,9 @@
       <!-- 2x2 CLUSTERED PERSONALIZATION & RETENTION HUB (Desktop/Tablet only — on mobile these live under the Mağaza/Ayarlar tabs) -->
       <div class="hidden md:block rounded-2xl border border-warm-800 bg-warm-900/85 p-2 shadow-xl shrink-0">
         <div class="flex items-center justify-between px-1 mb-1.5">
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-warm-400">🎛️ Kişiselleştirme &amp; Akıllı Bildirim Merkezi</span>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-warm-400">🎛️ Kişiselleştirme</span>
           <button type="button" onclick="openModal('streak')" class="text-[10px] font-bold text-amber-300 hover:underline flex items-center gap-0.5">
-            <span>🔥</span><span>28 Zincir Resmi</span>
+            <span>🔥</span><span>Rozetler</span>
           </button>
         </div>
         <div class="grid grid-cols-2 gap-1.5">
@@ -548,8 +604,8 @@
           <button type="button" onclick="openModal('pets')" class="p-2 rounded-xl bg-warm-950/90 hover:bg-dusty-950/50 border border-dusty-500/30 flex items-center gap-2 text-left transition group">
             <div class="w-8 h-8 rounded-lg bg-dusty-500/20 border border-dusty-500/40 flex items-center justify-center text-base shrink-0 group-hover:scale-110 transition">🐾</div>
             <div class="min-w-0">
-              <div class="text-[11px] font-extrabold text-dusty-200 truncate">10 Evcil Hayvan</div>
-              <div class="text-[9px] text-warm-400 truncate">160 Skin • İsim &amp; Yetiştir</div>
+              <div class="text-[11px] font-extrabold text-dusty-200 truncate">Evcil Hayvanlar</div>
+              <div class="text-[9px] text-warm-400 truncate">Cins, Skin &amp; Özellik</div>
             </div>
           </button>
 
@@ -575,12 +631,11 @@
       <div class="px-4 py-2.5 bg-warm-950/80 border-b border-warm-800 flex items-center justify-between gap-2">
         <div>
           <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
-            <span>🚀</span><span>Çalışma Tekniğini Seç ve Sayacı Başlat (10 Farklı Mod)</span>
+            <span>🚀</span><span>Hangi tekniği istersin?</span>
           </h2>
-          <p class="text-[11px] text-warm-400">Bir teknik seçtiğinde <strong>3'ten geriye sayım</strong> başlar, <strong>çalışan avatar tam ekrana geçer</strong> ve masanın üstündeki saatte geri sayım görünür.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="openModal('quiz')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40">🧭 Hangisi Bana Uygun? (Test)</button>
+          <button type="button" onclick="openModal('quiz')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40">🧭 Hangisi Bana Uygun?</button>
           <button type="button" onclick="openModal('none')" class="w-8 h-8 rounded-lg bg-warm-800 hover:bg-warm-700 text-warm-300 font-bold text-sm">✕</button>
         </div>
       </div>
@@ -588,6 +643,11 @@
       <div id="techniquesGridContainer" class="p-3 sm:p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
         <!-- Populated dynamically by JS from the 10 researched techniques -->
       </div>
+
+      <label class="shrink-0 px-4 py-2.5 bg-warm-950/80 border-t border-warm-800 flex items-center gap-2 text-xs font-bold text-warm-100 cursor-pointer">
+        <input type="checkbox" id="techMenuDefaultChk" class="w-4 h-4 accent-sage-500" />
+        <span>Seçtiğim tekniği varsayılan yap, bu ekranı bir daha gösterme</span>
+      </label>
     </div>
   </div>
 
@@ -751,10 +811,9 @@
       <div class="px-4 py-2.5 bg-warm-950/90 border-b border-warm-800 flex items-center justify-between gap-2">
         <div>
           <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
-            <span>🎵</span><span>Çalışma Müzikleri Stüdyosu &amp; Otomatik Odaklanma + Yağmur Sesi</span>
+            <span>🎵</span><span>Çalışma Müzikleri</span>
           </h2>
-          <p class="text-[11px] text-warm-400">Uygulama odaklanma dalgaları ve yağmur sesini otomatik sunar; ayrıca kendi çalışma müziklerini (MP3/WAV/OGG) ekleyip dinleyebilirsin.</p>
-        </div>
+                  </div>
         <button type="button" onclick="openModal('none')" class="w-8 h-8 rounded-lg bg-warm-800 hover:bg-warm-700 text-warm-300 font-bold text-sm">✕</button>
       </div>
 
@@ -764,7 +823,7 @@
           <div class="p-3 rounded-2xl bg-gradient-to-br from-terracotta-950/90 via-warm-900 to-sky-950/80 border border-terracotta-500/40 space-y-2">
             <div class="flex items-center justify-between">
               <div>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-300">⚡ Otomatik Sunulan Ses Motoru</span>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-300">⚡ Otomatik Ses</span>
                 <h3 class="text-xs sm:text-sm font-extrabold text-white">Derin Odaklanma (Alpha/Binaural) + Yağmur Sesi</h3>
               </div>
               <button type="button" id="modalAutoFocusToggleBtn" onclick="toggleAutoFocusAndRainCombo()" class="px-3 py-1.5 rounded-xl bg-sage-600 hover:bg-sage-500 text-white text-xs font-extrabold shadow">
@@ -863,15 +922,13 @@
       <div class="px-4 py-2 bg-warm-950/90 border-b border-warm-800 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
-            <span>🐾</span><span>Evcil Hayvan Yetiştirme &amp; Kostüm (Skin) Mağazası (10 Hayvan × 16 Skin)</span>
+            <span>🐾</span><span>Evcil Hayvanlar</span>
           </h2>
-          <p class="text-[11px] text-warm-400">Hayvanını seç, özel isim ver, besleyip büyüt! Her hayvanın <strong>1 Default + 15 Parayla Alınabilir Skini</strong> vardır. Test için altın sınırsızdır.</p>
         </div>
         <div class="flex items-center gap-2">
           <div class="px-3 py-1 rounded-xl bg-yellow-500/20 border border-yellow-500/40 text-yellow-300 text-xs font-extrabold flex items-center gap-1.5">
-            <span>🪙 Bakiye:</span>
-            <span id="petModalCoinBalance">999,999 (∞ Sınırsız)</span>
-            <button type="button" onclick="addTestCoins()" class="px-1.5 py-0.5 rounded bg-yellow-500 text-warm-950 text-[10px] font-extrabold hover:bg-yellow-400">+100B Ekle</button>
+            <span>🪙</span>
+            <span data-eco="gold">0</span>
           </div>
           <button type="button" onclick="openModal('none')" class="w-8 h-8 rounded-lg bg-warm-800 hover:bg-warm-700 text-warm-300 font-bold text-sm">✕</button>
         </div>
@@ -880,7 +937,7 @@
       <div class="p-3 overflow-y-auto grid grid-cols-12 gap-3">
         <!-- Left 5 Cols: 10 Pets Selector + Active Pet Care & Custom Naming -->
         <div class="col-span-12 md:col-span-5 flex flex-col gap-2">
-          <div class="text-xs font-bold text-terracotta-300">1. Evcil Hayvanını Seç (10 Farklı Tür):</div>
+          <div class="text-xs font-bold text-terracotta-300">Evcil Hayvanların</div>
           <div id="petSpeciesGrid" class="grid grid-cols-2 gap-1.5 max-h-[190px] overflow-y-auto pr-1"></div>
 
           <!-- Active Pet Stage, Naming & Care -->
@@ -905,12 +962,17 @@
               </div>
             </div>
 
+            <div id="petStudioPassive" class="px-2 py-1 rounded-lg bg-sage-500/10 border border-sage-500/30 text-[11px] font-bold text-sage-300"></div>
+
             <!-- Feed / Play / Train Buttons -->
             <div class="grid grid-cols-3 gap-1.5 pt-1">
               <button type="button" onclick="interactWithPet('feed')" class="py-1.5 rounded-xl bg-sage-600/25 hover:bg-sage-600/40 border border-sage-500/40 text-sage-200 text-[11px] font-bold">🍎 Besle</button>
               <button type="button" onclick="interactWithPet('play')" class="py-1.5 rounded-xl bg-sky-600/25 hover:bg-sky-600/40 border border-sky-500/40 text-sky-200 text-[11px] font-bold">🧶 Oyna</button>
               <button type="button" onclick="interactWithPet('train')" class="py-1.5 rounded-xl bg-dusty-600/25 hover:bg-dusty-600/40 border border-dusty-500/40 text-dusty-200 text-[11px] font-bold">🎓 Eğit</button>
             </div>
+
+            <div class="text-xs font-bold text-terracotta-300 pt-1">Cinsler</div>
+            <div id="petBreedGrid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-3 gap-1.5"></div>
           </div>
         </div>
 
@@ -919,12 +981,8 @@
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div>
-                <h3 class="text-xs sm:text-sm font-extrabold text-white" id="petSkinShopTitle">🎨 Kostüm &amp; Skin Koleksiyonu (1 Default + 15 Özel Skin)</h3>
-                <p class="text-[10px] text-warm-400">Her hayvan için 16 farklı görünüm! Altın ile istediğin skini hemen satın alıp kuşanabilirsin.</p>
+                <h3 class="text-xs sm:text-sm font-extrabold text-white" id="petSkinShopTitle">🎨 Skinler</h3>
               </div>
-              <button type="button" onclick="unlockAllSkinsForCurrentPet()" class="px-2.5 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-warm-950 font-extrabold text-[10px] shadow">
-                ✨ Tüm 15 Skini Hemen Aç (Test)
-              </button>
             </div>
 
             <div id="petSkinsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 max-h-[290px] overflow-y-auto pr-1"></div>
@@ -942,10 +1000,9 @@
       <div class="px-4 py-2.5 bg-warm-950/90 border-b border-warm-800 flex items-center justify-between gap-2">
         <div>
           <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
-            <span>🔔</span><span>Günlük Çalışma Saati Hedefi &amp; Duolingo/Forest Tarzı Akıllı Bildirimler</span>
+            <span>🔔</span><span>Hedef ve Hatırlatıcılar</span>
           </h2>
-          <p class="text-[11px] text-warm-400">Günlük kaç saat çalışmak istediğini belirle, seçtiğin saatlerde ve uygulamaya girmediğin zamanlarda otomatik hatırlatma bildirimi al.</p>
-        </div>
+                  </div>
         <button type="button" onclick="openModal('none')" class="w-8 h-8 rounded-lg bg-warm-800 hover:bg-warm-700 text-warm-300 font-bold text-sm">✕</button>
       </div>
 
@@ -953,8 +1010,7 @@
         <!-- Left 6 Cols: Daily Study Hours Menu & Scheduled Alarm Times -->
         <div class="col-span-12 md:col-span-6 p-3 rounded-2xl bg-warm-950 border border-warm-800 space-y-3">
           <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-sage-400">🎯 Günlük Çalışma Planlayıcı</span>
-            <h3 class="text-xs sm:text-sm font-extrabold text-white mt-0.5">Bugün Kaç Saat Ders Çalışmak İstiyorsun?</h3>
+                        <h3 class="text-xs sm:text-sm font-extrabold text-white mt-0.5">Bugün Kaç Saat Ders Çalışmak İstiyorsun?</h3>
           </div>
 
           <div class="flex items-center justify-between gap-3 bg-warm-900 p-2.5 rounded-xl border border-warm-800">
@@ -968,9 +1024,9 @@
           <!-- Scheduled Notification Times -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between">
-              <label class="text-xs font-bold text-warm-200">⏰ Bildirim Gönderilecek Saatler:</label>
+              <label class="text-xs font-bold text-warm-200">⏰ Hatırlatma Saatleri</label>
               <button type="button" onclick="requestBrowserNotificationPermission()" id="notifPermBtn" class="px-2 py-0.5 rounded bg-terracotta-600/30 hover:bg-terracotta-600/50 text-terracotta-200 border border-terracotta-500/40 text-[10px] font-bold">
-                🔔 Bildirim İznini Etkinleştir
+                🔔 Bildirim İzni
               </button>
             </div>
             <div id="scheduledTimesList" class="flex flex-wrap gap-1.5"></div>
@@ -984,37 +1040,31 @@
         <!-- Right 6 Cols: Duolingo / Forest Inactivity Retention Notification System -->
         <div class="col-span-12 md:col-span-6 p-3 rounded-2xl bg-warm-950 border border-warm-800 space-y-2.5 flex flex-col justify-between">
           <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">🦉 Duolingo &amp; Forest Hatırlatma Mimarisi</span>
-              <span class="px-2 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300">Aktif Sistem</span>
-            </div>
-            <p class="text-[11px] text-warm-300 leading-relaxed">
-              Popüler alışkanlık uygulamalarının (Duolingo, Forest) kullandığı <strong>Seri Kaybı Önleme (Loss Aversion)</strong>, <strong>Evcil Hayvan Duygusal Çağrısı</strong> ve <strong>Hareketsizlik Tetikleyicisi (Inactivity Trigger)</strong> kopyalanarak entegre edildi.
-            </p>
-
             <div class="space-y-1">
-              <label class="text-[11px] font-bold text-warm-300 block">⏳ Girilmeyince Hatırlatma Süresi (Inactivity Timer):</label>
+              <label class="text-[11px] font-bold text-warm-300 block">⏳ Uygulamaya girilmeyince hatırlat</label>
               <select id="inactivityTimeoutSelect" onchange="updateInactivityTimerSetting(this.value)" class="w-full bg-warm-900 border border-warm-700 rounded-xl px-2.5 py-1.5 text-xs text-white font-semibold">
-                <option value="15">⚡ 15 Saniye Hareketsizlik (Hemen Test Etmek İçin)</option>
-                <option value="1800">⏱️ 30 Dakika Girilmeyince Hatırlat</option>
-                <option value="7200">🕰️ 2 Saat Girilmeyince Hatırlat</option>
-                <option value="21600">🌙 6 Saat Girilmeyince ("Serin Tehlikede!" Bildirimi)</option>
+                <option value="1800">30 dakika sonra</option>
+                <option value="7200">2 saat sonra</option>
+                <option value="21600">6 saat sonra</option>
               </select>
             </div>
 
             <div class="space-y-1">
-              <label class="text-[11px] font-bold text-warm-300 block">💬 Bildirim Mesaj Tarzı:</label>
+              <label class="text-[11px] font-bold text-warm-300 block">💬 Hatırlatma mesajı</label>
               <select id="notifStyleSelect" class="w-full bg-warm-900 border border-warm-700 rounded-xl px-2.5 py-1.5 text-xs text-white font-semibold">
-                <option value="duolingo">🔥 Duolingo Tarzı ("7 günlük çalışma zincirin sönmek üzere!")</option>
-                <option value="pet">🐾 Evcil Hayvan Çağrısı ("Pamuk masada seni bekliyor, hadi çalışalım!")</option>
-                <option value="goal">🎯 Günlük Saat Hedefi ("Bugünkü 4 saatlik hedefinden geriye 2 saat kaldı!")</option>
+                <option value="duolingo">🔥 Çalışma zinciri</option>
+                <option value="pet">🐾 Evcil hayvan</option>
+                <option value="goal">🎯 Günlük hedef</option>
               </select>
             </div>
           </div>
 
-          <button type="button" onclick="triggerSmartNotificationNow()" class="w-full py-2 rounded-xl bg-gradient-to-r from-amber-500 to-dusty-600 hover:from-amber-400 hover:to-dusty-500 text-warm-950 font-extrabold text-xs shadow-lg">
-            📲 Örnek Hatırlatma Bildirimini Şimdi Gönder (Test Et)
-          </button>
+        </div>
+
+        <!-- Geliştirici modu: yalnızca kodla açılır -->
+        <div class="col-span-12 p-3 rounded-2xl bg-warm-950 border border-warm-800">
+          <div class="text-xs font-extrabold text-warm-200 mb-1.5">🛠️ Geliştirici Modu</div>
+          <div id="devPanelBody"></div>
         </div>
       </div>
     </div>
@@ -1028,14 +1078,10 @@
       <div class="px-4 py-2.5 bg-warm-950/90 border-b border-warm-800 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-sm sm:text-base font-extrabold text-amber-300 flex items-center gap-2">
-            <span>🔥</span><span>Duolingo Tarzı Çalışma Zinciri &amp; 28 Özel İllüstrasyon Galerisi</span>
+            <span>🔥</span><span>Çalışma Zinciri</span>
           </h2>
-          <p class="text-[11px] text-warm-400">Her çalışma gününe özel sıfırdan oluşturulmuş <strong>28 farklı rozet ve sevimli illüstrasyon</strong>. İstediğin güne tıklayarak önizleyebilirsin!</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="incrementStreakTest()" class="px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-warm-950 font-extrabold text-xs shadow">
-            🔥 +1 Gün Zincir Ekle (Test)
-          </button>
           <button type="button" onclick="openModal('none')" class="w-8 h-8 rounded-lg bg-warm-800 hover:bg-warm-700 text-warm-300 font-bold text-sm">✕</button>
         </div>
       </div>
@@ -1051,10 +1097,6 @@
               <div id="modalStreakHeroSubtitle" class="text-xs text-sage-300 font-semibold">7. Gün • 1 Haftalık Süper Zincir</div>
             </div>
           </div>
-          <div class="text-right text-xs text-warm-300">
-            <div>Toplam Özel Görsel: <strong class="text-amber-300">28 Adet PNG</strong></div>
-            <div>Seri Koruma Hakkı: <strong class="text-sky-300">❄️ 2 Streak Freeze Aktif</strong></div>
-          </div>
         </div>
 
         <!-- 28 Custom Generated Streak Illustrations Grid -->
@@ -1063,16 +1105,18 @@
     </div>
   </div>
 
-  <!-- DUOLINGO / FOREST STYLE PUSH NOTIFICATION BANNER (In-App + Web Notification Mirror) -->
-  <div id="inactivityPushBanner" class="fixed top-14 right-3 z-50 hidden max-w-sm bg-warm-900/95 border-2 border-amber-400 text-white p-3 rounded-2xl shadow-2xl flex items-start gap-3 animate-bounce">
-    <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-xl shrink-0" id="pushBannerIcon">🔥</div>
-    <div class="flex-1 min-w-0">
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300" id="pushBannerTag">BENİMLE DERS ÇALIŞ • HATIRLATICI</span>
-        <button type="button" onclick=" document.getElementById('inactivityPushBanner').classList.add('hidden')" class="text-warm-400 hover:text-white text-xs">✕</button>
+  <!-- MODAL: ELMAS, SANDIK VE MAĞAZA (js/economy.js) -->
+  <div id="modalStore" class="fixed inset-0 z-40 hidden bg-warm-950/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
+    <div class="compact-modal-box bg-warm-900 border border-warm-700 rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-3 py-2 bg-warm-950/90 border-b border-warm-800 flex items-center justify-between gap-2 shrink-0">
+        <h2 class="text-sm font-extrabold text-white">🎁 Mağaza</h2>
+        <div class="flex items-center gap-1.5">
+          <span class="px-2 py-0.5 rounded-lg bg-yellow-500/15 border border-yellow-500/40 text-[11px] font-bold text-yellow-300">🪙 <span data-eco="gold">0</span></span>
+          <span class="px-2 py-0.5 rounded-lg bg-sky-500/15 border border-sky-500/40 text-[11px] font-bold text-sky-300">💎 <span data-eco="gems">0</span></span>
+          <button type="button" onclick="openModal('none')" class="w-8 h-8 rounded-lg bg-warm-800 hover:bg-warm-700 text-warm-300 font-bold text-sm">✕</button>
+        </div>
       </div>
-      <div class="text-xs font-extrabold text-white mt-0.5" id="pushBannerTitle">🔥 7 Günlük Çalışma Zincirin Tehlikede!</div>
-      <p class="text-[11px] text-warm-300 mt-0.5 leading-snug" id="pushBannerBody">Pamuk masada seni bekliyor! Günlük hedefini tamamlamak için hemen 15 dakikalık bir odak turu başlat.</p>
+      <div id="storeBody" class="flex-1 min-h-0 overflow-y-auto p-2 flex flex-col gap-2"></div>
     </div>
   </div>
 
@@ -1101,18 +1145,14 @@
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toastBanner" class="fixed bottom-3 right-3 z-50 hidden bg-warm-900/95 border border-terracotta-500/60 text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2">
-    <span id="toastIcon">✨</span>
-    <span id="toastText">İşlem tamamlandı.</span>
-  </div>
-
+  <script src="js/tdk_words.js"></script>
   <script src="js/pixel_core.js"></script>
   <script src="js/avatar_pixel.js"></script>
   <script src="js/desk_clocks.js"></script>
   <script src="js/pixel_room.js"></script>
   <script src="js/break_games.js"></script>
   <script src="js/native_bridge.js"></script>
+  <script src="js/economy.js"></script>
   <script src="js/achievements.js"></script>
   <script src="js/study_log.js"></script>
   <script>
@@ -1605,7 +1645,6 @@
       saveStateToStorage();
       rebuildAllAvatarAssets();
       renderAvatarCustomizerControls();
-      showToast('🎲 Yeni rastgele avatar kombinasyonu oluşturuldu!');
     }
 
     // =========================================================================
@@ -1634,7 +1673,6 @@
     function avatarWizardNext() {
       if (avatarWizardStep >= AVATAR_WIZARD_STEPS.length) {
         switchMobileTab('room');
-        showToast('✅ Avatarın ve çalışma odan hazır!');
         return;
       }
       goToAvatarWizardStep(avatarWizardStep + 1);
@@ -1854,6 +1892,7 @@
             timerState.totalStudiedMin++;
             petGainFocusXp(1);
             if (typeof achTrack === 'function') achTrack('focusMin');
+            if (typeof ecoOnFocusMinute === 'function') ecoOnFocusMinute();
           }
           updateTimerUI();
         } else {
@@ -1885,12 +1924,60 @@
         openModal('none');
         run321CountdownThenStart(tech, () => {
           startTimerIntervalOnly();
-          showToast(`${tech.icon} ${tech.name} tam ekran odak modunda başlatıldı!`);
         });
       }
     }
 
+    // Varsayılan teknik: Başla'ya basınca menüyü atlatır. Boşsa her seferinde sorulur.
+    const DEFAULT_TECH_KEY = 'studyWithMe_defaultTech_v1';
+    function getDefaultTechnique() {
+      try {
+        const id = localStorage.getItem(DEFAULT_TECH_KEY);
+        return STUDY_TECHNIQUES.some(t => t.id === id) ? id : '';
+      } catch (e) { return ''; }
+    }
+
+    function renderDefaultTechSelect() {
+      const sel = document.getElementById('defaultTechSelect');
+      if (!sel) return;
+      const cur = getDefaultTechnique();
+      sel.innerHTML = '<option value="">Her seferinde sor</option>' + STUDY_TECHNIQUES.map(t =>
+        `<option value="${t.id}"${t.id === cur ? ' selected' : ''}>${t.icon} ${t.shortName}</option>`).join('');
+    }
+
+    function setDefaultTechnique(id) {
+      try {
+        if (id) localStorage.setItem(DEFAULT_TECH_KEY, id);
+        else localStorage.removeItem(DEFAULT_TECH_KEY);
+      } catch (e) {}
+      renderDefaultTechSelect();
+      if (id && !sessionInProgress() && !timerState.countdownActive) selectTechnique(id, false);
+    }
+
+    function requestStartMenu() {
+      const def = getDefaultTechnique();
+      if (def) selectTechnique(def, true);
+      else {
+        const chk = document.getElementById('techMenuDefaultChk');
+        if (chk) chk.checked = false;
+        openModal('techniques');
+      }
+    }
+
+    function chooseTechniqueFromMenu(id) {
+      const chk = document.getElementById('techMenuDefaultChk');
+      if (chk && chk.checked) {
+        try { localStorage.setItem(DEFAULT_TECH_KEY, id); } catch (e) {}
+        renderDefaultTechSelect();
+      }
+      selectTechnique(id, true);
+    }
+
     function toggleTimerStartPause() {
+      if (!timerState.running && !sessionInProgress() && timerState.phase === 'work') {
+        if (!timerState.countdownActive) requestStartMenu();
+        return;
+      }
       if (timerState.running) {
         clearInterval(timerState.intervalId);
         timerState.intervalId = null;
@@ -1918,7 +2005,7 @@
 
     // ⏹ Bitir: past 95% it simply completes; earlier asks first.
     function requestFinishSession() {
-      if (!sessionInProgress()) { showToast('Henüz başlamış bir seans yok.'); return; }
+      if (!sessionInProgress()) return;
       const done = 1 - timerState.remainingSec / Math.max(1, timerState.totalPhaseSec);
       if (done >= 0.95) { finishSessionNow(true); return; }
       const what = timerState.phase === 'work' ? 'çalışmanın' : 'molanın';
@@ -1959,7 +2046,6 @@
       timerState.totalPhaseSec = (timerState.phase === 'work' ? tech.workMin : tech.breakMin) * 60;
       timerState.remainingSec = timerState.totalPhaseSec;
       updateTimerUI();
-      showToast('🔄 Sayaç sıfırlandı.');
     }
 
     function switchTimerPhase() {
@@ -1976,11 +2062,6 @@
         exitFocusFullscreenMode();
         startTimerIntervalOnly();
         openModal('games');
-        if (tech.breakMin < 15) {
-          showToast(`☕ ${tech.breakMin} dk mola başladı! (< 15 dk olduğu için Mini-Oyunlar açıldı)`);
-        } else {
-          showToast(`🌿 ${tech.breakMin} dk uzun mola başladı!`);
-        }
       } else {
         timerState.phase = 'work';
         timerState.totalPhaseSec = tech.workMin * 60;
@@ -1989,7 +2070,6 @@
         openModal('none');
         run321CountdownThenStart(tech, () => {
           startTimerIntervalOnly();
-          showToast(`📚 Mola bitti, ${tech.workMin} dk çalışma turu başladı!`);
         });
       }
     }
@@ -2000,6 +2080,7 @@
       if (typeof nativeCancelTimerEnd === 'function' && !document.hidden) nativeCancelTimerEnd();
       if (timerState.phase === 'work') {
         if (typeof achOnSessionComplete === 'function') achOnSessionComplete(tech.workMin);
+        if (typeof ecoOnSessionComplete === 'function') ecoOnSessionComplete();
         if (typeof openSessionNoteDialog === 'function') setTimeout(() => openSessionNoteDialog(tech.workMin), 1200);
         timerState.round = (timerState.round % tech.roundsBeforeLong) + 1;
         if (!streakState.studiedToday) {
@@ -2008,7 +2089,6 @@
           streakState.days += 1;
           streakState.selectedPreviewDay = streakState.days;
           renderStreakWidget();
-          showToast(`🔥 Çalışma zincirin ${streakState.days}. güne yükseldi! Bugünü tamamladın!`);
           syncStreakToAndroidWidget();
           saveStateToStorage();
         }
@@ -2035,8 +2115,8 @@
               <div class="text-[11px] font-mono font-bold text-terracotta-300 mb-1.5">⏱️ ${t.workMin} dk Odak / ${t.breakMin} dk Mola</div>
               <p class="text-[10px] text-warm-400 leading-snug line-clamp-3">${t.desc}</p>
             </div>
-            <button type="button" onclick="selectTechnique('${t.id}', true)" class="mt-2.5 w-full py-1.5 rounded-lg text-xs font-bold ${isSelected ? 'bg-sage-500 text-warm-950' : 'bg-terracotta-600 hover:bg-terracotta-500 text-white'} transition">
-              ▶️ 3-2-1 Başlat
+            <button type="button" onclick="chooseTechniqueFromMenu('${t.id}')" class="mt-2.5 w-full py-1.5 rounded-lg text-xs font-bold ${isSelected ? 'bg-sage-500 text-warm-950' : 'bg-terracotta-600 hover:bg-terracotta-500 text-white'} transition">
+              ▶️ Bununla Başla
             </button>
           </div>
         `;
@@ -2427,11 +2507,12 @@
         pets: 'modalPets',
         schedule: 'modalSchedule',
         streak: 'modalStreak',
-        achievements: 'modalAchievements'
+        achievements: 'modalAchievements',
+        store: 'modalStore'
       };
       // On mobile the Avatar/Mağaza/Ayarlar tabs are docked screens: their ✕ just
       // dismisses the info header at the top instead of leaving the screen.
-      if (modalName === 'none' && ['avatarpet', 'shop', 'settings'].includes(currentMobileTab)) {
+      if (modalName === 'none' && ['avatarpet', 'shop', 'settings', 'decor'].includes(currentMobileTab)) {
         const open = Object.values(map).map(id => document.getElementById(id)).find(el => el && !el.classList.contains('hidden'));
         const header = open && open.querySelector('.compact-modal-box > div');
         if (header) header.classList.add('hidden');
@@ -2457,7 +2538,8 @@
         if (modalName === 'music') renderMusicModal();
         if (modalName === 'roomUpgrade') renderRoomEditor();
         if (modalName === 'pets') renderPetsModal();
-        if (modalName === 'schedule') renderScheduleModal();
+        if (modalName === 'schedule') { renderScheduleModal(); renderDevPanel(); }
+        if (modalName === 'store') renderStoreModal();
         if (modalName === 'streak') renderStreakModal();
         if (modalName === 'achievements') renderAchievementsModal();
       }
@@ -2470,7 +2552,7 @@
     // =========================================================================
     let currentMobileTab = 'room';
     let mobileAvatarPetSub = 'avatar';
-    let mobileShopSub = 'roomUpgrade';
+    let mobileShopSub = 'store';
     let mobileSettingsSub = 'schedule';
 
     const MOBILE_TAB_BTN_ACTIVE = 'flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] font-extrabold text-terracotta-400 transition';
@@ -2478,7 +2560,7 @@
 
     function switchMobileTab(tab) {
       currentMobileTab = tab;
-      ['room', 'study', 'avatarpet', 'shop', 'settings'].forEach(t => {
+      ['room', 'study', 'decor', 'avatarpet', 'shop', 'settings'].forEach(t => {
         const btn = document.getElementById('mtab-' + t);
         if (btn) btn.className = (t === tab ? MOBILE_TAB_BTN_ACTIVE : MOBILE_TAB_BTN_INACTIVE);
       });
@@ -2498,9 +2580,8 @@
         openModal(mobileAvatarPetSub);
       } else if (tab === 'shop') {
         renderMobileSubTabBar([
-          { key: 'roomUpgrade', icon: '🛋️', label: 'Oda Dekoru' },
-          { key: 'music', icon: '🎵', label: 'Müzik' },
-          { key: 'pets', icon: '🐾', label: 'Skinler' }
+          { key: 'store', icon: '🎁', label: 'Sandık & Elmas' },
+          { key: 'pets', icon: '🐾', label: 'Evcil Hayvan' }
         ], mobileShopSub, 'shop');
         openModal(mobileShopSub);
       } else if (tab === 'settings') {
@@ -2511,10 +2592,18 @@
           { key: 'achievements', icon: '🏆', label: 'Başarım' }
         ], mobileSettingsSub, 'settings');
         openModal(mobileSettingsSub);
+      } else if (tab === 'decor') {
+        hideMobileSubTabBar();
+        openModal('roomUpgrade');
       } else {
         hideMobileSubTabBar();
         openModal('none');
       }
+    }
+
+    function openStore() {
+      if (window.innerWidth < 768) switchMobileSubModal('shop', 'store');
+      else openModal('store');
     }
 
     function switchMobileSubModal(group, modalName) {
@@ -2540,18 +2629,6 @@
     function hideMobileSubTabBar() {
       const subBar = document.getElementById('mobileSubTabBar');
       if (subBar) { subBar.classList.add('hidden'); subBar.innerHTML = ''; }
-    }
-
-    function showToast(msg) {
-      const banner = document.getElementById('toastBanner');
-      const txt = document.getElementById('toastText');
-      if (!banner || !txt) return;
-      txt.textContent = msg;
-      banner.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        banner.classList.add('hidden');
-      }, 3200);
     }
 
     function saveStateToStorage() {
@@ -2607,11 +2684,15 @@
       syncPetToWidget();
       achCheckAll();
       renderAvatarCustomizerControls();
+      const defTech = getDefaultTechnique();
+      if (defTech) selectTechnique(defTech, false);
+      renderDefaultTechSelect();
       renderTechniquesGrid();
       renderStudyGoals();
       updateTimerUI();
       switchMobileTab('room');
       updateCoinDisplays();
+      showRoomChestDrop();
       renderStreakWidget();
       updateDeskPetDisplay();
       updateDailyGoalMiniBar();
@@ -2620,6 +2701,7 @@
       requestAnimationFrame(() => requestAnimationFrame(() => {
         const splash = document.getElementById('appSplash');
         if (splash) { splash.style.opacity = '0'; setTimeout(() => splash.remove(), 350); }
+        setTimeout(maybeShowDailyReward, 500);
       }));
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
@@ -2673,21 +2755,6 @@
       if (tab === 'streak') renderStreakWidget();
     }
 
-    // --- UNLIMITED COIN SYSTEM (FOR TESTING ALL 150+ SKINS) ---
-    let userCoins = 999999;
-    function updateCoinDisplays() {
-      const formatted = userCoins.toLocaleString('tr-TR') + ' (∞)';
-      const el1 = document.getElementById('headerCoinDisplay');
-      const el2 = document.getElementById('petModalCoinBalance');
-      if (el1) el1.textContent = formatted;
-      if (el2) el2.textContent = formatted;
-    }
-    function addTestCoins() {
-      userCoins += 100000;
-      updateCoinDisplays();
-      showToast('🪙 +100.000 Test Altını eklendi! (Sınırsız Test Modu)');
-    }
-
     // --- CHAIR & ROOM UPGRADES (GOOGLE ADS REWARDED VIDEO) ---
     // --- 10 PETS x 16 SKINS (1 DEFAULT + 15 PURCHASABLE SKINS) + NAMING & CARE ---
     const PET_SPECIES = [
@@ -2706,25 +2773,26 @@
     // 1 Default Skin + 15 Purchasable Skins = 16 Skins per Pet!
     const PET_SKIN_THEMES = [
       { id: 'default', name: '1. Klasik Doğal (Default)', price: 0, primary: '#f59e0b', secondary: '#fef3c7', acc: 'none', badge: 'Ücretsiz Default' },
-      { id: 'golden', name: '2. Altın Işıltı', price: 250, primary: '#eab308', secondary: '#fef08a', acc: 'crown', badge: '250 🪙' },
-      { id: 'sakura', name: '3. Sakura Çiçeği', price: 300, primary: '#ec4899', secondary: '#fce7f3', acc: 'bow', badge: '300 🪙' },
-      { id: 'cyber', name: '4. Siber Neon', price: 400, primary: '#06b6d4', secondary: '#cffafe', acc: 'visor', badge: '400 🪙' },
-      { id: 'galaxy', name: '5. Kozmik Galaksi', price: 450, primary: '#7c3aed', secondary: '#ede9fe', acc: 'halo', badge: '450 🪙' },
-      { id: 'emerald', name: '6. Zümrüt Orman', price: 500, primary: '#10b981', secondary: '#d1fae5', acc: 'leaf', badge: '500 🪙' },
-      { id: 'ruby', name: '7. Yakut Ateşi', price: 550, primary: '#ef4444', secondary: '#fee2e2', acc: 'flame', badge: '550 🪙' },
-      { id: 'ice', name: '8. Kristal Buzul', price: 600, primary: '#38bdf8', secondary: '#e0f2fe', acc: 'scarf', badge: '600 🪙' },
-      { id: 'shadow', name: '9. Gece NinjasI', price: 650, primary: '#334155', secondary: '#94a3b8', acc: 'bandana', badge: '650 🪙' },
-      { id: 'royal', name: '10. Kraliyet Tacı', price: 750, primary: '#9333ea', secondary: '#f3e8ff', acc: 'crown', badge: '750 🪙' },
-      { id: 'wizard', name: '11. Büyücü Çırağı', price: 800, primary: '#4f46e5', secondary: '#e0e7ff', acc: 'wizard', badge: '800 🪙' },
-      { id: 'pirate', name: '12. Kaptan Korsan', price: 850, primary: '#b45309', secondary: '#fef3c7', acc: 'eyepatch', badge: '850 🪙' },
-      { id: 'astro', name: '13. Uzay Kaşifi', price: 900, primary: '#64748b', secondary: '#f8fafc', acc: 'helmet', badge: '900 🪙' },
-      { id: 'rainbow', name: '14. Gökkuşağı Prizi', price: 1000, primary: '#f43f5e', secondary: '#fde047', acc: 'halo', badge: '1000 🪙' },
-      { id: 'matcha', name: '15. Matcha Latte', price: 1100, primary: '#65a30d', secondary: '#ecfccb', acc: 'leaf', badge: '1100 🪙' },
-      { id: 'diamond', name: '16. Efsanevi Elmas', price: 1500, primary: '#60a5fa', secondary: '#ffffff', acc: 'crown', badge: '1500 🪙' }
+      { id: 'golden', name: '2. Altın Işıltı', price: 1250, primary: '#eab308', secondary: '#fef08a', acc: 'crown', badge: '1250 🪙' },
+      { id: 'sakura', name: '3. Sakura Çiçeği', price: 1500, primary: '#ec4899', secondary: '#fce7f3', acc: 'bow', badge: '1500 🪙' },
+      { id: 'cyber', name: '4. Siber Neon', price: 2000, primary: '#06b6d4', secondary: '#cffafe', acc: 'visor', badge: '2000 🪙' },
+      { id: 'galaxy', name: '5. Kozmik Galaksi', price: 2250, primary: '#7c3aed', secondary: '#ede9fe', acc: 'halo', badge: '2250 🪙' },
+      { id: 'emerald', name: '6. Zümrüt Orman', price: 2500, primary: '#10b981', secondary: '#d1fae5', acc: 'leaf', badge: '2500 🪙' },
+      { id: 'ruby', name: '7. Yakut Ateşi', price: 2750, primary: '#ef4444', secondary: '#fee2e2', acc: 'flame', badge: '2750 🪙' },
+      { id: 'ice', name: '8. Kristal Buzul', price: 3000, primary: '#38bdf8', secondary: '#e0f2fe', acc: 'scarf', badge: '3000 🪙' },
+      { id: 'shadow', name: '9. Gece NinjasI', price: 3250, primary: '#334155', secondary: '#94a3b8', acc: 'bandana', badge: '3250 🪙' },
+      { id: 'royal', name: '10. Kraliyet Tacı', price: 3750, primary: '#9333ea', secondary: '#f3e8ff', acc: 'crown', badge: '3750 🪙' },
+      { id: 'wizard', name: '11. Büyücü Çırağı', price: 4000, primary: '#4f46e5', secondary: '#e0e7ff', acc: 'wizard', badge: '4000 🪙' },
+      { id: 'pirate', name: '12. Kaptan Korsan', price: 4250, primary: '#b45309', secondary: '#fef3c7', acc: 'eyepatch', badge: '4250 🪙' },
+      { id: 'astro', name: '13. Uzay Kaşifi', price: 4500, primary: '#64748b', secondary: '#f8fafc', acc: 'helmet', badge: '4500 🪙' },
+      { id: 'rainbow', name: '14. Gökkuşağı Prizi', price: 5000, primary: '#f43f5e', secondary: '#fde047', acc: 'halo', badge: '5000 🪙' },
+      { id: 'matcha', name: '15. Matcha Latte', price: 5500, primary: '#65a30d', secondary: '#ecfccb', acc: 'leaf', badge: '5500 🪙' },
+      { id: 'diamond', name: '16. Efsanevi Elmas', price: 7500, primary: '#60a5fa', secondary: '#ffffff', acc: 'crown', badge: '7500 🪙' }
     ];
 
     let petState = {
       activeSpecies: 'cat',
+      ownedPets: ['cat'],
       petsData: {}
     };
 
@@ -2734,7 +2802,9 @@
         level: 1,
         xp: 30,
         activeSkin: 'default',
-        ownedSkins: ['default']
+        ownedSkins: ['default'],
+        breed: PET_BREEDS[sp.id][0].id,
+        ownedBreeds: [PET_BREEDS[sp.id][0].id]
       };
     });
 
@@ -3228,12 +3298,18 @@
 
     // Renders one animation frame onto a 32x32 canvas (1 art px = 1 canvas px,
     // with a soft floor shadow). Cached; the room scene draws these directly.
-    function renderPetPixelCanvas(speciesId, skinId, frameIdx, mood = 'normal', scale = 1) {
-      const key = speciesId + '|' + skinId + '|' + frameIdx + '|' + mood + '|' + scale;
+    function petActiveBreed(speciesId) {
+      const d = petState.petsData[speciesId];
+      return d ? d.breed : '';
+    }
+
+    function renderPetPixelCanvas(speciesId, skinId, frameIdx, mood = 'normal', scale = 1, breedId = petActiveBreed(speciesId)) {
+      const key = speciesId + '|' + skinId + '|' + frameIdx + '|' + mood + '|' + scale + '|' + breedId;
       if (petPixelCache[key]) return petPixelCache[key];
       const sp = PET_PIXEL_SPECIES[speciesId] || PET_PIXEL_SPECIES.cat;
       const skin = PET_SKIN_THEMES.find(s => s.id === skinId) || PET_SKIN_THEMES[0];
-      const P = { ...sp.P };
+      const breed = (PET_BREEDS[speciesId] || []).find(b => b.id === breedId);
+      const P = { ...sp.P, ...(breed ? breed.P : {}) };
       if (skin.id !== 'default') {
         P.m = skin.primary;
         P.l = skin.secondary;
@@ -3264,9 +3340,9 @@
     }
 
     const petPixelUrlCache = {};
-    function renderPetPixelFrame(speciesId, skinId, frameIdx, mood = 'normal', scale = 1) {
-      const key = speciesId + '|' + skinId + '|' + frameIdx + '|' + mood + '|' + scale;
-      if (!petPixelUrlCache[key]) petPixelUrlCache[key] = pxCanvasToDataUrl(renderPetPixelCanvas(speciesId, skinId, frameIdx, mood, scale), PET_PIXEL_SCALE);
+    function renderPetPixelFrame(speciesId, skinId, frameIdx, mood = 'normal', scale = 1, breedId = petActiveBreed(speciesId)) {
+      const key = speciesId + '|' + skinId + '|' + frameIdx + '|' + mood + '|' + scale + '|' + breedId;
+      if (!petPixelUrlCache[key]) petPixelUrlCache[key] = pxCanvasToDataUrl(renderPetPixelCanvas(speciesId, skinId, frameIdx, mood, scale, breedId), PET_PIXEL_SCALE);
       return petPixelUrlCache[key];
     }
 
@@ -3287,6 +3363,11 @@
         if (saved && saved.petsData) {
           petState.activeSpecies = saved.activeSpecies || petState.activeSpecies;
           Object.keys(saved.petsData).forEach(k => { if (petState.petsData[k]) Object.assign(petState.petsData[k], saved.petsData[k]); });
+          // Petler artık satın alınıyor; eski kurulumda büyütülmüş ya da giydirilmiş olanlar kalır.
+          petState.ownedPets = saved.ownedPets || PET_SPECIES.map(sp => sp.id).filter(id => {
+            const d = petState.petsData[id];
+            return id === 'cat' || id === petState.activeSpecies || d.level > 1 || d.ownedSkins.length > 1;
+          });
         }
       } catch (e) {}
     }
@@ -3296,13 +3377,12 @@
       const sp = PET_SPECIES.find(s => s.id === petState.activeSpecies) || PET_SPECIES[0];
       const pData = petState.petsData[sp.id];
       const oldStage = petGrowthScale(pData.level);
-      pData.xp += 5 * minutes;
+      pData.xp += Math.round(5 * minutes * (1 + (ecoActivePetMeta().xpPct || 0) / 100));
       while (pData.xp >= 100) {
         pData.xp -= 100;
         pData.level++;
         playSoftChime(783.99, 0.2);
         const grew = petGrowthScale(pData.level) !== oldStage;
-        showToast(grew ? `🌟 ${pData.customName} büyüdü! Artık ${petGrowthLabel(pData.level)} (Seviye ${pData.level})` : `🎉 ${pData.customName} Seviye ${pData.level} oldu!`);
         if (grew) syncPetToWidget();
       }
       savePetState();
@@ -3353,12 +3433,27 @@
         speciesGrid.innerHTML = PET_SPECIES.map((item, idx) => {
           const d = petState.petsData[item.id];
           const isSel = item.id === petState.activeSpecies;
+          const meta = PET_META[item.id];
+          if (!isPetOwned(item.id)) {
+            const can = userCoins >= meta.price;
+            return `
+            <button type="button" onclick="buyPet('${item.id}')"${can ? '' : ' disabled'} class="p-2 rounded-xl border text-left flex items-center gap-2 bg-warm-950 border-warm-800 text-warm-300 ${can ? 'hover:bg-warm-800' : 'opacity-60'}">
+              <img src="${generatePetSpriteDataUrl(item.id, 'default', 0)}" alt="${item.name}" class="w-8 h-8 shrink-0 pixelated grayscale" />
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-extrabold truncate">🔒 ${item.name}</div>
+                <div class="text-[10px] font-bold text-yellow-300">🪙 ${ecoFmt(meta.price)}</div>
+                <div class="text-[9px] leading-tight text-sage-300">${meta.passive}</div>
+              </div>
+            </button>
+          `;
+          }
           return `
             <button type="button" onclick="selectPetSpecies('${item.id}')" class="p-2 rounded-xl border text-left flex items-center gap-2 transition ${isSel ? 'bg-terracotta-600/40 border-dusty-400 text-white ring-1 ring-dusty-400' : 'bg-warm-950 border-warm-800 text-warm-300 hover:bg-warm-800'}">
               <img src="${generatePetSpriteDataUrl(item.id, d.activeSkin, 0)}" alt="${item.name}" class="w-8 h-8 shrink-0 pixelated" />
               <div class="min-w-0 flex-1">
-                <div class="text-xs font-extrabold truncate">${idx + 1}. ${d.customName} (${item.name})</div>
+                <div class="text-xs font-extrabold truncate">${d.customName} (${item.name})</div>
                 <div class="text-[10px] text-amber-300">Lv.${d.level} • ${d.ownedSkins.length}/16 Skin</div>
+                <div class="text-[9px] leading-tight text-sage-300">${meta.passive}</div>
               </div>
             </button>
           `;
@@ -3367,10 +3462,26 @@
 
       document.getElementById('petStudioSpeciesBadge').textContent = `${sp.icon} ${sp.name}`;
       const moodTxt = { happy: '😊 Mutlu', normal: '🙂 Keyifli', sad: '🥺 Üzgün — bugün henüz çalışmadınız' }[petMoodNow()];
-      document.getElementById('petStudioLevelText').textContent = `${petGrowthLabel(pData.level)} • Seviye ${pData.level} (${pData.xp}/100 XP) • ${moodTxt} • Her odak dakikası +5 XP`;
+      document.getElementById('petStudioLevelText').textContent = `${petGrowthLabel(pData.level)} • Seviye ${pData.level} (${pData.xp}/100 XP) • ${moodTxt}`;
       document.getElementById('petCustomNameInput').value = pData.customName;
       document.getElementById('petXpProgressBar').style.width = `${Math.min(100, pData.xp)}%`;
-      document.getElementById('petSkinShopTitle').textContent = `🎨 ${pData.customName} (${sp.name}) İçin 16 Skin (1 Default + 15 Parayla Alınabilir)`;
+      document.getElementById('petSkinShopTitle').textContent = `🎨 ${pData.customName} için skinler`;
+      document.getElementById('petStudioPassive').textContent = `✨ Özelliği: ${PET_META[sp.id].passive}`;
+      const breedGrid = document.getElementById('petBreedGrid');
+      if (breedGrid) {
+        breedGrid.innerHTML = PET_BREEDS[sp.id].map(b => {
+          const owned = pData.ownedBreeds.includes(b.id);
+          const active = pData.breed === b.id;
+          const can = owned || userCoins >= b.price;
+          const thumb = renderPetPixelFrame(sp.id, 'default', 0, 'normal', 1, b.id);
+          return `
+            <button type="button" onclick="buyOrEquipBreed('${b.id}')"${can ? '' : ' disabled'} class="p-1 rounded-xl border flex flex-col items-center gap-0.5 text-center ${active ? 'border-sage-400 bg-sage-950/30 ring-1 ring-sage-400' : 'border-warm-800 bg-warm-900'} ${can ? '' : 'opacity-50'}">
+              <img src="${thumb}" alt="${b.name}" class="w-9 h-9 pixelated" />
+              <span class="text-[9px] font-bold text-white leading-tight">${b.name}</span>
+              <span class="text-[9px] font-extrabold ${owned ? 'text-sage-300' : 'text-yellow-300'}">${active ? '✓ Seçili' : (owned ? 'Seç' : '🪙 ' + ecoFmt(b.price))}</span>
+            </button>`;
+        }).join('');
+      }
 
       const skinsGrid = document.getElementById('petSkinsGrid');
       if (skinsGrid) {
@@ -3384,7 +3495,7 @@
               <div class="text-[10px] font-bold text-white leading-tight">${sk.name}</div>
               ${isOwned
                 ? `<button type="button" onclick="equipPetSkin('${sk.id}')" class="w-full py-1 rounded-lg text-[10px] font-extrabold ${isEquipped ? 'bg-sage-500 text-warm-950' : 'bg-terracotta-600 hover:bg-terracotta-500 text-white'}">${isEquipped ? '✓ Kuşanıldı' : 'Kuşan'}</button>`
-                : `<button type="button" onclick="buyPetSkin('${sk.id}')" class="w-full py-1 rounded-lg text-[10px] font-extrabold bg-yellow-500 hover:bg-yellow-400 text-warm-950 shadow">🪙 ${sk.price} Satın Al</button>`
+                : `<button type="button" onclick="buyPetSkin('${sk.id}')"${userCoins >= sk.price ? '' : ' disabled'} class="w-full py-1 rounded-lg text-[10px] font-extrabold bg-yellow-500 hover:bg-yellow-400 text-warm-950 shadow ${userCoins >= sk.price ? '' : 'opacity-40'}">🪙 ${ecoFmt(sk.price)}</button>`
               }
             </div>
           `;
@@ -3395,6 +3506,7 @@
     }
 
     function selectPetSpecies(speciesId) {
+      if (!isPetOwned(speciesId)) return;
       petState.activeSpecies = speciesId;
       savePetState();
       syncPetToWidget();
@@ -3410,14 +3522,12 @@
       syncPetToWidget();
       if (typeof achTrack === 'function') achTrack('petNames');
       renderPetsModal();
-      showToast(`🐾 Evcil hayvanının yeni ismi "${val}" olarak kaydedildi!`);
     }
 
     function interactWithPet(action) {
       const pData = petState.petsData[petState.activeSpecies];
       const msg = { feed: 'afiyetle yedi', play: 'oyuna bayıldı', train: 'yeni bir numara öğrendi' }[action] || 'çok mutlu oldu';
       playSoftChime(587.33, 0.1);
-      showToast(`🐾 ${pData.customName} ${msg}! Büyümesi için birlikte odaklanın (her odak dakikası +5 XP).`);
       if (typeof achTrack === 'function') achTrack('petCare');
       renderPetsModal();
     }
@@ -3426,10 +3536,9 @@
       const pData = petState.petsData[petState.activeSpecies];
       const sk = PET_SKIN_THEMES.find(s => s.id === skinId);
       if (!sk) return;
-      if (userCoins < sk.price) {
-        userCoins = 999999; // Unlimited test fallback
-      }
+      if (userCoins < sk.price) return;
       userCoins -= sk.price;
+      updateCoinDisplays();
       if (!pData.ownedSkins.includes(skinId)) pData.ownedSkins.push(skinId);
       pData.activeSkin = skinId;
       savePetState();
@@ -3437,20 +3546,14 @@
       if (typeof achTrack === 'function') achTrack('petSkins');
       playSoftChime(659.25, 0.15);
       renderPetsModal();
-      showToast(`✨ "${sk.name}" satın alındı ve kuşanıldı!`);
     }
 
     function equipPetSkin(skinId) {
       const pData = petState.petsData[petState.activeSpecies];
       pData.activeSkin = skinId;
+      savePetState();
+      syncPetToWidget();
       renderPetsModal();
-    }
-
-    function unlockAllSkinsForCurrentPet() {
-      const pData = petState.petsData[petState.activeSpecies];
-      pData.ownedSkins = PET_SKIN_THEMES.map(s => s.id);
-      renderPetsModal();
-      showToast('✨ Bu hayvanın tüm 16 skini ücretsiz açıldı!');
     }
 
     // Override petDeskCat to use our new 10-pet system
@@ -3584,7 +3687,6 @@
       });
       renderMusicModal();
       playCustomTrack(customTracks[customTracks.length - 1].id);
-      showToast(`🎵 ${files.length} çalışma müziği listeye eklendi ve çalınıyor!`);
     }
 
     function playCustomTrack(trackId) {
@@ -3657,7 +3759,6 @@
       scheduleState.reminderTimes.sort();
       syncDailyReminders();
       renderScheduleModal();
-      showToast(`⏰ ${val} için günlük çalışma bildirimi kuruldu!`);
     }
 
     function removeScheduledReminderTime(t) {
@@ -3675,22 +3776,15 @@
 
     function requestBrowserNotificationPermission() {
       if (typeof nativeRequestNotificationPermission === 'function') {
-        nativeRequestNotificationPermission(granted => showToast(granted ? '🔔 Bildirim izni verildi!' : '🔔 Bildirim izni verilmedi, ayarlardan açabilirsin.'));
+        nativeRequestNotificationPermission();
         return;
       }
-      if ('Notification' in window) {
-        Notification.requestPermission().then(perm => {
-          showToast(perm === 'granted' ? '🔔 Bildirim izni verildi!' : '🔔 Uygulama içi bildirim kartları aktif!');
-        });
-      } else {
-        showToast('🔔 Uygulama içi akıllı bildirim sistemi aktif!');
-      }
+      if ('Notification' in window) Notification.requestPermission();
     }
 
     function updateInactivityTimerSetting(secStr) {
       scheduleState.inactivitySec = parseInt(secStr, 10) || 1800;
       scheduleState.lastInteractionTime = Date.now();
-      showToast(`⏳ Hareketsizlik hatırlatıcısı ${secStr === '15' ? '15 saniye (Test)' : (scheduleState.inactivitySec / 60) + ' dakika'} olarak ayarlandı.`);
     }
 
     function triggerSmartNotificationNow(customReason = null) {
@@ -3711,15 +3805,6 @@
         icon = '🎯';
         title = `🎯 Günlük ${scheduleState.dailyGoalHours.toFixed(1)} Saat Hedefin Seni Bekliyor!`;
         body = customReason || `Planladığın çalışma saati geldi. Masadaki saatini başlatmaya hazır mısın?`;
-      }
-
-      const banner = document.getElementById('inactivityPushBanner');
-      if (banner) {
-        document.getElementById('pushBannerIcon').textContent = icon;
-        document.getElementById('pushBannerTitle').textContent = title;
-        document.getElementById('pushBannerBody').textContent = body;
-        banner.classList.remove('hidden');
-        playSoftChime(659.25, 0.2);
       }
 
       if (document.hidden && typeof nativeNotifyNow === 'function') nativeNotifyNow(title, body);
@@ -3848,17 +3933,6 @@
     function selectStreakPreview(dayNum) {
       streakState.selectedPreviewDay = dayNum;
       renderStreakModal();
-    }
-
-    function incrementStreakTest() {
-      streakState.days = (streakState.days % 28) + 1;
-      streakState.selectedPreviewDay = streakState.days;
-      playSoftChime(783.99, 0.16);
-      renderStreakWidget();
-      if (!document.getElementById('modalStreak').classList.contains('hidden')) {
-        renderStreakModal();
-      }
-      showToast(`🔥 Çalışma zincirin ${streakState.days}. güne yükseldi! Yeni özel görsel açıldı!`);
     }
 
     // Hook automatic Focus + Rain sound into startTimerIntervalOnly

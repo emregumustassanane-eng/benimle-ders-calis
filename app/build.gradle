@@ -2,6 +2,13 @@ plugins {
     id 'com.android.application'
 }
 
+// Tüm sürümler aynı kalıcı anahtarla imzalanır; yoksa Android güncellemeyi reddeder.
+// Yerelde signing/keystore.properties, GitHub Actions'ta SIGNING_* gizli değişkenleri kullanılır.
+def signingProps = new Properties()
+def signingFile = rootProject.file('signing/keystore.properties')
+if (signingFile.exists()) signingFile.withInputStream { signingProps.load(it) }
+def signingValue = { String key, String env -> signingProps.getProperty(key) ?: System.getenv(env) }
+
 android {
     namespace 'com.benimlederscalis.app'
     compileSdk 34
@@ -10,13 +17,26 @@ android {
         applicationId "com.benimlederscalis.app"
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "2.0"
+    }
+
+    signingConfigs {
+        stable {
+            def store = signingValue('storeFile', 'SIGNING_STORE_FILE')
+            if (store) {
+                storeFile rootProject.file(store.replace('../', ''))
+                storePassword signingValue('storePassword', 'SIGNING_STORE_PASSWORD')
+                keyAlias signingValue('keyAlias', 'SIGNING_KEY_ALIAS')
+                keyPassword signingValue('keyPassword', 'SIGNING_KEY_PASSWORD')
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
+            if (signingValue('storeFile', 'SIGNING_STORE_FILE')) signingConfig signingConfigs.stable
         }
     }
 }
