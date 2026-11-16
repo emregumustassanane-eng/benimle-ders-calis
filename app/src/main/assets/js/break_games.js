@@ -10,7 +10,7 @@
 // =========================================================================
 
 const BREAK_GAMES = [
-  { id: 'wordle', name: 'Günün Kelimesi', icon: '🔤', desc: 'TDK sözlüğünden 5 harfli kelimeler. Günde 2 oyun, her oyun için 1 saat çalışma.', badge: 'Günlük' },
+  { id: 'wordle', name: 'Günün Kelimesi', icon: '🔤', desc: 'TDK sözlüğünden 5 ve 6 harfli kelimeler. Günde 2 oyun, her oyun için 1 saat çalışma.', badge: 'Günlük' },
   { id: 'snake', name: 'Piksel Yılan', icon: '🐍', desc: 'Yemleri topla, uza; duvara ve kendine çarpma.', badge: 'Arcade' },
   { id: 'mines', name: 'Mayın Tarlası', icon: '💣', desc: 'Sayılara bakarak mayınları bayrakla.', badge: 'Bulmaca' },
   { id: 'memory', name: 'Pati Hafıza', icon: '🐾', desc: 'Evcil hayvan çiftlerini en az hamlede eşleştir.', badge: 'Hafıza' },
@@ -180,12 +180,35 @@ function bgWordIndex(n, slot) {
   return second === first ? (first + 1) % len : second;
 }
 
-function bgWordForDay(n, slot) {
+// Each daily game is either a 5- or a 6-letter word (decided by the day, so
+// everyone gets the same puzzle). Games started before this change keep 5.
+function bgSlotLength(n, slot) {
+  if (typeof TDK_WORDS6 === 'undefined') return 5;
+  return ((((n + 31) * 2246822519) ^ ((slot + 1) * 3266489917)) >>> 0) % 2 === 0 ? 6 : 5;
+}
+
+function bgWordIndex6(n, slot) {
+  const len = TDK_WORDS6.length;
+  const first = (((n + 101) * 2654435761) >>> 0) % len;
+  if (slot === 0) return first;
+  const second = (((n + 15485) * 48271) >>> 0) % len;
+  return second === first ? (first + 1) % len : second;
+}
+
+function bgWordForDay(n, slot, length) {
+  if ((length || 5) === 6 && typeof TDK_WORDS6 !== 'undefined') return TDK_WORDS6[bgWordIndex6(n, slot)];
   return TDK_WORDS[bgWordIndex(n, slot)];
 }
 
+function bgValidWord(word) {
+  const w = word.toLocaleLowerCase('tr-TR');
+  const n = [...w].length;
+  if (n === 6) return typeof TDK_VALID6 !== 'undefined' && TDK_VALID6.has(w);
+  return TDK_VALID.has(w);
+}
+
 function bgScoreGuess(guess, answer) {
-  const g = [...guess], a = [...answer], res = Array(5).fill('miss'), left = {};
+  const g = [...guess], a = [...answer], res = Array(a.length).fill('miss'), left = {};
   a.forEach((ch, i) => { if (g[i] === ch) res[i] = 'hit'; else left[ch] = (left[ch] || 0) + 1; });
   g.forEach((ch, i) => { if (res[i] !== 'hit' && left[ch] > 0) { res[i] = 'near'; left[ch]--; } });
   return res;
@@ -207,7 +230,7 @@ const BG_KEY_CLS = {
 
 function bgWordleGameCard(gameIdx, st) {
   const g = st.games[gameIdx];
-  const [word, meaning] = bgWordForDay(st.day, gameIdx);
+  const [word, meaning] = bgWordForDay(st.day, gameIdx, g.len || 5);
   const answer = bgUpperTR(word);
   return `<div class="text-sm font-extrabold ${g.won ? 'text-sage-300' : 'text-rose-300'}">${g.won ? `🎉 ${g.guesses.length}/6 denemede buldun: ` : 'Kelime: '}<span class="text-amber-300">${answer}</span></div>
     <div id="bgWordleMeaning" class="mt-1 text-[11px] text-warm-200">${meaning ? `<b>TDK:</b> ${meaning}` : ''}</div>`;
@@ -261,8 +284,14 @@ function startWordleGame(area) {
     return (typeof ecoStudyMinutesToday === 'function' ? ecoStudyMinutesToday() : 0) >= studyNeeded(idx);
   }
 
+  // Letter count of game idx: fixed when the game is created.
+  function lenFor(idx) {
+    const g = st.games[idx];
+    return g ? (g.len || 5) : bgSlotLength(day, idx);
+  }
+
   function answerFor(idx) {
-    return bgUpperTR(bgWordForDay(day, idx)[0]);
+    return bgUpperTR(bgWordForDay(day, idx, lenFor(idx))[0]);
   }
 
   function finish(idx, won) {
@@ -290,8 +319,9 @@ function startWordleGame(area) {
     const idx = currentIdx();
     const g = st.games[idx];
     if (!g || g.done) return;
-    if ([...typing].length !== 5) { bgToast(area, 'Kelime 5 harfli olmalı'); return; }
-    if (!TDK_VALID.has(typing.toLocaleLowerCase('tr-TR'))) { bgToast(area, 'Bu kelime sözlükte yok'); return; }
+    const L = lenFor(idx);
+    if ([...typing].length !== L) { bgToast(area, 'Kelime ' + L + ' harfli olmalı'); return; }
+    if (!bgValidWord(typing)) { bgToast(area, 'Bu kelime sözlükte yok'); return; }
     g.guesses.push(typing);
     typing = '';
     if (g.guesses[g.guesses.length - 1] === answerFor(idx)) finish(idx, true);
@@ -306,7 +336,7 @@ function startWordleGame(area) {
     if (!g || g.done) return;
     if (k === 'ENTER') return submit();
     if (k === 'DEL') { typing = [...typing].slice(0, -1).join(''); render(); return; }
-    if ([...typing].length < 5) { typing += k; bgBeep(520, 0.04, 'square', 0.03); render(); }
+    if ([...typing].length < lenFor(idx)) { typing += k; bgBeep(520, 0.04, 'square', 0.03); render(); }
   }
 
   function keyStates(g, answer) {
@@ -336,15 +366,16 @@ function startWordleGame(area) {
 
   function drawBoard(g, answer) {
     const bw = ui.board.clientWidth, bh = ui.board.clientHeight;
-    const gap = 6;
-    const tile = Math.max(28, Math.floor(Math.min((bw - gap * 4) / 5, (bh - gap * 5) / 6, 60)));
+    const L = [...answer].length;
+    const gap = L > 5 ? 5 : 6;
+    const tile = Math.max(26, Math.floor(Math.min((bw - gap * (L - 1)) / L, (bh - gap * 5) / 6, 60)));
     let rows = '';
     for (let r = 0; r < 6; r++) {
       const w = g.guesses[r];
       const letters = w ? [...w] : (r === g.guesses.length && !g.done ? [...typing] : []);
       const res = w ? bgScoreGuess(w, answer) : null;
       let cells = '';
-      for (let c = 0; c < 5; c++) {
+      for (let c = 0; c < L; c++) {
         const ch = letters[c] || '';
         const cls = res ? BG_TILE_CLS[res[c]] : (ch ? BG_TILE_CLS.typed : BG_TILE_CLS.empty);
         cells += `<div class="flex items-center justify-center rounded-lg border-2 font-extrabold ${cls}" style="width:${tile}px;height:${tile}px;font-size:${Math.round(tile * 0.5)}px">${ch}</div>`;
@@ -367,7 +398,7 @@ function startWordleGame(area) {
 
   function render() {
     const idx = currentIdx();
-    ui.info.innerHTML = `<span class="text-warm-300">Bugün ${Math.min(st.games.filter(g => g.done).length, BG_WORDLE_GAMES_PER_DAY)}/${BG_WORDLE_GAMES_PER_DAY} oyun • 🟩 doğru yer • 🟧 başka yerde</span>`;
+    ui.info.innerHTML = `<span class="text-warm-300">Bugün ${Math.min(st.games.filter(g => g.done).length, BG_WORDLE_GAMES_PER_DAY)}/${BG_WORDLE_GAMES_PER_DAY} oyun • ${idx < BG_WORDLE_GAMES_PER_DAY ? `<b class="text-amber-300">${lenFor(idx)} harfli</b> • ` : ''}🟩 doğru yer • 🟧 başka yerde</span>`;
 
     // Son biten oyunun sonucu, ya da iki hak da bittiyse özet.
     const allDone = idx >= BG_WORDLE_GAMES_PER_DAY;
@@ -376,7 +407,7 @@ function startWordleGame(area) {
       drawBoard(st.games[lastIdx], answerFor(lastIdx));
       ui.ctrl.innerHTML = `<div class="rounded-2xl bg-warm-900 border border-warm-700 p-3 text-center">
         ${bgWordleGameCard(lastIdx, st)}${statsHtml()}${nextGameLine(lastIdx + 1)}</div>`;
-      bgWordleFillMeaning(...bgWordForDay(day, lastIdx));
+      bgWordleFillMeaning(...bgWordForDay(day, lastIdx, lenFor(lastIdx)));
       const nx = document.getElementById('bgWordleNext');
       if (nx) nx.onclick = () => { showingResult = false; render(); };
       return;
@@ -397,7 +428,7 @@ function startWordleGame(area) {
     }
 
     if (!st.games[idx]) {
-      st.games[idx] = { guesses: [], done: false, won: false };
+      st.games[idx] = { guesses: [], done: false, won: false, len: bgSlotLength(day, idx) };
       bgSave('bg_wordle_day_v2', st);
     }
     const g = st.games[idx];
@@ -637,6 +668,7 @@ function startMinesGame(area) {
     }
     if (c.mine) {
       over = true; c.boom = true;
+      bgReport('lose', 'mines');
       grid.forEach(row => row.forEach(k => { if (k.mine) k.open = true; }));
       bgBeep(120, 0.4, 'sawtooth', 0.07);
       render();
@@ -819,8 +851,8 @@ function startXoxGame(area) {
     if (!w) return;
     over = true; winLine = w.line;
     if (w.p === 'X') { score.w++; bgBeep(780, 0.15); bgReport('win', 'xox', { diff }); }
-    else if (w.p === 'O') { score.l++; bgBeep(200, 0.3, 'sawtooth', 0.05); }
-    else score.d++;
+    else if (w.p === 'O') { score.l++; bgBeep(200, 0.3, 'sawtooth', 0.05); bgReport('lose', 'xox'); }
+    else { score.d++; bgReport('lose', 'xox', { draw: true }); }
     bgSave('bg_xox_score_v1', score);
     const title = w.p === 'X' ? '🎉 Kazandın!' : (w.p === 'O' ? '🤖 Yapay zeka kazandı' : '🤝 Berabere');
     bgLater(() => bgBanner(ui.board, title, `Sen ${score.w} – ${score.l} AI • ${score.d} beraberlik`, '▶ Yeni Tur', reset), 450);
@@ -959,11 +991,12 @@ function startFourGame(area) {
     const w = findWin(b);
     if (w) {
       over = true; winCells = w.cells.map(([x, y]) => y * C + x);
-      if (w.p === 1) { score.w++; bgReport('win', 'four', { diff }); } else score.l++;
+      if (w.p === 1) { score.w++; bgReport('win', 'four', { diff }); } else { score.l++; bgReport('lose', 'four'); }
       bgSave('bg_four_score_v1', score);
       bgLater(() => bgBanner(ui.board, w.p === 1 ? '🎉 Kazandın!' : '🤖 Yapay zeka kazandı', `Skor: Sen ${score.w} – ${score.l} AI`, '▶ Yeni Tur', reset), 500);
     } else if (b.every(Boolean)) {
       over = true;
+      bgReport('lose', 'four', { draw: true });
       bgLater(() => bgBanner(ui.board, '🤝 Berabere', 'Tahta doldu!', '▶ Yeni Tur', reset), 400);
     }
     turn = p === 1 ? 2 : 1;
@@ -1423,7 +1456,7 @@ function startHangmanGame(area) {
     if (won || wrong >= MAX) {
       over = true;
       if (won) { score.w++; bgReport('win', 'hangman', { wrong }); bgBeep(660, 0.12); bgLater(() => bgBeep(990, 0.2), 140); }
-      else score.l++;
+      else { score.l++; bgReport('lose', 'hangman'); }
       bgSave('bg_hangman_score_v1', score);
       render();
       bgLater(() => bgBanner(ui.board, won ? '🎉 Bildin!' : '😵 Asıldı!', `Kelime: <b class="text-amber-300">${word}</b>`, '▶ Yeni Kelime', reset), 400);

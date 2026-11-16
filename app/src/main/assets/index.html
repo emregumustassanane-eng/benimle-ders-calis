@@ -63,7 +63,7 @@
     }
 
     /* Mobile Landscape Compact Optimizations (e.g. 640x360 to 930x430 phones) */
-    @media screen and (orientation: landscape) and (max-height: 500px) {
+    @media screen and (orientation: landscape) and (max-height: 500px) and (min-width: 1024px) {
       #mainHeaderBar { padding-top: 3px; padding-bottom: 3px; }
       #mainWorkspaceGrid {
         padding: 4px 8px !important;
@@ -144,6 +144,20 @@
     .daily-check { position: absolute; top: 2px; right: 5px; color: #BFD0AC; font-size: 11px; font-weight: 800; }
     .dev-btn { padding: 7px 6px; border-radius: 10px; background: #2A2420; border: 1px solid #5C4C36; color: #EFE7D8; font-size: 10px; font-weight: 700; }
     body.focus-fullscreen #roomAnimBtn { display: none !important; }
+    body.focus-fullscreen #quickStartCard, body.focus-fullscreen #roomOnlineBadge { display: none !important; }
+    .qs-busy { display: none !important; }
+    .reward-glow { position: relative; box-shadow: 0 0 0 2px rgba(251,191,36,.75), 0 0 16px rgba(251,191,36,.45); animation: rewardPulse 1.6s ease-in-out infinite; }
+    #mobileTabBar .reward-glow { box-shadow: inset 0 3px 0 rgba(251,191,36,.9); }
+    @keyframes rewardPulse { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }
+    .quick-start-btn { animation: qsBreath 3.2s ease-in-out infinite; }
+    @keyframes qsBreath { 0%,100% { box-shadow: 0 10px 25px rgba(0,0,0,.3), 0 0 0 0 rgba(154,182,131,.0); } 50% { box-shadow: 0 10px 25px rgba(0,0,0,.3), 0 0 0 6px rgba(154,182,131,.18); } }
+    .launch-menu { background: radial-gradient(1200px 600px at 15% -10%, rgba(194,112,61,.22), transparent 60%), radial-gradient(900px 500px at 110% 110%, rgba(56,189,248,.14), transparent 60%), #1C1712; }
+    .launch-in { animation: launchIn .45s cubic-bezier(.2,.9,.3,1) both; }
+    @keyframes launchIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    .launch-card:hover { transform: translateY(-2px); }
+    .room-react { position: absolute; bottom: 90px; font-size: 34px; animation: roomReact 1.8s ease-out forwards; }
+    @keyframes roomReact { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: 1; transform: translateY(-20px) scale(1.15); } 100% { transform: translateY(-260px) scale(1); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .quick-start-btn, .reward-glow, .launch-in, .room-react { animation: none !important; } }
 
     /* Fullscreen Focus Study Mode (Hides sidebars & top nav so user's attention never drifts) */
     body.focus-fullscreen #mainHeaderBar,
@@ -215,7 +229,7 @@
     /* MOBILE PORTRAIT-FIRST BOTTOM TAB BAR LAYOUT                           */
     /* (Replaces the old forced-landscape flow as the primary mobile UX)     */
     /* ===================================================================== */
-    @media (max-width: 767px) {
+    @media (max-width: 1023px) {
       body { padding-bottom: 0; }
       #mainWorkspaceGrid {
         overflow-y: auto !important;
@@ -228,9 +242,11 @@
       }
       #studyRoomSection.mobile-panel-inactive,
       #clusterPanelFocus.mobile-panel-inactive,
-      #clusterPanelGoals.mobile-panel-inactive {
+      #clusterPanelGoals.mobile-panel-inactive,
+      #examGoalCard.mobile-panel-inactive {
         display: none !important;
       }
+      #rightControlColumn { max-width: 720px; margin: 0 auto; width: 100%; }
       #studyRoomSection {
         min-height: calc(100vh - 160px) !important;
         min-height: calc(100dvh - 160px) !important;
@@ -273,20 +289,23 @@
   </div>
 
     <!-- TOP NAVIGATION BAR (Decluttered & Clustered for Mobile Landscape) -->
-  <header id="mainHeaderBar" class="w-full bg-warm-900/95 backdrop-blur-md border-b border-warm-800/80 px-3 py-1.5 flex items-center justify-end md:justify-between gap-2 z-30 shrink-0">
+  <header id="mainHeaderBar" class="w-full bg-warm-900/95 backdrop-blur-md border-b border-warm-800/80 px-3 py-1.5 flex items-center justify-end lg:justify-between gap-2 z-30 shrink-0">
     <!-- Center: Clustered Primary Mode Switcher (Desktop/Tablet only — mobile uses the bottom tab bar) -->
-    <nav class="hidden md:flex items-center gap-1 bg-warm-950/90 p-1 rounded-xl border border-warm-800 overflow-x-auto">
+    <nav class="hidden lg:flex items-center gap-1 bg-warm-950/90 p-1 rounded-xl border border-warm-800 overflow-x-auto">
       <button type="button" id="navBtnRoom" onclick="openModal('none')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-terracotta-600 text-white shadow-sm flex items-center gap-1 shrink-0 transition">
         <span>🏠</span><span>Çalışma Odası</span>
       </button>
       <button type="button" id="navBtnStart" onclick="requestStartMenu()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sage-600/90 hover:bg-sage-500 text-white shadow-sm flex items-center gap-1 shrink-0 transition">
         <span>▶️</span><span>Başla</span>
       </button>
-      <button type="button" id="navBtnGames" onclick="openModal('games')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-warm-800 hover:bg-warm-700 text-dusty-300 flex items-center gap-1 shrink-0 transition">
+      <button type="button" id="navBtnGames" data-reward-glow onclick="openModal('games')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-warm-800 hover:bg-warm-700 text-dusty-300 flex items-center gap-1 shrink-0 transition">
         <span>🎮</span><span>Mola Oyunları</span>
       </button>
-      <button type="button" onclick="openStore()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-warm-800 hover:bg-warm-700 text-sky-300 flex items-center gap-1 shrink-0 transition">
+      <button type="button" data-reward-glow onclick="openStore()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-warm-800 hover:bg-warm-700 text-sky-300 flex items-center gap-1 shrink-0 transition">
         <span>🎁</span><span>Mağaza</span>
+      </button>
+      <button type="button" onclick="openRecords()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-warm-800 hover:bg-warm-700 text-sage-300 flex items-center gap-1 shrink-0 transition">
+        <span>📊</span><span>Kayıtlarım</span>
       </button>
     </nav>
 
@@ -297,17 +316,25 @@
         <span>🔥</span><span id="headerStreakCount">7 Gün</span>
       </button>
 
-      <button type="button" onclick="openModal('achievements')" class="px-1.5 py-1 rounded-xl bg-yellow-500/15 hover:bg-yellow-500/25 border border-yellow-500/40 text-[12px] leading-none" title="Başarımlar">🏆</button>
+      <button type="button" onclick="openModal('games')" data-reward-glow class="flex items-center bg-amber-500/15 border border-amber-500/40 rounded-xl px-2 py-1 text-[11px] font-extrabold text-amber-200 gap-1" title="Oyun biletlerin">
+        <span>🎟️</span><span data-tickets>1/3</span>
+      </button>
+
+      <button type="button" onclick="openModal('achievements')" class="hidden sm:block px-1.5 py-1 rounded-xl bg-yellow-500/15 hover:bg-yellow-500/25 border border-yellow-500/40 text-[12px] leading-none" title="Başarımlar">🏆</button>
 
       <button type="button" onclick="openStore()" class="flex items-center bg-yellow-500/15 border border-yellow-500/40 rounded-xl px-2 py-1 text-[11px] font-extrabold text-yellow-300 gap-1">
         <span>🪙</span><span data-eco="gold">0</span>
       </button>
-      <button type="button" onclick="openStore()" class="flex items-center bg-sky-500/15 border border-sky-500/40 rounded-xl px-2 py-1 text-[11px] font-extrabold text-sky-300 gap-1">
+      <button type="button" onclick="openStore()" class="hidden sm:flex items-center bg-sky-500/15 border border-sky-500/40 rounded-xl px-2 py-1 text-[11px] font-extrabold text-sky-300 gap-1">
         <span>💎</span><span data-eco="gems">0</span>
       </button>
 
+      <button type="button" onclick="showLaunchMenu()" class="px-2 py-1 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-[11px] font-extrabold text-sky-200 flex items-center gap-1" title="Çevrimiçi / Çevrimdışı">
+        <span>🌐</span><span class="hidden sm:inline">Çevrimiçi</span>
+      </button>
+
       <!-- Style toggle, Zen/Focus fullscreen & landscape lock: opt-in extras, desktop/tablet only in the header (mobile users reach Zen mode from the Ayarlar tab) -->
-      <div class="hidden md:flex items-center gap-1.5">
+      <div class="hidden lg:flex items-center gap-1.5">
         <button type="button" onclick="enterFocusFullscreenMode()" class="p-1.5 rounded-xl bg-sage-500/20 hover:bg-sage-500/30 text-sage-300 border border-sage-500/40 text-xs font-bold transition" title="Tam Ekran Odak Modu (Zen Modu)">
           🕰️
         </button>
@@ -318,20 +345,20 @@
   <!-- ===================================================================== -->
   <!-- MOBILE BOTTOM TAB BAR: Portrait-first navigation, 5 focused panels    -->
   <!-- ===================================================================== -->
-  <nav id="mobileTabBar" class="md:hidden fixed bottom-0 left-0 right-0 z-40 grid grid-cols-6 bg-warm-900/97 backdrop-blur-md border-t border-warm-700/80" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+  <nav id="mobileTabBar" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 grid grid-cols-6 bg-warm-900/97 backdrop-blur-md border-t border-warm-700/80" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
     <button type="button" id="mtab-room" onclick="switchMobileTab('room')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
       <span class="text-base">🏠</span><span>Ana Sayfa</span>
     </button>
     <button type="button" id="mtab-study" onclick="switchMobileTab('study')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
       <span class="text-base">⏱️</span><span>Çalış</span>
     </button>
-    <button type="button" id="mtab-decor" onclick="switchMobileTab('decor')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
+    <button type="button" id="mtab-decor" data-reward-glow onclick="switchMobileTab('decor')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
       <span class="text-base">🛋️</span><span>Oda</span>
     </button>
-    <button type="button" id="mtab-avatarpet" onclick="switchMobileTab('avatarpet')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
+    <button type="button" id="mtab-avatarpet" data-reward-glow onclick="switchMobileTab('avatarpet')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
       <span class="text-base">🧑‍🎨</span><span>Avatar</span>
     </button>
-    <button type="button" id="mtab-shop" onclick="switchMobileTab('shop')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
+    <button type="button" id="mtab-shop" data-reward-glow onclick="switchMobileTab('shop')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
       <span class="relative text-base">🛍️<span id="shopChestBadge" class="hidden absolute -top-1 -right-3 min-w-[14px] px-0.5 rounded-full bg-rose-500 text-white text-[9px] font-extrabold leading-[14px] text-center">0</span></span><span>Mağaza</span>
     </button>
     <button type="button" id="mtab-settings" onclick="switchMobileTab('settings')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
@@ -340,13 +367,13 @@
   </nav>
 
   <!-- Mobile sub-tab strip for tabs that bundle more than one screen (Avatar&Pet / Mağaza / Ayarlar) -->
-  <div id="mobileSubTabBar" class="hidden md:hidden fixed left-0 right-0 z-40 top-11 h-9 flex items-center px-2 gap-1.5 bg-warm-950/95 backdrop-blur-md border-b border-warm-800/80"></div>
+  <div id="mobileSubTabBar" class="hidden lg:hidden fixed left-0 right-0 z-40 top-11 h-9 flex items-center px-2 gap-1.5 bg-warm-950/95 backdrop-blur-md border-b border-warm-800/80"></div>
 
   <!-- MAIN LANDSCAPE WORKSPACE (Split 12-column grid optimized for mobile landscape) -->
   <main id="mainWorkspaceGrid" class="flex-1 w-full max-w-[1600px] mx-auto p-2 sm:p-3 grid grid-cols-12 gap-2.5 sm:gap-3 items-stretch overflow-hidden">
 
     <!-- LEFT/CENTER 7 COLUMNS: STUDY ROOM ENVIRONMENT, BACKGROUND SELECTOR, DESK CLOCK & ANIMATED AVATAR -->
-    <section id="studyRoomSection" class="col-span-12 md:col-span-7 flex flex-col justify-between rounded-2xl border border-warm-800 bg-warm-900/70 relative overflow-hidden min-h-[290px] sm:min-h-[360px] shadow-2xl">
+    <section id="studyRoomSection" class="col-span-12 lg:col-span-7 flex flex-col justify-between rounded-2xl border border-warm-800 bg-warm-900/70 relative overflow-hidden min-h-[290px] sm:min-h-[360px] shadow-2xl">
 
       <!-- The whole room (wall, window, furniture, avatar, pet, desk clock) is one pixel-art canvas: js/pixel_room.js -->
       <div class="absolute inset-0 z-0 overflow-hidden bg-warm-950">
@@ -359,6 +386,7 @@
           <span class="w-2 h-2 rounded-full bg-sage-400 animate-pulse shrink-0" id="companionPulse"></span>
           <p id="companionStatusText" class="text-[10px] text-amber-300/95 font-medium truncate">✍️ Seninle birlikte pürüzsüz odakla not çıkarıyor...</p>
         </div>
+        <div id="roomOnlineBadge" class="hidden"></div>
         <div class="pointer-events-auto flex items-center gap-1 shrink-0">
           <button type="button" id="quickAutoFocusRainBtn" onclick="toggleAutoFocusAndRainCombo()" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-warm-800 text-warm-300 transition flex items-center gap-1" title="Yağmur Sesi">
             <span>🌧️</span><span id="quickAutoFocusRainLabel">Yağmur: Kapalı</span>
@@ -382,6 +410,9 @@
           <span>↙️</span><span>Menüyü Göster</span>
         </button>
       </div>
+
+      <!-- Tek tuşla başla (phones/tablets; desktop shows it in the right column) -->
+      <div id="quickStartCard" data-quick-start class="lg:hidden absolute left-2 right-[4.75rem] bottom-14 z-20 max-w-md sm:mx-auto"></div>
 
       <!-- Saatlik sandık buraya düşer (js/economy.js) -->
       <div id="roomChestDrop" class="hidden"></div>
@@ -415,16 +446,22 @@
         <button type="button" id="roomFinishBtn" onclick="requestFinishSession()" class="hidden px-2 py-1.5 rounded-lg text-[11px] font-extrabold bg-rose-600/30 hover:bg-rose-600/50 text-rose-200 border border-rose-500/40 shrink-0" title="Seansı Bitir">⏹</button>
         <div class="flex-1"></div>
         <button type="button" onclick="enterFocusFullscreenMode()" class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-warm-800 hover:bg-warm-700 text-warm-100 border border-warm-700 shrink-0" title="Tam Ekran Odak">⛶</button>
-        <button type="button" onclick="openModal('pets')" class="px-2 py-1.5 rounded-lg text-[10px] font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 shrink-0" title="Evcil Hayvanım">🐾</button>
-        <button type="button" onclick="openModal('avatar')" class="px-2 py-1.5 rounded-lg text-[10px] font-bold bg-sage-600/30 hover:bg-sage-600/50 text-sage-200 border border-sage-500/40 shrink-0" title="Avatarı Düzenle">🎨</button>
+        <button type="button" data-reward-glow onclick="openModal('pets')" class="px-2 py-1.5 rounded-lg text-[10px] font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 shrink-0" title="Evcil Hayvanım">🐾</button>
+        <button type="button" data-reward-glow onclick="openModal('avatar')" class="px-2 py-1.5 rounded-lg text-[10px] font-bold bg-sage-600/30 hover:bg-sage-600/50 text-sage-200 border border-sage-500/40 shrink-0" title="Avatarı Düzenle">🎨</button>
       </div>
     </section>
 
     <!-- RIGHT 5 COLUMNS: CLEAN CLUSTERED CONTROL CONSOLE (3 TABS + 2x2 STUDIO HUB) -->
-    <section id="rightControlColumn" class="col-span-12 md:col-span-5 flex flex-col justify-between gap-2 overflow-y-auto pr-0.5">
+    <section id="rightControlColumn" class="col-span-12 lg:col-span-5 flex flex-col justify-start gap-2.5 overflow-y-auto pr-0.5">
+
+      <!-- Tek tuşla başla (desktop) -->
+      <div id="quickStartCardDesk" data-quick-start class="hidden lg:block rounded-2xl border border-sage-500/30 bg-warm-900/90 p-2.5 shadow-xl shrink-0"></div>
+
+      <!-- Sınav hedefi geri sayımı (js/exam_goals.js) -->
+      <div id="examGoalCard" class="shrink-0"></div>
 
       <!-- TOP CLUSTER SWITCHER TABS (Desktop/Tablet only — mobile uses the bottom tab bar + sub-tab strip instead) -->
-      <div class="hidden md:grid grid-cols-3 gap-1 bg-warm-900/95 p-1 rounded-xl border border-warm-800 shrink-0">
+      <div class="hidden lg:grid grid-cols-3 gap-1 bg-warm-900/95 p-1 rounded-xl border border-warm-800 shrink-0">
         <button type="button" id="clusterTabBtnFocus" onclick="switchRightClusterTab('focus')" class="py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-terracotta-600 text-white shadow flex items-center justify-center gap-1 transition">
           <span>⏱️</span><span>Odak &amp; Sayaç</span>
         </button>
@@ -497,6 +534,13 @@
           </div>
         </div>
 
+        <!-- Kayıtlar / sınav kısayolları -->
+        <div class="mt-1.5 grid grid-cols-3 gap-1.5">
+          <button type="button" onclick="openRecords()" class="py-1.5 rounded-xl bg-warm-950/80 border border-warm-800 hover:border-sage-500/50 text-[10px] font-bold text-sage-200">📊 Kayıtlarım</button>
+          <button type="button" onclick="openRecordEditor(null)" class="py-1.5 rounded-xl bg-warm-950/80 border border-warm-800 hover:border-terracotta-500/50 text-[10px] font-bold text-terracotta-200">➕ Süre Ekle</button>
+          <button type="button" onclick="openExamGoals()" class="py-1.5 rounded-xl bg-warm-950/80 border border-warm-800 hover:border-amber-500/50 text-[10px] font-bold text-amber-200">🎯 Sınavlarım</button>
+        </div>
+
         <!-- Break Mini-Game Callout -->
         <div id="breakGameCallout" class="mt-1.5 p-1.5 rounded-xl bg-terracotta-950/60 border border-terracotta-500/30 flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0">
@@ -566,15 +610,19 @@
             <input type="text" id="newGoalInput" placeholder="Yeni ders/konu hedefi ekle..." class="flex-1 bg-warm-950 border border-warm-800 rounded-lg px-2 py-1 text-xs text-warm-100 placeholder-warm-500 focus:outline-none focus:border-terracotta-500" />
             <button type="submit" class="px-2.5 py-1 rounded-lg bg-terracotta-600 hover:bg-terracotta-500 text-white text-xs font-semibold shrink-0">+ Ekle</button>
           </form>
-          <div class="mt-2 flex items-center justify-between">
-            <span class="text-[11px] font-bold text-warm-200">📓 Seans Notların</span>
+          <div class="mt-2 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-warm-200">🗂️ Son Kayıtlar</span>
+            <span class="flex gap-1">
+              <button type="button" onclick="openRecordEditor(null)" class="px-2 py-0.5 rounded-lg bg-warm-800 hover:bg-warm-700 text-[10px] font-bold text-terracotta-200">➕ Elle ekle</button>
+              <button type="button" onclick="openRecords()" class="px-2 py-0.5 rounded-lg bg-warm-800 hover:bg-warm-700 text-[10px] font-bold text-sage-200">📊 Tümü</button>
+            </span>
           </div>
           <div id="sessionLogList" class="mt-1 space-y-1 max-h-[160px] overflow-y-auto pr-1"></div>
         </div>
       </div>
 
       <!-- 2x2 CLUSTERED PERSONALIZATION & RETENTION HUB (Desktop/Tablet only — on mobile these live under the Mağaza/Ayarlar tabs) -->
-      <div class="hidden md:block rounded-2xl border border-warm-800 bg-warm-900/85 p-2 shadow-xl shrink-0">
+      <div class="hidden lg:block rounded-2xl border border-warm-800 bg-warm-900/85 p-2 shadow-xl shrink-0">
         <div class="flex items-center justify-between px-1 mb-1.5">
           <span class="text-[10px] font-extrabold uppercase tracking-wider text-warm-400">🎛️ Kişiselleştirme</span>
           <button type="button" onclick="openModal('streak')" class="text-[10px] font-bold text-amber-300 hover:underline flex items-center gap-0.5">
@@ -1061,6 +1109,22 @@
 
         </div>
 
+        <!-- Derin Odak, yedek ve açılış menüsü -->
+        <div class="col-span-12 md:col-span-6 p-3 rounded-2xl bg-warm-950 border border-warm-800 space-y-2">
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input type="checkbox" data-strict-toggle onchange="setStrictMode(this.checked)" class="mt-0.5 w-4 h-4 accent-sage-500" />
+            <span><span class="block text-xs font-extrabold text-white">🧘 Derin Odak (Katı Mod)</span>
+            <span class="block text-[10px] text-warm-400">Seans sırasında uygulamadan 10 saniyeden uzun çıkarsan Derin Odak bonusu yanar, evcil hayvanın üzülür. Ekranı kilitlemek sayılmaz. Uygulamadan çıkmadan biten seans ekstra altın kazandırır.</span></span>
+          </label>
+          <div class="text-[10px] text-warm-500">🎟️ Oyun bileti: her tamamlanan 25 dakika 1 bilet (en fazla 3). Bir bilet bir tur; başlayan tur asla kesilmez. Günün Kelimesi biletsiz.</div>
+        </div>
+        <div class="col-span-12 md:col-span-6 p-3 rounded-2xl bg-warm-950 border border-warm-800 grid grid-cols-2 gap-1.5 content-start">
+          <button type="button" onclick="openRecords('backup')" class="py-2 rounded-xl bg-sage-600/25 border border-sage-500/40 text-[11px] font-extrabold text-sage-100">💾 Yedekle / Geri Yükle</button>
+          <button type="button" onclick="openExamGoals()" class="py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-[11px] font-extrabold text-amber-100">🎯 Sınav Hedeflerim</button>
+          <button type="button" onclick="showLaunchMenu()" class="py-2 rounded-xl bg-sky-500/15 border border-sky-500/40 text-[11px] font-extrabold text-sky-100">🌐 Açılış Menüsü</button>
+          <button type="button" onclick="openRecords('stats')" class="py-2 rounded-xl bg-warm-800 border border-warm-700 text-[11px] font-extrabold text-warm-100">📈 İstatistikler</button>
+        </div>
+
         <!-- Geliştirici modu: yalnızca kodla açılır -->
         <div class="col-span-12 p-3 rounded-2xl bg-warm-950 border border-warm-800">
           <div class="text-xs font-extrabold text-warm-200 mb-1.5">🛠️ Geliştirici Modu</div>
@@ -1146,6 +1210,7 @@
   </div>
 
   <script src="js/tdk_words.js"></script>
+  <script src="js/tdk_words6.js"></script>
   <script src="js/pixel_core.js"></script>
   <script src="js/avatar_pixel.js"></script>
   <script src="js/desk_clocks.js"></script>
@@ -1154,7 +1219,12 @@
   <script src="js/native_bridge.js"></script>
   <script src="js/economy.js"></script>
   <script src="js/achievements.js"></script>
+  <script src="js/ui_kit.js"></script>
   <script src="js/study_log.js"></script>
+  <script src="js/play_tickets.js"></script>
+  <script src="js/exam_goals.js"></script>
+  <script src="js/session_flow.js"></script>
+  <script src="js/online.js"></script>
   <script>
     // =========================================================================
     // 1. 10 BİLİMSEL ÇALIŞMA TEKNİĞİ VERİTABANI (POMODORO + 9 FARKLI TEKNİK)
@@ -1791,8 +1861,8 @@
       const tech = getActiveTechnique();
       document.getElementById('activeTechIcon').textContent = tech.icon;
       document.getElementById('activeTechName').textContent = tech.name;
-      const miniGameStatus = tech.breakMin < 15 ? '🎮 Mola Mini-Oyunları Aktif (<15 dk)' : '🌿 Uzun Mola (Oyunlar Kapalı ≥15 dk)';
-      document.getElementById('activeTechSub').textContent = `${tech.workMin} dk Çalışma • ${tech.breakMin} dk Mola • ${miniGameStatus}`;
+      const ticketN = typeof ticketsForSession === 'function' ? ticketsForSession(tech.workMin) : 1;
+      document.getElementById('activeTechSub').textContent = `${tech.workMin} dk Çalışma • ${tech.breakMin} dk Mola • 🎟️ Seans sonu ${ticketN} bilet`;
 
       const timeStr = formatTimerSeconds(timerState.remainingSec);
       document.getElementById('timerDisplay').textContent = timeStr;
@@ -1864,20 +1934,19 @@
       const calloutIcon = document.getElementById('breakCalloutIcon');
       const calloutText = document.getElementById('breakCalloutText');
       const calloutBtn = document.getElementById('breakCalloutBtn');
-      if (tech.breakMin < 15) {
-        calloutIcon.textContent = '🎮';
-        calloutText.innerHTML = `Mola süresi <strong>${tech.breakMin} dk (&lt; 15 dk)</strong> olduğu için mola mini-oyunları <strong>AKTİF!</strong>`;
-        calloutBtn.textContent = 'Oyun Salonu';
-        calloutBtn.className = 'px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold bg-dusty-600 hover:bg-dusty-500 text-white shrink-0 transition';
-      } else {
-        calloutIcon.textContent = '🌿';
-        calloutText.innerHTML = `Mola süresi <strong>${tech.breakMin} dk (≥ 15 dk)</strong> olduğu için mini-oyunlar kapalıdır (ekran dışı dinlenme).`;
-        calloutBtn.textContent = 'Bilgi Gör';
-        calloutBtn.className = 'px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold bg-warm-800 hover:bg-warm-700 text-warm-300 shrink-0 transition';
-      }
+      const tk = typeof ticketCount === 'function' ? ticketCount() : 0;
+      const running = timerState.running && timerState.phase === 'work';
+      calloutIcon.textContent = running ? '🔒' : '🎟️';
+      calloutText.innerHTML = running
+        ? 'Odak sürerken oyun salonu kapalı. Seans bitince <strong>bilet</strong> kazanırsın.'
+        : (tk > 0 ? `<strong>${tk === Infinity ? '∞' : tk} oyun biletin</strong> var. Bir bilet bir tur, başlayan tur kesilmez.` : 'Biletin yok. Bir seans bitir, <strong>bilet</strong> kazan!');
+      calloutBtn.textContent = 'Oyun Salonu';
+      calloutBtn.className = 'px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold ' + (running ? 'bg-warm-800 text-warm-400' : 'bg-dusty-600 hover:bg-dusty-500 text-white') + ' shrink-0 transition';
+      if (typeof renderQuickStartCard === 'function') renderQuickStartCard();
     }
 
     function startTimerIntervalOnly() {
+      if (timerState.phase === 'work' && timerState.remainingSec === timerState.totalPhaseSec && typeof sessionFlowOnFocusStart === 'function') sessionFlowOnFocusStart();
       timerState.running = true;
       const tech = getActiveTechnique();
       document.getElementById('avatarBubbleText').textContent = timerState.phase === 'work'
@@ -1921,6 +1990,7 @@
       updateTimerUI();
       renderTechniquesGrid();
       if (autoStart) {
+        if (typeof setLastTechnique === 'function') setLastTechnique(techId);
         openModal('none');
         run321CountdownThenStart(tech, () => {
           startTimerIntervalOnly();
@@ -1955,7 +2025,7 @@
     }
 
     function requestStartMenu() {
-      const def = getDefaultTechnique();
+      const def = getDefaultTechnique() || (typeof getLastTechnique === 'function' ? getLastTechnique() : '');
       if (def) selectTechnique(def, true);
       else {
         const chk = document.getElementById('techMenuDefaultChk');
@@ -2081,6 +2151,7 @@
       if (timerState.phase === 'work') {
         if (typeof achOnSessionComplete === 'function') achOnSessionComplete(tech.workMin);
         if (typeof ecoOnSessionComplete === 'function') ecoOnSessionComplete();
+        if (typeof sessionFlowOnComplete === 'function') sessionFlowOnComplete(tech.workMin);
         if (typeof openSessionNoteDialog === 'function') setTimeout(() => openSessionNoteDialog(tech.workMin), 1200);
         timerState.round = (timerState.round % tech.roundsBeforeLong) + 1;
         if (!streakState.studiedToday) {
@@ -2107,8 +2178,8 @@
             <div>
               <div class="flex items-center justify-between gap-1 mb-1.5">
                 <span class="text-xl">${t.icon}</span>
-                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${hasMiniGames ? 'bg-dusty-500/20 text-dusty-300 border border-dusty-500/30' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'}">
-                  ${hasMiniGames ? '🎮 Oyunlu Mola (<15dk)' : '🌿 Uzun Mola (≥15dk)'}
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                  🎟️ ${typeof ticketsForSession === 'function' ? ticketsForSession(t.workMin) : 1} bilet
                 </span>
               </div>
               <div class="text-xs font-extrabold text-white mb-0.5">${index + 1}. ${t.shortName}</div>
@@ -2288,25 +2359,7 @@
     // 9. MOLA OYUNLARI — the games themselves live in js/break_games.js and
     //    open in their own fullscreen overlay; this modal is just the picker.
     // =========================================================================
-    function renderGamesModal() {
-      const tech = getActiveTechnique();
-      const isAllowed = tech.breakMin < 15;
-
-      document.getElementById('longBreakLockView').classList.toggle('hidden', isAllowed);
-      document.getElementById('unlockedArcadeView').classList.toggle('hidden', !isAllowed);
-
-      const ruleBadge = document.getElementById('gameModalRuleBadge');
-      if (!isAllowed) {
-        document.getElementById('lockedTechName').textContent = tech.name;
-        document.getElementById('lockedBreakMinutes').textContent = `${tech.breakMin} dakika`;
-        ruleBadge.textContent = `🔒 ${tech.breakMin} Dk Mola`;
-        ruleBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
-        return;
-      }
-      ruleBadge.textContent = `✅ ${tech.breakMin} Dk Mola`;
-      ruleBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage-500/20 text-sage-300 border border-sage-500/40';
-      if (typeof renderBreakGameList === 'function') renderBreakGameList(document.getElementById('breakGamesListContainer'));
-    }
+    // renderGamesModal(): see js/play_tickets.js
 
     function stopActiveGameLoop() {
       const ov = document.getElementById('breakGameOverlay');
@@ -2571,6 +2624,8 @@
       if (roomPanel) roomPanel.classList.toggle('mobile-panel-inactive', tab !== 'room');
       if (focusPanel) focusPanel.classList.toggle('mobile-panel-inactive', tab !== 'study');
       if (goalsPanel) goalsPanel.classList.toggle('mobile-panel-inactive', tab !== 'study');
+      const examCard = document.getElementById('examGoalCard');
+      if (examCard) examCard.classList.toggle('mobile-panel-inactive', tab !== 'study');
 
       if (tab === 'avatarpet') {
         renderMobileSubTabBar([
@@ -2602,7 +2657,7 @@
     }
 
     function openStore() {
-      if (window.innerWidth < 768) switchMobileSubModal('shop', 'store');
+      if (window.innerWidth < 1024) switchMobileSubModal('shop', 'store');
       else openModal('store');
     }
 
@@ -2665,7 +2720,10 @@
     }
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && isFocusFullscreen) exitFocusFullscreenMode();
+      if (e.key !== 'Escape') return;
+      const sheets = [...document.querySelectorAll('.app-sheet:not(.hidden)')];
+      if (sheets.length) { closeAppSheet(sheets[sheets.length - 1].id); return; }
+      if (isFocusFullscreen) exitFocusFullscreenMode();
     });
 
     function initApp() {
@@ -2677,6 +2735,10 @@
         if (Array.isArray(rt)) scheduleState.reminderTimes = rt;
       } catch (e) {}
       syncDailyReminders();
+      try {
+        const dg = parseFloat(localStorage.getItem('studyWithMe_dailyGoal_v1'));
+        if (dg > 0) scheduleState.dailyGoalHours = dg;
+      } catch (e) {}
       initRoomScene('roomSceneCanvas');
       const subSel = document.getElementById('newGoalSubject');
       if (subSel && typeof subjectOptionsHtml === 'function') subSel.innerHTML = subjectOptionsHtml('');
@@ -2696,11 +2758,18 @@
       renderStreakWidget();
       updateDeskPetDisplay();
       updateDailyGoalMiniBar();
+      if (typeof renderTicketPills === 'function') renderTicketPills();
+      if (typeof renderExamGoalCard === 'function') renderExamGoalCard();
+      if (typeof renderQuickStartCard === 'function') renderQuickStartCard();
+      if (typeof renderRoomBadge === 'function') renderRoomBadge();
+      if (typeof scheduleExamNotifications === 'function') scheduleExamNotifications();
+      if (typeof syncExamWidget === 'function') syncExamWidget();
       initBubbleAutoHide();
       // Lift the splash only after the first real frame is painted
       requestAnimationFrame(() => requestAnimationFrame(() => {
         const splash = document.getElementById('appSplash');
         if (splash) { splash.style.opacity = '0'; setTimeout(() => splash.remove(), 350); }
+        if (typeof maybeShowLaunchMenu === 'function') maybeShowLaunchMenu();
         setTimeout(maybeShowDailyReward, 500);
       }));
     }
@@ -3728,18 +3797,26 @@
 
     function updateDailyHoursGoal(val) {
       scheduleState.dailyGoalHours = parseFloat(val);
+      try { localStorage.setItem('studyWithMe_dailyGoal_v1', String(scheduleState.dailyGoalHours)); } catch (e) {}
+      if (typeof renderQuickStartCard === 'function') renderQuickStartCard();
       const badge = document.getElementById('dailyHoursValueBadge');
       if (badge) badge.textContent = `${scheduleState.dailyGoalHours.toFixed(1)} Saat`;
       updateDailyGoalMiniBar();
     }
 
     function updateDailyGoalMiniBar() {
-      const studiedHrs = ((scheduleState.studiedMinutesToday + timerState.totalStudiedMin) / 60).toFixed(1);
+      const today = typeof logMinutesToday === 'function' ? logMinutesToday() : 0;
+      const goal = typeof dailyGoalMinutes === 'function' ? dailyGoalMinutes() : scheduleState.dailyGoalHours * 60;
       const mini = document.getElementById('dailyGoalMiniText');
-      if (mini) mini.textContent = `🎯 Günlük Hedef: ${studiedHrs} / ${scheduleState.dailyGoalHours.toFixed(1)} Saat`;
+      if (mini) mini.textContent = `🎯 Günlük Hedef: ${fmtMinutes(today)} / ${fmtMinutes(goal)}`;
     }
 
     function renderScheduleModal() {
+      const slider = document.getElementById('dailyHoursSlider');
+      if (slider) slider.value = scheduleState.dailyGoalHours;
+      const badge = document.getElementById('dailyHoursValueBadge');
+      if (badge) badge.textContent = `${Number(scheduleState.dailyGoalHours).toFixed(1)} Saat`;
+      if (typeof renderStrictToggle === 'function') renderStrictToggle();
       const list = document.getElementById('scheduledTimesList');
       if (list) {
         list.innerHTML = scheduleState.reminderTimes.map(t => `

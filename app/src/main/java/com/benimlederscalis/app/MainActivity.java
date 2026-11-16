@@ -8,6 +8,7 @@ import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.os.PowerManager;
 import android.util.Base64;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -58,6 +59,36 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 // ignore: the widget keeps its previous image
             }
+        }
+
+        // Main exam goal for the "Sınav Geri Sayımı" widget (js/exam_goals.js).
+        @JavascriptInterface
+        public void syncExam(String name, String dateIso, int dailyMin, int todayMin, String todayIso) {
+            getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit()
+                .putString("exam_name", name)
+                .putString("exam_date", dateIso)
+                .putInt("exam_daily_min", dailyMin)
+                .putInt("exam_today_min", todayMin)
+                .putString("exam_today_iso", todayIso)
+                .apply();
+            ExamWidgetProvider.refreshAll(getApplicationContext());
+        }
+
+        // Backups: a download link does nothing inside a WebView, so the JSON is
+        // handed to the system share sheet (Drive, WhatsApp, e-posta, Dosyalar...).
+        @JavascriptInterface
+        public void shareText(final String fileName, final String text) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("text/plain");
+                    send.putExtra(Intent.EXTRA_SUBJECT, fileName);
+                    send.putExtra(Intent.EXTRA_TITLE, fileName);
+                    send.putExtra(Intent.EXTRA_TEXT, text);
+                    startActivity(Intent.createChooser(send, "Yedeği kaydet / gönder"));
+                }
+            });
         }
 
         private void writePng(String name, String b64) throws Exception {
@@ -117,6 +148,34 @@ public class MainActivity extends Activity {
                 }
             });
         }
+    }
+
+    // Derin Odak: tell the page when the user leaves the app. Turning the screen
+    // off is reported as "not interactive" and does not break deep focus.
+    private void reportVisibility(boolean visible) {
+        if (webView == null) return;
+        boolean interactive = true;
+        try {
+            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+            if (pm != null) interactive = pm.isInteractive();
+        } catch (Exception e) { /* keep default */ }
+        final String js = "window.onNativeAppVisibility && window.onNativeAppVisibility(" + visible + "," + interactive + ")";
+        webView.post(new Runnable() {
+            @Override
+            public void run() { webView.evaluateJavascript(js, null); }
+        });
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        reportVisibility(false);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        reportVisibility(true);
     }
 
     @Override

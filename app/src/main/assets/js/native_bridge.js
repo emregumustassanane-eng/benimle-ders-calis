@@ -91,3 +91,23 @@ function nativeSetDailyReminders(timesArray) {
 function nativeNotifyAchievement(name) {
   nativeNotifyNow('🏆 Yeni başarım açıldı!', name + ' — tebrikler! Odanda kutlama zamanı 🎉');
 }
+
+// Generic one-shot notification (exam reminders etc.). ids must not clash with
+// NATIVE_TIMER_END_ID (1001) or the daily reminder ids (2000-2011).
+const nativeWebOneShots = {};
+function nativeScheduleAt(id, epochMs, title, body) {
+  try {
+    if (nativeHasBridge()) { window.AndroidNotify.scheduleAt(id, Math.round(epochMs), String(title), String(body || '')); return; }
+    clearTimeout(nativeWebOneShots[id]);
+    const delay = epochMs - Date.now();
+    if (delay > 0 && delay < 24 * 3600 * 1000) nativeWebOneShots[id] = setTimeout(() => nativeNotifyNow(title, body), delay);
+  } catch (e) {}
+}
+
+function nativeCancelId(id) {
+  try {
+    if (nativeHasBridge()) { window.AndroidNotify.cancel(id); return; }
+    clearTimeout(nativeWebOneShots[id]);
+    delete nativeWebOneShots[id];
+  } catch (e) {}
+}

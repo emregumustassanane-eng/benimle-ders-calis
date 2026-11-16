@@ -32,7 +32,18 @@
             </intent-filter>
         </receiver>
 
+        <receiver android:name=".ExamWidgetProvider"
+            android:label="Sınav Geri Sayımı"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/exam_widget_info" />
+        </receiver>
+
         <receiver android:name=".StreakWidgetProvider"
+            android:label="Çalışma Serisi"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
