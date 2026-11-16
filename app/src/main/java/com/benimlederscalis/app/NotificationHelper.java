@@ -55,15 +55,15 @@ public final class NotificationHelper {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
-        NotificationChannel timer = new NotificationChannel(CHANNEL_TIMER, "Çalışma Sayacı", NotificationManager.IMPORTANCE_HIGH);
-        timer.setDescription("Çalışma ve mola süresi bittiğinde haber verir");
+        NotificationChannel timer = new NotificationChannel(CHANNEL_TIMER, L.s(ctx, "Çalışma Sayacı", "Study Timer"), NotificationManager.IMPORTANCE_HIGH);
+        timer.setDescription(L.s(ctx, "Çalışma ve mola süresi bittiğinde haber verir", "Lets you know when a focus or break session ends"));
         timer.enableVibration(true);
         nm.createNotificationChannel(timer);
-        NotificationChannel reminder = new NotificationChannel(CHANNEL_REMINDER, "Hatırlatıcılar", NotificationManager.IMPORTANCE_DEFAULT);
-        reminder.setDescription("Günlük çalışma hatırlatmaları ve başarımlar");
+        NotificationChannel reminder = new NotificationChannel(CHANNEL_REMINDER, L.s(ctx, "Hatırlatıcılar", "Reminders"), NotificationManager.IMPORTANCE_DEFAULT);
+        reminder.setDescription(L.s(ctx, "Günlük çalışma hatırlatmaları ve başarımlar", "Daily study reminders and achievements"));
         nm.createNotificationChannel(reminder);
-        NotificationChannel alarm = new NotificationChannel(CHANNEL_ALARM, "Süre Bitti Alarmı", NotificationManager.IMPORTANCE_HIGH);
-        alarm.setDescription("Planlanan çalışma veya mola süresi bitince alarm sesi çalar");
+        NotificationChannel alarm = new NotificationChannel(CHANNEL_ALARM, L.s(ctx, "Süre Bitti Alarmı", "Time's Up Alarm"), NotificationManager.IMPORTANCE_HIGH);
+        alarm.setDescription(L.s(ctx, "Planlanan çalışma veya mola süresi bitince alarm sesi çalar", "Plays an alarm sound when your planned focus or break time ends"));
         alarm.enableVibration(true);
         alarm.setVibrationPattern(new long[]{0, 600, 400, 600, 400, 600});
         alarm.setBypassDnd(false);
@@ -132,7 +132,7 @@ public final class NotificationHelper {
             stop.setAction(ACTION_STOP_ALARM);
             stop.putExtra(EXTRA_ID, id);
             PendingIntent stopPi = PendingIntent.getBroadcast(ctx, id + 50000, stop, pendingFlags());
-            b.addAction(new Notification.Action.Builder(null, "⏹ Durdur", stopPi).build());
+            b.addAction(new Notification.Action.Builder(null, L.s(ctx, "⏹ Durdur", "⏹ Stop"), stopPi).build());
         }
         Notification n = b.build();
         if (isAlarm) n.flags |= Notification.FLAG_INSISTENT; // ses kapatılana kadar tekrarlar
@@ -316,8 +316,16 @@ public final class NotificationHelper {
             {"🌙 Odan seni özledi", "Yağmur sesi açık, lamba yanıyor. Sadece bir tur? 🍅"},
             {"🐱 Patiler masada!", "Evcil hayvanın kitabının üstüne yattı, biraz çalışalım ki kalksın 😺"}
         };
+        if (L.en(ctx)) texts = new String[][]{
+            {"🐾 Your little buddy is waiting", "Your desk buddy is wagging its tail. Shall we do a short study session together? 📚"},
+            {"☕ Tea's ready, desk's ready", "Let's focus for just 25 minutes, then the break is ours! 🌧️"},
+            {"📖 We haven't studied yet today", "Even a small step keeps your streak alive. Let's get started! ✨"},
+            {"🌙 Your room misses you", "The rain is on and the lamp is lit. Just one round? 🍅"},
+            {"🐱 Paws on the desk!", "Your pet is lying on your book. Let's study a bit so it moves 😺"}
+        };
         String[] t = texts[new Random().nextInt(texts.length)];
         if (streak > 1 && new Random().nextBoolean()) {
+            if (L.en(ctx)) return new String[]{"🔥 Your " + streak + "-day streak is at risk!", "Study today too and your streak keeps growing. Your little buddy is waiting 🐾"};
             return new String[]{"🔥 " + streak + " günlük serin tehlikede!", "Bugün de çalışırsan serin büyümeye devam eder. Minik dostun seni bekliyor 🐾"};
         }
         return t;

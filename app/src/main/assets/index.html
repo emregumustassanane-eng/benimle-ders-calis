@@ -1127,6 +1127,15 @@
             </div>
           </div>
 
+          <!-- Dil / Language (js/i18n.js) -->
+          <div class="flex items-center justify-between gap-2 bg-warm-900 p-2.5 rounded-xl border border-warm-800" data-no-i18n>
+            <span class="text-xs font-bold text-warm-200">🌐 Dil / Language</span>
+            <div class="flex gap-1">
+              <button type="button" id="langBtnTr" onclick="setAppLang('tr')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold">🇹🇷 Türkçe</button>
+              <button type="button" id="langBtnEn" onclick="setAppLang('en')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold">🇬🇧 English</button>
+            </div>
+          </div>
+
           <!-- Süre bitince alarm (js/study_tools.js) -->
           <div class="flex items-center justify-between gap-2 bg-warm-900 p-2.5 rounded-xl border border-warm-800">
             <label class="flex items-center gap-2 text-xs font-bold text-warm-200 cursor-pointer min-w-0">
@@ -1280,8 +1289,11 @@
     // Brand-new install? Checked before any other script writes to storage (js/onboarding.js uses it).
     try { window.__bdcFreshInstall = !Object.keys(localStorage).some(k => /^(studyWithMe_|bg_)/.test(k)); } catch (e) { window.__bdcFreshInstall = false; }
   </script>
+  <script src="js/i18n.js"></script>
+  <script src="js/i18n_en.js"></script>
   <script src="js/tdk_words.js"></script>
   <script src="js/tdk_words6.js"></script>
+  <script src="js/en_words.js"></script>
   <script src="js/pixel_core.js"></script>
   <script src="js/avatar_pixel.js"></script>
   <script src="js/avatar_anims.js"></script>

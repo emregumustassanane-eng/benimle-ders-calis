@@ -52,8 +52,8 @@ public class StreakWidgetProvider extends AppWidgetProvider {
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_streak);
         views.setTextViewText(R.id.widgetStreakDays, String.valueOf(days));
-        views.setTextViewText(R.id.widgetStreakLabel, "Gün");
-        views.setTextViewText(R.id.widgetStreakStatus, studiedToday ? "Bugün tamamlandı!" : (days > 0 ? "Bugün henüz çalışmadın" : "Çalışmaya başla!"));
+        views.setTextViewText(R.id.widgetStreakLabel, L.s(context, "Gün", "Days"));
+        views.setTextViewText(R.id.widgetStreakStatus, studiedToday ? L.s(context, "Bugün tamamlandı!", "Done for today!") : (days > 0 ? L.s(context, "Bugün henüz çalışmadın", "Not studied yet today") : L.s(context, "Çalışmaya başla!", "Start studying!")));
         int flameColor = studiedToday ? Color.parseColor("#F59E0B") : Color.parseColor("#9A8F82");
         views.setInt(R.id.widgetStreakFlame, "setColorFilter", flameColor);
 
@@ -70,8 +70,8 @@ public class StreakWidgetProvider extends AppWidgetProvider {
         String petName = prefs.getString("pet_name", null);
         if (petName != null && !petName.isEmpty()) {
             views.setTextViewText(R.id.widgetStreakStatus, studiedToday
-                ? petName + " çok mutlu! ✓"
-                : (days > 0 ? petName + " seni bekliyor…" : petName + " ile çalışmaya başla!"));
+                ? petName + L.s(context, " çok mutlu! ✓", " is so happy! ✓")
+                : (days > 0 ? petName + L.s(context, " seni bekliyor…", " is waiting for you…") : L.s(context, petName + " ile çalışmaya başla!", "Start studying with " + petName + "!")));
         }
 
         Intent launchIntent = new Intent(context, MainActivity.class);

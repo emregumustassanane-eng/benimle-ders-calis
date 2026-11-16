@@ -776,7 +776,7 @@ function onlineArenaHtml() {
 
 function wordleTodaySummary() {
   try {
-    const st = JSON.parse(localStorage.getItem('bg_wordle_day_v2') || 'null');
+    const st = JSON.parse(localStorage.getItem(typeof bgWordleKey === 'function' ? bgWordleKey('bg_wordle_day_v2') : 'bg_wordle_day_v2') || 'null');
     const g = st && st.day === (typeof bgTodayNum === 'function' ? bgTodayNum() : -1) && st.games[0];
     if (!g) return { played: false };
     return { played: g.done, won: g.won, tries: g.guesses.length };

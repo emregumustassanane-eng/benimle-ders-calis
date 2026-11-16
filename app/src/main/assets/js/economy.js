@@ -664,7 +664,7 @@ function devResetDaily() {
 }
 
 function devResetWordle() {
-  try { localStorage.removeItem('bg_wordle_day_v2'); } catch (e) {}
+  try { localStorage.removeItem('bg_wordle_day_v2'); localStorage.removeItem('bg_wordle_day_v2_en'); } catch (e) {}
   renderDevPanel();
 }
 

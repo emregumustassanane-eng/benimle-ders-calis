@@ -34,7 +34,7 @@
             android:id="@+id/examWidgetDaysLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="gün"
+            android:text="@string/widget_days"
             android:textColor="#FDE7C7"
             android:textSize="10sp"
             android:textStyle="bold" />
@@ -50,7 +50,7 @@
             android:id="@+id/examWidgetName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Sınav hedefi ekle"
+            android:text="@string/widget_add_exam"
             android:maxLines="1"
             android:ellipsize="end"
             android:textColor="#2A2420"

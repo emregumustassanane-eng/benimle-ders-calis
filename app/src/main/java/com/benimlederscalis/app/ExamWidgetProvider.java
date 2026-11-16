@@ -50,30 +50,30 @@ public class ExamWidgetProvider extends AppWidgetProvider {
         if (name == null || name.isEmpty() || date == null || date.isEmpty()) {
             views.setTextViewText(R.id.examWidgetDays, "🎯");
             views.setTextViewText(R.id.examWidgetDaysLabel, "");
-            views.setTextViewText(R.id.examWidgetName, "Sınav hedefi ekle");
-            views.setTextViewText(R.id.examWidgetDate, "YKS, KPSS, vize, final…");
+            views.setTextViewText(R.id.examWidgetName, L.s(context, "Sınav hedefi ekle", "Add an exam goal"));
+            views.setTextViewText(R.id.examWidgetDate, L.s(context, "YKS, KPSS, vize, final…", "Midterms, finals, SAT…"));
             views.setViewVisibility(R.id.examWidgetProgress, View.GONE);
-            views.setTextViewText(R.id.examWidgetToday, "Uygulamada 🎯 Sınavlarım");
+            views.setTextViewText(R.id.examWidgetToday, L.s(context, "Uygulamada 🎯 Sınavlarım", "In the app: 🎯 My Exams"));
         } else {
             long days = daysUntil(date);
             if (days < 0) {
                 views.setTextViewText(R.id.examWidgetDays, "✓");
-                views.setTextViewText(R.id.examWidgetDaysLabel, "bitti");
+                views.setTextViewText(R.id.examWidgetDaysLabel, L.s(context, "bitti", "done"));
             } else if (days == 0) {
                 views.setTextViewText(R.id.examWidgetDays, "🔥");
-                views.setTextViewText(R.id.examWidgetDaysLabel, "BUGÜN");
+                views.setTextViewText(R.id.examWidgetDaysLabel, L.s(context, "BUGÜN", "TODAY"));
             } else {
                 views.setTextViewText(R.id.examWidgetDays, String.valueOf(days));
-                views.setTextViewText(R.id.examWidgetDaysLabel, "gün");
+                views.setTextViewText(R.id.examWidgetDaysLabel, L.s(context, "gün", "days"));
             }
             views.setTextViewText(R.id.examWidgetName, name);
-            views.setTextViewText(R.id.examWidgetDate, prettyDate(date));
+            views.setTextViewText(R.id.examWidgetDate, prettyDate(context, date));
             int target = Math.max(1, targetMin);
             views.setViewVisibility(R.id.examWidgetProgress, View.VISIBLE);
             views.setProgressBar(R.id.examWidgetProgress, 100, Math.min(100, todayMin * 100 / target), false);
             views.setTextViewText(R.id.examWidgetToday, todayMin >= target
-                ? "Bugünkü hedef tamam ✓ " + fmt(todayMin)
-                : "Bugün " + fmt(todayMin) + " / " + fmt(target));
+                ? L.s(context, "Bugünkü hedef tamam ✓ ", "Today's goal done ✓ ") + fmt(context, todayMin)
+                : L.s(context, "Bugün ", "Today ") + fmt(context, todayMin) + " / " + fmt(context, target));
         }
 
         Intent launch = new Intent(context, MainActivity.class);
@@ -83,10 +83,11 @@ public class ExamWidgetProvider extends AppWidgetProvider {
         manager.updateAppWidget(widgetId, views);
     }
 
-    private static String fmt(int min) {
+    private static String fmt(Context ctx, int min) {
         int h = min / 60, m = min % 60;
-        if (h == 0) return m + " dk";
-        return m == 0 ? h + " sa" : h + " sa " + m + " dk";
+        String dk = L.s(ctx, " dk", " min"), sa = L.s(ctx, " sa", " h");
+        if (h == 0) return m + dk;
+        return m == 0 ? h + sa : h + sa + " " + m + dk;
     }
 
     private static String isoToday() {
@@ -105,12 +106,12 @@ public class ExamWidgetProvider extends AppWidgetProvider {
         }
     }
 
-    private static String prettyDate(String iso) {
+    private static String prettyDate(Context ctx, String iso) {
         try {
             Date d = new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(iso);
             Calendar c = Calendar.getInstance();
             if (d != null) c.setTime(d);
-            return new SimpleDateFormat("d MMMM yyyy, EEEE", new Locale("tr", "TR")).format(c.getTime());
+            return L.en(ctx) ? new SimpleDateFormat("EEEE, MMMM d, yyyy", Locale.US).format(c.getTime()) : new SimpleDateFormat("d MMMM yyyy, EEEE", new Locale("tr", "TR")).format(c.getTime());
         } catch (Exception e) {
             return iso;
         }

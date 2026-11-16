@@ -94,7 +94,7 @@ public class MainActivity extends Activity {
                     send.putExtra(Intent.EXTRA_SUBJECT, fileName);
                     send.putExtra(Intent.EXTRA_TITLE, fileName);
                     send.putExtra(Intent.EXTRA_TEXT, text);
-                    startActivity(Intent.createChooser(send, "Yedeği kaydet / gönder"));
+                    startActivity(Intent.createChooser(send, L.s(MainActivity.this, "Yedeği kaydet / gönder", "Save / share backup")));
                 }
             });
         }

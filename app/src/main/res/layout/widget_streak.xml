@@ -53,7 +53,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="4dp"
                 android:layout_marginBottom="2dp"
-                android:text="Gün"
+                android:text="@string/widget_days_cap"
                 android:textColor="#2A2420"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -62,7 +62,7 @@
             android:id="@+id/widgetStreakStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Çalışmaya başla!"
+            android:text="@string/widget_start"
             android:textColor="#6B6054"
             android:textSize="10sp" />
     </LinearLayout>

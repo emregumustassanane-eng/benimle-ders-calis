@@ -37,6 +37,12 @@ public class NotifyBridge {
     }
 
     @JavascriptInterface
+    public void setLang(String lang) {
+        L.set(activity, lang);
+        NotificationHelper.ensureChannels(activity); // kanal adlarını yeni dile çevir
+    }
+
+    @JavascriptInterface
     public void setAlarmEnabled(boolean on) {
         NotificationHelper.setAlarmEnabled(activity, on);
     }

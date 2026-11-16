@@ -166,6 +166,21 @@ function bgFitCanvas(canvas, cssW, cssH) {
 // =========================================================================
 const bgUpperTR = s => s.toLocaleUpperCase('tr-TR');
 
+// English mode (APP_LANG from js/i18n.js): word games use js/en_words.js
+// (WordNet) and the A–Z keyboard. Turkish mode is unchanged.
+const bgIsEn = () => typeof APP_LANG !== 'undefined' && APP_LANG === 'en';
+const bgWordEn = () => bgIsEn() && typeof EN_WORDS !== 'undefined';
+const bgUpperW = s => bgWordEn() ? s.toUpperCase() : bgUpperTR(s);
+const bgWords5 = () => bgWordEn() ? EN_WORDS : TDK_WORDS;
+const bgWords6 = () => bgWordEn() ? (typeof EN_WORDS6 !== 'undefined' ? EN_WORDS6 : undefined) : (typeof TDK_WORDS6 !== 'undefined' ? TDK_WORDS6 : undefined);
+// Saved Wordle state is kept per language so switching never mixes progress.
+const bgWordleKey = k => bgWordEn() ? k + '_en' : k;
+const BG_EN_KEYS = [
+  ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+  ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+  ['Z', 'X', 'C', 'V', 'B', 'N', 'M']
+];
+
 function bgTodayNum() {
   const d = new Date();
   return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
@@ -176,7 +191,7 @@ const BG_WORDLE_GAMES_PER_DAY = 2;
 const BG_WORDLE_MIN_PER_GAME = 60;
 
 function bgWordIndex(n, slot) {
-  const len = TDK_WORDS.length;
+  const len = bgWords5().length;
   const first = ((n * 2654435761) >>> 0) % len;
   if (slot === 0) return first;
   const second = (((n + 7919) * 40503) >>> 0) % len;
@@ -186,12 +201,12 @@ function bgWordIndex(n, slot) {
 // Each daily game is either a 5- or a 6-letter word (decided by the day, so
 // everyone gets the same puzzle). Games started before this change keep 5.
 function bgSlotLength(n, slot) {
-  if (typeof TDK_WORDS6 === 'undefined') return 5;
+  if (typeof bgWords6() === 'undefined') return 5;
   return ((((n + 31) * 2246822519) ^ ((slot + 1) * 3266489917)) >>> 0) % 2 === 0 ? 6 : 5;
 }
 
 function bgWordIndex6(n, slot) {
-  const len = TDK_WORDS6.length;
+  const len = bgWords6().length;
   const first = (((n + 101) * 2654435761) >>> 0) % len;
   if (slot === 0) return first;
   const second = (((n + 15485) * 48271) >>> 0) % len;
@@ -199,11 +214,16 @@ function bgWordIndex6(n, slot) {
 }
 
 function bgWordForDay(n, slot, length) {
-  if ((length || 5) === 6 && typeof TDK_WORDS6 !== 'undefined') return TDK_WORDS6[bgWordIndex6(n, slot)];
-  return TDK_WORDS[bgWordIndex(n, slot)];
+  if ((length || 5) === 6 && typeof bgWords6() !== 'undefined') return bgWords6()[bgWordIndex6(n, slot)];
+  return bgWords5()[bgWordIndex(n, slot)];
 }
 
 function bgValidWord(word) {
+  if (bgWordEn()) {
+    const e = word.toLowerCase();
+    if (e.length === 6) return typeof EN_VALID6 !== 'undefined' && EN_VALID6.has(e);
+    return EN_VALID.has(e);
+  }
   const w = word.toLocaleLowerCase('tr-TR');
   const n = [...w].length;
   if (n === 6) return typeof TDK_VALID6 !== 'undefined' && TDK_VALID6.has(w);
@@ -234,14 +254,15 @@ const BG_KEY_CLS = {
 function bgWordleGameCard(gameIdx, st) {
   const g = st.games[gameIdx];
   const [word, meaning] = bgWordForDay(st.day, gameIdx, g.len || 5);
-  const answer = bgUpperTR(word);
+  const answer = bgUpperW(word);
+  const src = bgWordEn() ? 'WordNet' : 'TDK';
   return `<div class="text-sm font-extrabold ${g.won ? 'text-sage-300' : 'text-rose-300'}">${g.won ? `🎉 ${g.guesses.length}/6 denemede buldun: ` : 'Kelime: '}<span class="text-amber-300">${answer}</span></div>
-    <div id="bgWordleMeaning" class="mt-1 text-[11px] text-warm-200">${meaning ? `<b>TDK:</b> ${meaning}` : ''}</div>`;
+    <div id="bgWordleMeaning" class="mt-1 text-[11px] text-warm-200">${meaning ? `<b>${src}:</b> ${meaning}` : ''}</div>`;
 }
 
 // Listede anlamı olmayan kelimeyi internet varsa TDK'dan alır, bir kez alınanı saklar.
 function bgWordleFillMeaning(word, meaning) {
-  if (meaning) return;
+  if (meaning || bgWordEn()) return;
   const cache = bgLoad('bg_wordle_meanings_v1', {});
   const show = text => {
     const el = document.getElementById('bgWordleMeaning');
@@ -263,9 +284,9 @@ function bgWordleFillMeaning(word, meaning) {
 
 function startWordleGame(area) {
   const day = bgTodayNum();
-  let st = bgLoad('bg_wordle_day_v2', null);
+  let st = bgLoad(bgWordleKey('bg_wordle_day_v2'), null);
   if (!st || st.day !== day) st = { day, games: [] };
-  const stats = bgLoad('bg_wordle_stats_v1', { played: 0, won: 0, streak: 0, best: 0, lastWin: null, dist: [0, 0, 0, 0, 0, 0] });
+  const stats = bgLoad(bgWordleKey('bg_wordle_stats_v1'), { played: 0, won: 0, streak: 0, best: 0, lastWin: null, dist: [0, 0, 0, 0, 0, 0] });
   let typing = '';
   let showingResult = false;
 
@@ -294,7 +315,7 @@ function startWordleGame(area) {
   }
 
   function answerFor(idx) {
-    return bgUpperTR(bgWordForDay(day, idx, lenFor(idx))[0]);
+    return bgUpperW(bgWordForDay(day, idx, lenFor(idx))[0]);
   }
 
   function finish(idx, won) {
@@ -314,7 +335,7 @@ function startWordleGame(area) {
       if (stats.lastWin !== day) stats.streak = 0;
       bgBeep(220, 0.3, 'triangle');
     }
-    bgSave('bg_wordle_stats_v1', stats);
+    bgSave(bgWordleKey('bg_wordle_stats_v1'), stats);
     showingResult = true;
   }
 
@@ -329,7 +350,7 @@ function startWordleGame(area) {
     typing = '';
     if (g.guesses[g.guesses.length - 1] === answerFor(idx)) finish(idx, true);
     else if (g.guesses.length >= 6) finish(idx, false);
-    bgSave('bg_wordle_day_v2', st);
+    bgSave(bgWordleKey('bg_wordle_day_v2'), st);
     render();
   }
 
@@ -432,14 +453,14 @@ function startWordleGame(area) {
 
     if (!st.games[idx]) {
       st.games[idx] = { guesses: [], done: false, won: false, len: bgSlotLength(day, idx) };
-      bgSave('bg_wordle_day_v2', st);
+      bgSave(bgWordleKey('bg_wordle_day_v2'), st);
     }
     const g = st.games[idx];
     const answer = answerFor(idx);
     drawBoard(g, answer);
 
     const ks = keyStates(g, answer);
-    const rowsK = [
+    const rowsK = bgWordEn() ? [BG_EN_KEYS[0], BG_EN_KEYS[1], ['ENTER', ...BG_EN_KEYS[2], 'DEL']] : [
       ['E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'Ğ', 'Ü'],
       ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ş', 'İ'],
       ['ENTER', 'Z', 'C', 'V', 'B', 'N', 'M', 'Ö', 'Ç', 'DEL']
@@ -457,6 +478,9 @@ function startWordleGame(area) {
   bgOn(window, 'keydown', e => {
     if (e.key === 'Enter') press('ENTER');
     else if (e.key === 'Backspace') press('DEL');
+    else if (bgWordEn()) {
+      if (/^[a-zA-Z]$/.test(e.key)) press(e.key.toUpperCase());
+    }
     else if (/^[a-zA-ZçğıöşüÇĞİÖŞÜ]$/.test(e.key)) {
       const k = bgUpperTR(e.key);
       if ('ERTYUIOPĞÜASDFGHJKLŞİZCVBNMÖÇ'.includes(k)) press(k);
@@ -598,7 +622,7 @@ function startSnakeGame(area) {
       ctx.fillStyle = 'rgba(28,23,18,0.7)'; ctx.fillRect(0, H / 2 - 18, W, 36);
       ctx.fillStyle = '#FBBF24'; ctx.font = `bold ${Math.max(11, Math.round(cell * 0.75))}px Inter, sans-serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('Başlamak için bir yöne kaydır', W / 2, H / 2);
+      ctx.fillText(tr('Başlamak için bir yöne kaydır'), W / 2, H / 2);
     }
   }
 
@@ -1436,14 +1460,29 @@ const BG_HANGMAN_WORDS = [
   ['YİYECEK', ['MERCİMEK', 'BÖREK', 'MANTI', 'PİLAV', 'KÖFTE', 'BAKLAVA', 'SİMİT', 'DONDURMA', 'ÇORBA', 'LAHMACUN']]
 ];
 
+// English mode categories (common nouns, A–Z only).
+const BG_HANGMAN_WORDS_EN = [
+  ['ANIMALS', ['GIRAFFE', 'PENGUIN', 'TURTLE', 'SQUIRREL', 'BUTTERFLY', 'DOLPHIN', 'OWL', 'DUCK', 'RABBIT', 'ELEPHANT']],
+  ['FRUITS', ['WATERMELON', 'STRAWBERRY', 'PEACH', 'PEAR', 'CHERRY', 'BANANA', 'PINEAPPLE', 'GRAPE', 'ORANGE', 'MANGO']],
+  ['SCHOOL', ['NOTEBOOK', 'ERASER', 'PENCIL', 'TEACHER', 'LIBRARY', 'DICTIONARY', 'RULER', 'HOMEWORK', 'BACKPACK', 'CLASSROOM']],
+  ['JOBS', ['DOCTOR', 'ENGINEER', 'CHEF', 'PILOT', 'NURSE', 'LAWYER', 'PAINTER', 'BAKER', 'FARMER', 'ARCHITECT']],
+  ['NATURE', ['WATERFALL', 'RAINBOW', 'VOLCANO', 'FOREST', 'DESERT', 'CLOUD', 'RIVER', 'GLACIER', 'MOUNTAIN', 'CAVE']],
+  ['FOOD', ['SANDWICH', 'PANCAKE', 'SOUP', 'PASTA', 'CHEESE', 'COOKIE', 'POPCORN', 'NOODLE', 'SALAD', 'YOGURT']],
+  ['SPORTS', ['FOOTBALL', 'TENNIS', 'SWIMMING', 'BASKETBALL', 'VOLLEYBALL', 'CYCLING', 'HOCKEY', 'SKATING', 'ARCHERY', 'BASEBALL']],
+  ['HOME', ['KITCHEN', 'WINDOW', 'PILLOW', 'BLANKET', 'CARPET', 'MIRROR', 'STAIRS', 'CURTAIN', 'SOFA', 'LAMP']]
+];
+
 function startHangmanGame(area) {
+  const EN = bgIsEn();
+  const WORDS = EN ? BG_HANGMAN_WORDS_EN : BG_HANGMAN_WORDS;
+  const KEYS = EN ? BG_EN_KEYS : BG_TR_KEYS;
   const ui = bgFrame(area);
   const MAX = 7;
   let word, cat, guessed, wrong, over;
   const score = bgLoad('bg_hangman_score_v1', { w: 0, l: 0 });
 
   function reset() {
-    const [c, list] = BG_HANGMAN_WORDS[Math.floor(Math.random() * BG_HANGMAN_WORDS.length)];
+    const [c, list] = WORDS[Math.floor(Math.random() * WORDS.length)];
     cat = c; word = list[Math.floor(Math.random() * list.length)];
     guessed = new Set(); wrong = 0; over = false;
     const b = ui.board.querySelector('.bg-banner'); if (b) b.remove();
@@ -1498,7 +1537,7 @@ function startHangmanGame(area) {
         return `<div class="flex items-end justify-center border-b-4 border-warm-400 font-extrabold ${missed ? 'text-rose-300' : 'text-warm-50'}" style="width:${slot}px;height:${slot + 6}px;font-size:${Math.round(slot * 0.7)}px">${show ? ch : ''}</div>`;
       }).join('')}</div></div>`;
     if (banner) ui.board.appendChild(banner);
-    ui.ctrl.innerHTML = `<div class="flex flex-col gap-1.5">${BG_TR_KEYS.map(row => `<div class="flex gap-1 justify-center">${row.map(k => {
+    ui.ctrl.innerHTML = `<div class="flex flex-col gap-1.5">${KEYS.map(row => `<div class="flex gap-1 justify-center">${row.map(k => {
       const st = guessed.has(k) ? (word.includes(k) ? 'bg-sage-600 text-white' : 'bg-warm-950 text-warm-600') : 'bg-warm-700 text-warm-50';
       return `<button type="button" data-k="${k}" class="flex-1 max-w-[44px] h-11 rounded-lg text-sm font-extrabold active:scale-95 transition ${st}">${k}</button>`;
     }).join('')}</div>`).join('')}</div>`;
@@ -1506,6 +1545,7 @@ function startHangmanGame(area) {
   }
 
   bgOn(window, 'keydown', e => {
+    if (EN) { if (/^[a-zA-Z]$/.test(e.key)) press(e.key.toUpperCase()); return; }
     if (/^[a-zA-ZçğıöşüÇĞİÖŞÜ]$/.test(e.key)) press(bgUpperTR(e.key));
   });
   reset();
@@ -1523,13 +1563,25 @@ const BG_SEARCH_SETS = [
   ['RENK', ['KIRMIZI', 'MAVİ', 'YEŞİL', 'SARI', 'MOR', 'TURUNCU', 'PEMBE', 'BEYAZ']]
 ];
 
+const BG_SEARCH_SETS_EN = [
+  ['SCHOOL', ['PENCIL', 'BOOK', 'RULER', 'ERASER', 'EXAM', 'DESK', 'PAPER', 'CLASS']],
+  ['NATURE', ['TREE', 'FLOWER', 'OCEAN', 'CLOUD', 'SUN', 'RAIN', 'WIND', 'RIVER']],
+  ['ANIMALS', ['CAT', 'DOG', 'FOX', 'BEAR', 'LION', 'PANDA', 'OWL', 'RABBIT']],
+  ['KITCHEN', ['PLATE', 'SPOON', 'FORK', 'CUP', 'BOWL', 'OVEN', 'KETTLE', 'MUG']],
+  ['COLORS', ['RED', 'BLUE', 'GREEN', 'YELLOW', 'PURPLE', 'ORANGE', 'PINK', 'WHITE']],
+  ['SPORTS', ['TENNIS', 'GOLF', 'SOCCER', 'CHESS', 'RUGBY', 'HOCKEY', 'SKIING', 'KARATE']],
+  ['WEATHER', ['SNOW', 'STORM', 'FOG', 'SUNNY', 'THUNDER', 'WINDY', 'FROST', 'CLOUDY']]
+];
+
 // opts (daily mode): { rng, daily, alreadyDone, onWin }
 function startWordSearchGame(area, opts) {
+  const EN = bgIsEn();
+  const SETS = EN ? BG_SEARCH_SETS_EN : BG_SEARCH_SETS;
   opts = opts || {};
   const rnd = opts.rng || Math.random;
   const ui = bgFrame(area);
   const N = 9;
-  const ALPHA = 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ';
+  const ALPHA = EN ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' : 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ';
   const COLORS = ['bg-sage-600', 'bg-terracotta-600', 'bg-sky-700', 'bg-amber-600', 'bg-dusty-500', 'bg-rose-700'];
   let grid, words, found, foundCells, anchor, drag, cat, seconds, done;
 
@@ -1552,7 +1604,7 @@ function startWordSearchGame(area, opts) {
   }
 
   function reset() {
-    const set = BG_SEARCH_SETS[Math.floor(rnd() * BG_SEARCH_SETS.length)];
+    const set = SETS[Math.floor(rnd() * SETS.length)];
     cat = set[0];
     const pool = set[1].filter(w => [...w].length <= N);
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
@@ -1771,7 +1823,7 @@ function startBricksGame(area) {
     ctx.fillStyle = '#F7F3EC'; ctx.fillRect(Math.round(ball.x - ball.r), Math.round(ball.y - ball.r), ball.r * 2, ball.r * 2);
     if (state === 'ready') {
       ctx.fillStyle = '#E4D7C0'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('Başlamak için dokun', W / 2, H / 2 + 40);
+      ctx.fillText(tr('Başlamak için dokun'), W / 2, H / 2 + 40);
     }
   }
 
@@ -1925,7 +1977,13 @@ const BG_ANAGRAM_WORDS = ['KİTAPLIK', 'BAHÇE', 'GÜNEŞLİ', 'PENCERE', 'ÇİK
   'MERDİVEN', 'BİSİKLET', 'KUMSAL', 'PAPATYA', 'SÖZLÜK', 'GÖZLÜK', 'ŞEMSİYE', 'BULMACA', 'MÜZİSYEN', 'KAPLUMBAĞA',
   'ORMAN', 'HAZİNE', 'GECELİK', 'TAKVİM', 'SANDALYE', 'DÜDÜK', 'FENER', 'HALI', 'KANEPE', 'DOLAP', 'YASTIK', 'ÇAYDANLIK'];
 
+const BG_ANAGRAM_WORDS_EN = ['BOOKSHELF', 'SUNSHINE', 'WINDOW', 'CHOCOLATE', 'SAILOR', 'SNOWDROP', 'LIBRARY', 'PHONE',
+  'LADDER', 'BICYCLE', 'BEACH', 'DAISY', 'GLASSES', 'UMBRELLA', 'PUZZLE', 'MUSICIAN', 'TURTLE', 'JUNGLE',
+  'TREASURE', 'CALENDAR', 'CHAIR', 'WHISTLE', 'LANTERN', 'CARPET', 'PILLOW', 'TEAPOT', 'PLANET', 'RAINBOW',
+  'HOLIDAY', 'KETTLE', 'BLANKET', 'PENGUIN'];
+
 function startAnagramGame(area) {
+  const EN = bgIsEn();
   const ui = bgFrame(area);
   const ROUND = 5;
   let list, idx, word, tiles, picked, score, hints, done;
@@ -1947,7 +2005,7 @@ function startAnagramGame(area) {
   }
 
   function reset() {
-    list = BG_ANAGRAM_WORDS.slice().sort(() => Math.random() - 0.5).slice(0, ROUND);
+    list = (EN ? BG_ANAGRAM_WORDS_EN : BG_ANAGRAM_WORDS).slice().sort(() => Math.random() - 0.5).slice(0, ROUND);
     idx = 0; score = 0; done = false;
     const b = ui.board.querySelector('.bg-banner'); if (b) b.remove();
     newWord();
@@ -2019,7 +2077,7 @@ function startAnagramGame(area) {
 
   bgOn(window, 'keydown', e => {
     if (e.key === 'Backspace') { const t = picked.pop(); if (t) { t.used = false; render(); } return; }
-    if (/^[a-zA-ZçğıöşüÇĞİÖŞÜ]$/.test(e.key)) { const k = bgUpperTR(e.key); const t = tiles.find(tt => !tt.used && tt.ch === k); if (t) pick(t); }
+    if (EN ? /^[a-zA-Z]$/.test(e.key) : /^[a-zA-ZçğıöşüÇĞİÖŞÜ]$/.test(e.key)) { const k = EN ? e.key.toUpperCase() : bgUpperTR(e.key); const t = tiles.find(tt => !tt.used && tt.ch === k); if (t) pick(t); }
   });
   reset();
   return { resize: render };

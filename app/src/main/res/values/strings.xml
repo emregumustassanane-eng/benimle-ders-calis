@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Study With Me</string>
+    <string name="widget_exam_label">Exam Countdown</string>
+    <string name="widget_streak_label">Study Streak</string>
+    <string name="widget_days">days</string>
+    <string name="widget_days_cap">Days</string>
+    <string name="widget_add_exam">Add an exam goal</string>
+    <string name="widget_start">Start studying!</string>
+</resources>
