@@ -14,7 +14,10 @@ import java.io.File;
 import java.io.FileOutputStream;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
+import android.Manifest;
+import android.os.Build;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -22,6 +25,9 @@ import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private static final int GEO_PERMISSION_REQUEST_CODE = 4401;
+    private String pendingGeoOrigin;
+    private GeolocationPermissions.Callback pendingGeoCallback;
     public static final String PREFS_NAME = "benimle_ders_calis_widget_prefs";
 
     private class StreakBridge {
@@ -91,6 +97,20 @@ public class MainActivity extends Activity {
             });
         }
 
+        // Güç tasarrufu modu: ekran yataya döner ve parlaklık kısılır; çıkınca eski haline gelir.
+        @JavascriptInterface
+        public void setPowerSave(final boolean on) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    setRequestedOrientation(on ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+                    WindowManager.LayoutParams lp = getWindow().getAttributes();
+                    lp.screenBrightness = on ? 0.08f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+                    getWindow().setAttributes(lp);
+                }
+            });
+        }
+
         private void writePng(String name, String b64) throws Exception {
             if (b64 == null || b64.isEmpty()) return;
             int comma = b64.indexOf(',');
@@ -128,7 +148,20 @@ public class MainActivity extends Activity {
         settings.setLoadWithOverviewMode(true);
 
         webView.setWebViewClient(new WebViewClient());
-        webView.setWebChromeClient(new WebChromeClient());
+        settings.setGeolocationEnabled(true);
+        // Anlık hava durumu için yaklaşık konum: kullanıcı "Konumumu kullan" deyince sorulur.
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                    pendingGeoOrigin = origin;
+                    pendingGeoCallback = callback;
+                    requestPermissions(new String[] { Manifest.permission.ACCESS_COARSE_LOCATION }, GEO_PERMISSION_REQUEST_CODE);
+                } else {
+                    callback.invoke(origin, true, false);
+                }
+            }
+        });
         webView.addJavascriptInterface(new StreakBridge(), "AndroidStreakBridge");
         webView.addJavascriptInterface(new NotifyBridge(this), "AndroidNotify");
         NotificationHelper.armDaily(this);
@@ -139,6 +172,12 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == GEO_PERMISSION_REQUEST_CODE && pendingGeoCallback != null) {
+            boolean ok = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            pendingGeoCallback.invoke(pendingGeoOrigin, ok, false);
+            pendingGeoCallback = null;
+            return;
+        }
         if (requestCode == NotifyBridge.PERMISSION_REQUEST_CODE && webView != null) {
             final boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
             webView.post(new Runnable() {

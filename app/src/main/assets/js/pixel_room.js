@@ -1060,9 +1060,16 @@ function buildRoomLayers(H) {
   roomScene.layers = { L, back, mid, front, inner, glow, ceilGlow, hits: hits.reverse().concat(fallback) };
 }
 
-function currentAvatarPose() {
+// Pose + offsets for this instant: js/avatar_anims.js player when loaded,
+// otherwise the legacy FRAME_METADATA index.
+function currentAvatarAnim() {
+  if (typeof avatarAnimFrame === 'function') return avatarAnimFrame(performance.now());
   const meta = (typeof FRAME_METADATA !== 'undefined' && FRAME_METADATA[currentFrameIdx]) || { pose: 'write_a' };
-  return meta.pose;
+  return { pose: meta.pose, dy: 0, by: 0 };
+}
+
+function currentAvatarPose() {
+  return currentAvatarAnim().pose;
 }
 
 function drawRoomScene() {
@@ -1077,13 +1084,15 @@ function drawRoomScene() {
   drawLights(ctx, L, t);
 
   const blink = (t % 23) === 0;
-  const layers = buildAvatarLayers(avatarConfig, currentAvatarPose(), blink);
-  ctx.drawImage(layers.body, L.avatar.x, L.avatar.y);
+  const anim = currentAvatarAnim();
+  const layers = buildAvatarLayers(avatarConfig, anim.pose, blink);
+  const avY = L.avatar.y + (anim.dy || 0);
+  ctx.drawImage(layers.body, L.avatar.x, avY + (anim.by || 0));
   ctx.drawImage(front, 0, 0);
-  ctx.drawImage(layers.front, L.avatar.x, L.avatar.y);
+  ctx.drawImage(layers.front, L.avatar.x, avY);
 
-  // Desk pet
-  if (typeof renderPetPixelCanvas === 'function') {
+  // Desk pet (none yet for a brand-new user until the tutorial gifts one)
+  if (typeof renderPetPixelCanvas === 'function' && !(typeof roomHasNoPet === 'function' && roomHasNoPet())) {
     const sp = PET_PIXEL_SPECIES[petState.activeSpecies] || PET_PIXEL_SPECIES.cat;
     const frame = sp.seq[petIdleAnimFrame % sp.seq.length];
     const pData = petState.petsData[petState.activeSpecies];
@@ -1175,14 +1184,15 @@ function onRoomSceneTap(e) {
   const ly = roomScene.layers;
   if (!ly) return;
   const L = ly.L;
-  if (x >= L.pet.x + 4 && x <= L.pet.x + 28 && y >= L.pet.y + 4 && y <= L.pet.y + 31) {
+  if (!(typeof roomHasNoPet === 'function' && roomHasNoPet()) && x >= L.pet.x + 4 && x <= L.pet.x + 28 && y >= L.pet.y + 4 && y <= L.pet.y + 31) {
     roomScene.hearts.push({ x: Math.round(L.pet.x + 14), y: L.pet.y + 4, life: 12 });
     if (typeof petDeskCat === 'function') petDeskCat();
     return;
   }
   const av = buildAvatarLayers(avatarConfig, currentAvatarPose(), false);
   if (spriteHit(av.front, x - L.avatar.x, y - L.avatar.y) || spriteHit(av.body, x - L.avatar.x, y - L.avatar.y)) {
-    if (typeof openModal === 'function') openModal('avatar');
+    if (typeof openBuddy === 'function') openBuddy('avatar');
+    else if (typeof openModal === 'function') openModal('avatar');
     return;
   }
 }
@@ -1288,7 +1298,8 @@ const roomPreviewScene = { canvas: null, ctx: null, H: 112, layers: null, dirty:
 
 function openRoomEditor(cat) {
   if (cat) roomEditorCat = cat;
-  openModal('roomUpgrade');
+  if (typeof openBuddy === 'function') openBuddy('roomUpgrade');
+  else openModal('roomUpgrade');
 }
 
 function closeRoomEditor() {

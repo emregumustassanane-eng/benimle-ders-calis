@@ -403,6 +403,50 @@ function avMug(g, x, y, steam) {
   if (steam) g.dots([[x + 1, y - 2], [x + 2, y - 3], [x + 3, y - 2], [x + 2, y - 5]], AV_STEAM);
 }
 
+// ---------------------------------------------------------------- POSE FACES
+// Face per pose: eyes (closed/happy/lookX/lookY), mouth, brow lift, head
+// offset (hx/hy, used for nods, dozing and music bobbing).
+const AV_ZZZ = '#cfe3ff';
+const AV_NOTE = '#ffd34d';
+const AV_CONFETTI = ['#ffe27a', '#8ad4ff', '#f4a3b4', '#b5e48c'];
+const AV_NO_DESK_BOOK = new Set(['read_a', 'read_b', 'stretch']);
+const AV_POSE_FACE = {
+  write_a: {}, write_b: { lookX: 1 }, write_c: { lookY: 1 },
+  flip_a: {}, flip_b: { lookX: -1 },
+  coffee_a: {}, coffee_b: { happy: true, mouth: 'none' },
+  think: { lookY: -1, mouth: 'side' },
+  stretch: { happy: true, mouth: 'open' },
+  rest: {}, look_l: { lookX: -1 }, look_r: { lookX: 1 },
+  read_a: { lookX: -1, lookY: 1 }, read_b: { lookX: 1, lookY: 1 },
+  wave_a: { mouth: 'grin', brow: -1 }, wave_b: { mouth: 'grin', brow: -1 },
+  talk_a: { mouth: 'talk', brow: -1 }, talk_b: { mouth: 'smile' },
+  celebrate_a: { happy: true, mouth: 'grin', blush: true }, celebrate_b: { happy: true, mouth: 'grin', blush: true, hy: -1 },
+  yawn: { closed: true, mouth: 'yawn', brow: -1 },
+  doze_a: { closed: true, mouth: 'o', hy: 2 }, doze_b: { closed: true, mouth: 'o', hy: 3 },
+  stretch_a: { happy: true, mouth: 'open' },
+  sip_hold: { mouth: 'none' },
+  think_b: { lookX: 1, lookY: -1, mouth: 'side' },
+  headbob_a: { happy: true, mouth: 'wide', hx: -1 }, headbob_b: { happy: true, mouth: 'wide', hx: 1, hy: 1 },
+  nod_a: { happy: true, mouth: 'wide', hy: 1 }, nod_b: { mouth: 'wide' }
+};
+// Every pose name buildAvatarLayers understands (handy for previews/tests).
+const AVATAR_POSES = Object.keys(AV_POSE_FACE);
+
+function avMouth(g, type) {
+  const lip = '#b8545f', dark = '#7a3b45', tongue = '#e0707e';
+  switch (type) {
+    case 'none': break;
+    case 'open': g.rect(23, 20, 2, 2, dark); break;
+    case 'talk': g.rect(22, 20, 3, 2, dark); g.set(23, 21, tongue); break;
+    case 'grin': g.rect(21, 20, 6, 1, dark); g.rect(22, 21, 4, 1, dark); g.rect(23, 21, 2, 1, tongue); break;
+    case 'yawn': g.rect(23, 19, 2, 1, dark); g.rect(22, 20, 4, 2, dark); g.rect(23, 22, 2, 1, tongue); break;
+    case 'o': g.rect(23, 21, 2, 1, dark); break;
+    case 'side': g.rect(24, 21, 2, 1, lip); break;
+    case 'wide': g.dots([[21, 20], [22, 21], [23, 21], [24, 21], [25, 21], [26, 20]], lip); break;
+    default: g.rect(23, 21, 2, 1, lip);
+  }
+}
+
 // One pose -> { body, front } canvases (cached by config + pose + blink).
 const avatarLayerCache = new Map();
 
@@ -421,34 +465,38 @@ function buildAvatarLayers(cfg, pose, blink) {
   const oc = out.hex || '#4F46E5', oa = out.accent || '#818CF8';
 
   // ---------- BODY LAYER ----------
+  const face = AV_POSE_FACE[pose] || AV_POSE_FACE.write_a;
+  const hx = face.hx || 0, hy = face.hy || 0; // head offset (nod, doze, music bob)
   const b = makePixelGrid(AV_W, AV_H);
+  b.ox = hx; b.oy = hy;
   AV_HAIR_BACK[style](b, hair);
+  b.ox = 0; b.oy = 0;
   avTorso(b, cfg.outfitStyle, oc, oa, skinC);
   b.rect(21, 23, 6, 3, pxShade(skinC, -0.12));
+  b.ox = hx; b.oy = hy;
   b.ell(13, 16.5, 1.6, 2.2, skinC); b.ell(34, 16.5, 1.6, 2.2, skinC);
   b.ell(23.5, 15.5, 10, 9, skinC);
 
-  const closedPose = pose === 'coffee_b' || pose === 'stretch';
-  const lookY = pose === 'think' ? -1 : (pose === 'write_a' || pose === 'write_b' ? 0 : 0);
-  const lookX = pose === 'write_b' ? 1 : (pose === 'flip_b' ? -1 : 0);
+  const ownEyes = !!(face.closed || face.happy);
   avEyes(b, eye, {
-    closed: blink && !closedPose,
-    happy: closedPose,
-    lookX, lookY,
+    closed: face.closed || (blink && !ownEyes),
+    happy: face.happy && !face.closed,
+    lookX: face.lookX || 0, lookY: face.lookY || 0,
     shape: eyeShape,
     lashes: cfg.gender === 'female'
   });
   const brow = cfg.gender === 'male' ? hair.s : pxShade(hair.c, 0.1);
-  if (cfg.gender === 'male') { b.rect(17, 12, 4, 1, brow); b.rect(27, 12, 4, 1, brow); }
-  else { b.rect(18, 12, 3, 1, brow); b.rect(27, 12, 3, 1, brow); }
-  b.rect(15, 19, 2, 1, '#f59aa8'); b.rect(31, 19, 2, 1, '#f59aa8');
+  const browY = 12 + (face.brow || 0);
+  if (cfg.gender === 'male') { b.rect(17, browY, 4, 1, brow); b.rect(27, browY, 4, 1, brow); }
+  else { b.rect(18, browY, 3, 1, brow); b.rect(27, browY, 3, 1, brow); }
+  b.rect(15, 19, 2, 1, face.blush ? '#f27a8e' : '#f59aa8'); b.rect(31, 19, 2, 1, face.blush ? '#f27a8e' : '#f59aa8');
   b.set(24, 18, pxShade(skinC, -0.15));
-  if (pose === 'stretch') b.rect(23, 20, 2, 2, '#7a3b45');
-  else if (pose !== 'coffee_b') { b.rect(23, 21, 2, 1, '#b8545f'); }
+  avMouth(b, face.mouth || 'smile');
 
   AV_HAIR_FRONT[style](b, hair);
   avHeadwear(b, cfg.headwear, oa, hair.c);
   avGlasses(b, cfg.glasses);
+  b.ox = 0; b.oy = 0;
   finishPixelGrid(b, [skinC, hair.c, oc]);
 
   // ---------- FRONT LAYER (arms + desk props) ----------
@@ -457,9 +505,112 @@ function buildAvatarLayers(cfg, pose, blink) {
   const L = [13, 31], R = [34, 31];
   const restLeft = () => { avLimb(f, L[0], L[1], 17, 40, sleeve); avHand(f, 17, 41, skinC); };
 
-  if (pose !== 'stretch') avBook(f, pose === 'write_a' ? 1 : (pose === 'write_b' ? 2 : 0));
+  const restRight = () => { avLimb(f, R[0], R[1], 30, 39, sleeve); avHand(f, 30, 40.5, skinC); };
+  // Two-segment arm (shoulder -> elbow -> hand).
+  const arm2 = (s, ex, ey, hx2, hy2) => { avLimb(f, s[0], s[1], ex, ey, sleeve); avLimb(f, ex, ey, hx2, hy2, sleeve); };
+
+  if (!AV_NO_DESK_BOOK.has(pose)) avBook(f, pose === 'write_a' ? 1 : (pose === 'write_b' || pose === 'write_c' ? 2 : 0));
 
   switch (pose) {
+    case 'write_c': // pen lifted between words
+      restLeft();
+      avLimb(f, R[0], R[1], 30, 37, sleeve);
+      avHand(f, 30, 38, skinC);
+      avPen(f, 29, 39);
+      break;
+    case 'rest':
+    case 'look_l':
+    case 'look_r':
+    case 'nod_a':
+    case 'nod_b':
+      restLeft(); restRight();
+      break;
+    case 'read_a':
+    case 'read_b': { // book held up in front of the chest
+      const cover = '#7a4a2a', page = '#f4efe6';
+      const tilt = pose === 'read_b' ? 1 : 0;
+      avLimb(f, L[0], L[1], 15, 37, sleeve);
+      avLimb(f, R[0], R[1], 32, 37, sleeve);
+      f.rect(16, 27 + tilt, 7, 1, page); f.rect(25, 27, 7, 1, page);
+      f.rect(15, 28, 18, 11, cover);
+      f.rect(23, 28, 2, 11, pxShade(cover, -0.3));
+      f.rect(17, 31, 4, 2, '#e8c98a'); f.rect(17, 34, 4, 1, pxShade(cover, 0.25));
+      avHand(f, 15, 35, skinC); avHand(f, 32, 35, skinC);
+      break;
+    }
+    case 'wave_a':
+    case 'wave_b': { // greeting: right hand up, swinging
+      restLeft();
+      const a = pose === 'wave_a';
+      arm2(R, 38, 26, a ? 42 : 38, a ? 18 : 16);
+      const wx = a ? 42 : 38, wy = a ? 16 : 14;
+      f.ell(wx, wy, 2.2, 2.4, skinC);
+      f.set(a ? wx - 2 : wx - 3, wy + 1, skinC); // thumb
+      f.dots(a ? [[wx + 3, wy - 2], [wx + 4, wy]] : [[wx - 3, wy - 3], [wx - 4, wy - 1]], AV_STEAM);
+      break;
+    }
+    case 'talk_a':
+    case 'talk_b': { // explaining: open palm gesture
+      restLeft();
+      const up = pose === 'talk_a' ? 0 : 2;
+      arm2(R, 36, 37, 32, 34 - up);
+      f.ell(31, 33 - up, 2.3, 1.6, skinC);
+      f.set(29, 32 - up, skinC);
+      break;
+    }
+    case 'celebrate_a':
+    case 'celebrate_b': { // both arms up
+      const hi = pose === 'celebrate_b';
+      arm2(L, 9, 26, hi ? 8 : 6, hi ? 9 : 14);
+      arm2(R, 38, 26, hi ? 39 : 41, hi ? 9 : 14);
+      avHand(f, hi ? 8 : 6, hi ? 7 : 12, skinC); avHand(f, hi ? 39 : 41, hi ? 7 : 12, skinC);
+      const conf = hi
+        ? [[4, 2, 0], [14, 1, 1], [33, 1, 2], [44, 3, 3], [2, 15, 1], [45, 13, 0], [20, 0, 3], [28, 2, 0]]
+        : [[3, 5, 1], [12, 3, 2], [36, 4, 0], [43, 7, 1], [1, 20, 3], [46, 19, 2], [24, 1, 1]];
+      conf.forEach(([x, y, c]) => f.set(x, y, AV_CONFETTI[c]));
+      break;
+    }
+    case 'yawn': // hand politely near the mouth
+      restLeft();
+      arm2(R, 33, 31, 29, 24);
+      avHand(f, 28, 22.5, skinC);
+      break;
+    case 'doze_a':
+    case 'doze_b': { // arms folded on the desk, z-z-z
+      avLimb(f, L[0], L[1], 18, 40, sleeve); avLimb(f, 18, 40, 25, 41, sleeve);
+      avLimb(f, R[0], R[1], 30, 40, sleeve); avLimb(f, 30, 40, 23, 41, sleeve);
+      const z = (x, y) => { f.rect(x, y, 3, 1, AV_ZZZ); f.set(x + 1, y + 1, AV_ZZZ); f.rect(x, y + 2, 3, 1, AV_ZZZ); };
+      if (pose === 'doze_a') z(37, 8);
+      else { z(38, 6); z(42, 1); }
+      break;
+    }
+    case 'stretch_a': // half way up / down
+      avLimb(f, L[0], L[1], 8, 20, sleeve);
+      avLimb(f, R[0], R[1], 39, 20, sleeve);
+      avHand(f, 7.5, 17.5, skinC); avHand(f, 39.5, 17.5, skinC);
+      break;
+    case 'sip_hold': // mug resting at the chin
+      restLeft();
+      avLimb(f, R[0], R[1], 29, 28, sleeve);
+      avMug(f, 21, 23, false);
+      avHand(f, 28, 26, skinC);
+      break;
+    case 'think_b': // chin on the left hand, gazing up
+      avLimb(f, L[0], L[1], 18, 29, sleeve);
+      avHand(f, 20, 26, skinC);
+      restRight();
+      break;
+    case 'headbob_a':
+    case 'headbob_b': { // writing while nodding to music
+      const a = pose === 'headbob_a';
+      restLeft();
+      avLimb(f, R[0], R[1], a ? 29 : 31, 39, sleeve);
+      avHand(f, a ? 29 : 31, 40.5, skinC);
+      avPen(f, (a ? 29 : 31) - 1, 42);
+      const note = (x, y) => { f.rect(x, y, 1, 4, AV_NOTE); f.rect(x - 2, y + 3, 2, 2, AV_NOTE); f.set(x + 1, y, AV_NOTE); f.set(x + 2, y + 1, AV_NOTE); };
+      if (a) note(42, 6); else note(5, 4);
+      break;
+    }
     case 'write_a':
     case 'write_b': {
       const hx = pose === 'write_a' ? 29 : 31;
@@ -510,7 +661,7 @@ function buildAvatarLayers(cfg, pose, blink) {
       avLimb(f, R[0], R[1], 30, 39, sleeve);
       avHand(f, 30, 40.5, skinC);
   }
-  finishPixelGrid(f, [sleeve, skinC], { noOutline: [AV_STEAM] });
+  finishPixelGrid(f, [sleeve, skinC], { noOutline: [AV_STEAM, AV_ZZZ, ...AV_CONFETTI] });
 
   const layers = { body: pixelGridToCanvas(b), front: pixelGridToCanvas(f) };
   if (avatarLayerCache.size > 200) avatarLayerCache.clear();

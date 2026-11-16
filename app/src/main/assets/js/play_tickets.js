@@ -12,7 +12,9 @@
 //    avatar / room / chest / pet screens, which are rewards in themselves.
 // =========================================================================
 const TICKET_KEY = 'studyWithMe_tickets_v1';
-const TICKET_CAP = 3;
+const TICKET_CAP = 5;
+const TICKET_GEM_PRICE = 2;     // 1 bilet = 2 elmas
+const TICKET_ADS_PER_DAY = 3;   // reklamla günde en fazla 3 bilet
 const TICKET_FREE_GAMES = ['wordle'];
 
 const ticketState = { tickets: 1, earned: 0, spent: 0, best: {} };
@@ -93,7 +95,7 @@ function renderGamesModal() {
   if (intro) {
     intro.innerHTML = ticketCount() > 0
       ? '<span class="inline-flex items-center gap-1 align-middle">' + ticketDotsHtml() + '</span> Bir bilet bir tur. Başlayan tur asla yarıda kesilmez. <b class="text-sage-300">Günün Kelimesi biletsiz.</b>'
-      : '<span class="inline-flex items-center gap-1 align-middle">' + ticketDotsHtml() + '</span> Biletin kalmadı. Bir odak seansı bitir, bilet kazan! <button type="button" onclick="closeGameAndReturn(); requestStartMenu();" class="ml-1 px-2 py-0.5 rounded-lg bg-sage-600 text-white text-[10px] font-extrabold">▶ Seans Başlat</button>';
+      : '<span class="inline-flex items-center gap-1 align-middle">' + ticketDotsHtml() + '</span> Biletin kalmadı. Bir odak seansı bitir ya da bilet al! <button type="button" onclick="closeGameAndReturn(); requestStartMenu();" class="ml-1 px-2 py-0.5 rounded-lg bg-sage-600 text-white text-[10px] font-extrabold">▶ Seans Başlat</button> <button type="button" onclick="openTicketShop()" class="ml-1 px-2 py-0.5 rounded-lg bg-sky-600 text-white text-[10px] font-extrabold">💎 / 📺 Bilet Al</button>';
   }
   if (typeof renderBreakGameList === 'function') renderBreakGameList(document.getElementById('breakGamesListContainer'));
   decorateGameListWithTickets();
@@ -140,6 +142,7 @@ function showNoTicketCard(id) {
       '<button type="button" onclick="closeAppSheet(\'sheetNoTicket\')" class="' + UI_BTN_GHOST + '">Sonra</button>' +
       '<button type="button" onclick="closeAppSheet(\'sheetNoTicket\'); closeGameAndReturn(); requestStartMenu();" class="' + UI_BTN_PRIMARY + '">▶ Seans Başlat</button>' +
     '</div>' +
+    ticketBuyRowHtml('sheetNoTicket') +
     '<button type="button" onclick="closeAppSheet(\'sheetNoTicket\'); closeGameAndReturn(); openBreakGame(\'wordle\');" class="text-[11px] font-bold text-sage-300 underline">veya biletsiz Günün Kelimesi\'ni oyna</button>' +
   '</div>';
 }
@@ -242,4 +245,142 @@ const _closeBreakGameRaw = window.closeBreakGame;
 window.closeBreakGame = function () {
   ticketRound.active = false;
   _closeBreakGameRaw();
+};
+
+// ---------------------------------------------------------------- BİLET AL: ELMAS / REKLAM
+// Seansla kazanmanın yanında iki yol daha var: elmasla almak ve ödüllü reklam
+// izlemek. İkisi de TICKET_CAP'i aşamaz.
+
+function ticketAdsLeft() {
+  const today = typeof dayISO === 'function' ? dayISO() : new Date().toISOString().slice(0, 10);
+  if (ticketState.adDay !== today) { ticketState.adDay = today; ticketState.adsToday = 0; }
+  return Math.max(0, TICKET_ADS_PER_DAY - (ticketState.adsToday || 0));
+}
+
+function ticketFull() { return !ticketsUnlimited() && ticketState.tickets >= TICKET_CAP; }
+
+function buyTicketWithGems(sheetId) {
+  if (ticketFull()) { appToast('Bilet cüzdanın dolu (' + TICKET_CAP + '/' + TICKET_CAP + ')'); return; }
+  const dev = typeof ecoState !== 'undefined' && ecoState.dev;
+  if (!dev && userGems < TICKET_GEM_PRICE) { appToast('Yeterli elmasın yok 💎'); return; }
+  if (!dev) userGems -= TICKET_GEM_PRICE;
+  updateCoinDisplays();
+  ticketEarn(1);
+  ticketState.boughtGems = (ticketState.boughtGems || 0) + 1;
+  saveTickets();
+  appToast('🎟️ +1 bilet!');
+  ticketRefreshOpenViews(sheetId);
+}
+
+function watchAdForTicket(sheetId) {
+  if (ticketFull()) { appToast('Bilet cüzdanın dolu (' + TICKET_CAP + '/' + TICKET_CAP + ')'); return; }
+  if (ticketAdsLeft() <= 0) { appToast('Bugünlük reklam hakkın bitti, yarın yine gel!'); return; }
+  AD_SERVICE.showRewarded('ticket').then(res => {
+    if (!res || !res.rewarded) { appToast('Reklam tamamlanmadı, bilet verilmedi'); return; }
+    ticketAdsLeft();
+    ticketState.adsToday = (ticketState.adsToday || 0) + 1;
+    ticketEarn(1);
+    saveTickets();
+    appToast('🎟️ +1 bilet! Teşekkürler');
+    ticketRefreshOpenViews(sheetId);
+  });
+}
+
+function ticketRefreshOpenViews(sheetId) {
+  renderTicketPills();
+  if (sheetId === 'sheetTicketShop') openTicketShop();
+  else if (sheetId) closeAppSheet(sheetId);
+  const games = document.getElementById('modalGames');
+  const hall = document.getElementById('unlockedArcadeView');
+  if (games && !games.classList.contains('hidden') && hall && !hall.classList.contains('hidden') && typeof renderGamesModal === 'function') renderGamesModal();
+}
+
+// Small "buy" row reused in the no-ticket card, the shop sheet and the game hall.
+function ticketBuyRowHtml(sheetId) {
+  const sid = sheetId ? "'" + sheetId + "'" : 'null';
+  const adsLeft = ticketAdsLeft();
+  const full = ticketFull();
+  return '<div class="grid grid-cols-2 gap-1.5 w-full max-w-xs">' +
+    '<button type="button" onclick="buyTicketWithGems(' + sid + ')" class="py-2 rounded-xl bg-sky-600/25 hover:bg-sky-600/40 border border-sky-500/40 text-sky-100 text-[11px] font-extrabold flex flex-col items-center leading-tight' + (full ? ' opacity-50' : '') + '">' +
+      '<span>💎 ' + TICKET_GEM_PRICE + ' elmas</span><span class="text-[9px] font-semibold text-sky-300">1 bilet al</span></button>' +
+    '<button type="button" onclick="watchAdForTicket(' + sid + ')" class="py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-100 text-[11px] font-extrabold flex flex-col items-center leading-tight' + (full || !adsLeft ? ' opacity-50' : '') + '">' +
+      '<span>📺 Reklam izle</span><span class="text-[9px] font-semibold text-amber-300">bugün ' + adsLeft + '/' + TICKET_ADS_PER_DAY + ' hak</span></button>' +
+  '</div>';
+}
+
+function openTicketShop() {
+  const body = appSheet('sheetTicketShop', '🎟️ Oyun Biletleri');
+  const gems = typeof ecoState !== 'undefined' && ecoState.dev ? '∞' : ecoFmt(userGems);
+  body.innerHTML = '<div class="flex flex-col items-center gap-3 py-2 text-center">' +
+    '<div class="flex gap-1">' + ticketDotsHtml() + '</div>' +
+    '<div class="text-sm font-extrabold text-white">' + (ticketsUnlimited() ? 'Sınırsız bilet (geliştirici modu)' : ticketState.tickets + ' / ' + TICKET_CAP + ' bilet') + '</div>' +
+    '<p class="text-xs text-warm-300 max-w-xs leading-relaxed">Bir bilet bir oyun turu. Başlayan tur asla yarıda kesilmez.</p>' +
+    '<div class="w-full max-w-xs rounded-xl bg-warm-950 border border-warm-800 p-2.5 text-left text-[11px] text-warm-200 flex flex-col gap-1">' +
+      '<div>⏱️ <b>Çalışarak:</b> her 25 dk odak = 1 bilet</div>' +
+      '<div>💎 <b>Elmasla:</b> ' + TICKET_GEM_PRICE + ' elmas = 1 bilet <span class="text-sky-300">(sende ' + gems + ')</span></div>' +
+      '<div>📺 <b>Reklamla:</b> günde ' + TICKET_ADS_PER_DAY + ' bilete kadar</div>' +
+    '</div>' +
+    ticketBuyRowHtml('sheetTicketShop') +
+    '<button type="button" onclick="closeAppSheet(\'sheetTicketShop\'); openGameHall();" class="' + UI_BTN_PRIMARY + ' w-full max-w-xs">🎮 Oyun Salonuna Git</button>' +
+  '</div>';
+}
+
+// ---------------------------------------------------------------- REKLAM SAĞLAYICI YERİ
+// Şimdilik gerçek bir reklam ağına bağlı değil. Bağlarken yalnızca burası değişir:
+//
+//  Android (ör. AdMob ödüllü reklam):
+//    MainActivity'ye "AndroidAds" adıyla bir JavascriptInterface ekle:
+//      @JavascriptInterface public void showRewarded(String placement)
+//    Reklam kapanınca sonucu sayfaya bildir:
+//      webView.evaluateJavascript("window.onRewardedAdResult('" + placement + "'," + rewarded + ")", null);
+//    (rewarded = kullanıcı ödülü hak etti mi; AdMob'da onUserEarnedReward geldiyse true)
+//
+//  Web (ör. Google Ad Manager rewarded, AdSense H5 adBreak):
+//    AD_SERVICE.web'i doldur: async (placement) => ({ rewarded: true|false })
+//
+// İkisi de yoksa aşağıdaki deneme reklamı (5 sn geri sayım) gösterilir.
+// placement değerleri: 'ticket' (1 oyun bileti).
+const AD_SERVICE = {
+  pending: {},
+  web: null,
+  showRewarded(placement) {
+    if (window.AndroidAds && typeof window.AndroidAds.showRewarded === 'function') {
+      return new Promise(resolve => {
+        AD_SERVICE.pending[placement] = resolve;
+        try { window.AndroidAds.showRewarded(placement); } catch (e) { delete AD_SERVICE.pending[placement]; resolve({ rewarded: false }); }
+      });
+    }
+    if (typeof AD_SERVICE.web === 'function') return AD_SERVICE.web(placement).catch(() => ({ rewarded: false }));
+    return AD_SERVICE.demo(placement);
+  },
+  // Deneme reklamı: akışın tamamı test edilebilsin diye 5 sn geri sayım.
+  demo() {
+    return new Promise(resolve => {
+      let left = 5, done = false;
+      const body = appSheet('sheetAdDemo', '📺 Reklam', { onClose: () => { if (!done) { done = true; resolve({ rewarded: false }); } } });
+      body.innerHTML = '<div class="flex flex-col items-center gap-3 py-6 text-center">' +
+        '<div class="w-full max-w-xs aspect-video rounded-2xl bg-gradient-to-br from-warm-800 to-warm-950 border border-warm-700 flex flex-col items-center justify-center gap-1">' +
+          '<div class="text-3xl">📺</div><div class="text-xs font-bold text-warm-300">Reklam alanı</div>' +
+          '<div class="text-[10px] text-warm-500">Reklam sağlayıcısı henüz bağlı değil (deneme)</div></div>' +
+        '<div class="text-sm font-extrabold text-amber-200">Ödül: 🎟️ 1 bilet</div>' +
+        '<div id="adDemoCount" class="text-xs text-warm-400">' + left + ' sn sonra bilet hazır</div>' +
+        '<button type="button" id="adDemoBtn" disabled class="' + UI_BTN_PRIMARY + ' opacity-50 w-full max-w-xs">Bekle…</button></div>';
+      const iv = setInterval(() => {
+        left--;
+        const c = document.getElementById('adDemoCount'), b = document.getElementById('adDemoBtn');
+        if (!c || !b) { clearInterval(iv); return; }
+        if (left > 0) { c.textContent = left + ' sn sonra bilet hazır'; return; }
+        clearInterval(iv);
+        c.textContent = 'Reklam bitti!';
+        b.disabled = false; b.classList.remove('opacity-50'); b.textContent = '🎟️ Bileti al';
+        b.onclick = () => { done = true; closeAppSheet('sheetAdDemo'); resolve({ rewarded: true }); };
+      }, 1000);
+    });
+  }
+};
+
+// Native reklam köprüsü ödüllü reklam kapanınca bunu çağırır.
+window.onRewardedAdResult = function (placement, rewarded) {
+  const r = AD_SERVICE.pending[placement];
+  if (r) { delete AD_SERVICE.pending[placement]; r({ rewarded: !!rewarded }); }
 };

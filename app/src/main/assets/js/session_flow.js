@@ -91,6 +91,7 @@ function sessionFlowOnFocusStart() {
 // Called from handlePhaseComplete() for a completed focus session, before the
 // session-end card opens.
 function sessionFlowOnComplete(workMin) {
+  if (typeof playAvatarAnim === 'function') setTimeout(() => playAvatarAnim('celebrate', { loops: 3 }), 300);
   let gotTickets = typeof ticketEarn === 'function' ? ticketEarn(ticketsForSession(workMin)) : 0;
   if (typeof onlineRoomBonus === 'function') gotTickets += onlineRoomBonus();
   let deepBonus = 0;
@@ -139,11 +140,11 @@ function sessionRewardHtml(minutes) {
 
 function rewardShortcut(action) {
   if (typeof saveSessionNote === 'function') saveSessionNote('break');
-  if (action === 'games') openModal('games');
+  if (action === 'games') openGameHall();
   else if (action === 'chest' && typeof openRoomChestDrop === 'function') { openModal('none'); openRoomChestDrop(); }
   else if (action === 'store') openStore();
-  else if (action === 'room') { if (window.innerWidth < 1024) switchMobileTab('decor'); else openModal('roomUpgrade'); }
-  else if (action === 'avatar') { if (window.innerWidth < 1024) switchMobileSubModal('avatarpet', 'avatar'); else openModal('avatar'); }
+  else if (action === 'room') openBuddy('roomUpgrade');
+  else if (action === 'avatar') openBuddy('avatar');
 }
 
 // "Yeni Seans" on the session-end card: skip the break, start focusing again.
