@@ -15,7 +15,7 @@ const TICKET_KEY = 'studyWithMe_tickets_v1';
 const TICKET_CAP = 5;
 const TICKET_GEM_PRICE = 2;     // 1 bilet = 2 elmas
 const TICKET_ADS_PER_DAY = 3;   // reklamla günde en fazla 3 bilet
-const TICKET_FREE_GAMES = ['wordle'];
+const TICKET_FREE_GAMES = ['wordle', 'daily_wordsearch', 'daily_puzzle']; // daily games: free, gated by Derin Odak
 
 const ticketState = { tickets: 1, earned: 0, spent: 0, best: {} };
 try { Object.assign(ticketState, JSON.parse(localStorage.getItem(TICKET_KEY) || '{}')); } catch (e) {}
@@ -94,7 +94,7 @@ function renderGamesModal() {
   const intro = hall.querySelector('p');
   if (intro) {
     intro.innerHTML = ticketCount() > 0
-      ? '<span class="inline-flex items-center gap-1 align-middle">' + ticketDotsHtml() + '</span> Bir bilet bir tur. Başlayan tur asla yarıda kesilmez. <b class="text-sage-300">Günün Kelimesi biletsiz.</b>'
+      ? '<span class="inline-flex items-center gap-1 align-middle">' + ticketDotsHtml() + '</span> Bir bilet bir tur. Başlayan tur asla yarıda kesilmez. <b class="text-sage-300">Günlük oyunlar biletsiz.</b>'
       : '<span class="inline-flex items-center gap-1 align-middle">' + ticketDotsHtml() + '</span> Biletin kalmadı. Bir odak seansı bitir ya da bilet al! <button type="button" onclick="closeGameAndReturn(); requestStartMenu();" class="ml-1 px-2 py-0.5 rounded-lg bg-sage-600 text-white text-[10px] font-extrabold">▶ Seans Başlat</button> <button type="button" onclick="openTicketShop()" class="ml-1 px-2 py-0.5 rounded-lg bg-sky-600 text-white text-[10px] font-extrabold">💎 / 📺 Bilet Al</button>';
   }
   if (typeof renderBreakGameList === 'function') renderBreakGameList(document.getElementById('breakGamesListContainer'));

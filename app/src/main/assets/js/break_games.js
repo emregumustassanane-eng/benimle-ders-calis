@@ -29,6 +29,9 @@ const BREAK_GAMES = [
   { id: 'reaction', name: 'Refleks Testi', icon: '⚡', desc: 'Ekran yeşile dönünce en hızlı sen dokun.', badge: 'Refleks' }
 ];
 
+// Daily games (Günlük Oyunlar section; filled by js/board_games.js).
+const BREAK_GAMES_DAILY = [];
+
 const _bg = { id: null, inst: null, cleanups: [], audio: null };
 
 function bgOn(target, ev, fn, opt) {
@@ -1520,7 +1523,10 @@ const BG_SEARCH_SETS = [
   ['RENK', ['KIRMIZI', 'MAVİ', 'YEŞİL', 'SARI', 'MOR', 'TURUNCU', 'PEMBE', 'BEYAZ']]
 ];
 
-function startWordSearchGame(area) {
+// opts (daily mode): { rng, daily, alreadyDone, onWin }
+function startWordSearchGame(area, opts) {
+  opts = opts || {};
+  const rnd = opts.rng || Math.random;
   const ui = bgFrame(area);
   const N = 9;
   const ALPHA = 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ';
@@ -1531,8 +1537,8 @@ function startWordSearchGame(area) {
     const dirs = [[1, 0], [0, 1], [1, 1], [-1, 0], [0, -1], [1, -1]];
     const L = [...word];
     for (let t = 0; t < 200; t++) {
-      const [dx, dy] = dirs[Math.floor(Math.random() * dirs.length)];
-      const x0 = Math.floor(Math.random() * N), y0 = Math.floor(Math.random() * N);
+      const [dx, dy] = dirs[Math.floor(rnd() * dirs.length)];
+      const x0 = Math.floor(rnd() * N), y0 = Math.floor(rnd() * N);
       const x1 = x0 + dx * (L.length - 1), y1 = y0 + dy * (L.length - 1);
       if (x1 < 0 || x1 >= N || y1 < 0 || y1 >= N) continue;
       let fits = true;
@@ -1546,13 +1552,14 @@ function startWordSearchGame(area) {
   }
 
   function reset() {
-    const set = BG_SEARCH_SETS[Math.floor(Math.random() * BG_SEARCH_SETS.length)];
+    const set = BG_SEARCH_SETS[Math.floor(rnd() * BG_SEARCH_SETS.length)];
     cat = set[0];
-    const pool = set[1].filter(w => [...w].length <= N).sort(() => Math.random() - 0.5);
+    const pool = set[1].filter(w => [...w].length <= N);
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
     grid = Array(N * N).fill('');
     words = [];
     for (const w of pool) { if (words.length >= 6) break; const cells = place(w); if (cells) words.push({ w, cells }); }
-    grid = grid.map(c => c || ALPHA[Math.floor(Math.random() * ALPHA.length)]);
+    grid = grid.map(c => c || ALPHA[Math.floor(rnd() * ALPHA.length)]);
     found = []; foundCells = {}; anchor = -1; drag = null; seconds = 0; done = false;
     const b = ui.board.querySelector('.bg-banner'); if (b) b.remove();
     render();
@@ -1578,8 +1585,14 @@ function startWordSearchGame(area) {
     if (found.length === words.length) {
       done = true;
       render();
-      bgReport('win', 'wordsearch', { seconds });
-      bgBanner(ui.board, '🎉 Hepsini buldun!', `${words.length} kelime • ${seconds} sn`, '🔄 Yeni Tablo', reset);
+      if (opts.daily) {
+        if (opts.onWin) opts.onWin();
+        bgReport('win', 'daily_wordsearch', { seconds });
+        bgBanner(ui.board, '🎉 Günün tablosu tamam!', `${words.length} kelime • ${seconds} sn<br>Yarın yeni tablo seni bekliyor.`, null, null);
+      } else {
+        bgReport('win', 'wordsearch', { seconds });
+        bgBanner(ui.board, '🎉 Hepsini buldun!', `${words.length} kelime • ${seconds} sn`, '🔄 Yeni Tablo', reset);
+      }
       return true;
     }
     return true;
@@ -1639,7 +1652,14 @@ function startWordSearchGame(area) {
   }
 
   reset();
-  return { resize: render };
+  if (opts.daily && opts.alreadyDone) {
+    // Today's grid is already solved: show it solved, no replay.
+    words.forEach((w, k) => { found.push(w.w); w.cells.forEach(i => { foundCells[i] = COLORS[k % COLORS.length]; }); });
+    done = true;
+    render();
+    bgBanner(ui.board, '✅ Bugünün Kelime Avı tamamlandı', 'Yarın yeni tablo!', null, null);
+  }
+  return { resize: render, _debug: () => ({ words, tryLine }) };
 }
 
 // =========================================================================
@@ -2099,7 +2119,9 @@ const BREAK_GAME_STARTERS = {
 
 function renderBreakGameList(containerEl) {
   if (!containerEl) return;
-  containerEl.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${BREAK_GAMES.map(g => `
+  const daily = typeof bgDailySectionHtml === 'function' ? bgDailySectionHtml() : '';
+  const list = daily ? BREAK_GAMES.filter(g => g.id !== 'wordle') : BREAK_GAMES;
+  containerEl.innerHTML = daily + (daily ? '<h3 class="text-xs font-extrabold text-warm-100 mb-1.5">🎮 Oyun Salonu</h3>' : '') + `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${list.map(g => `
     <button type="button" onclick="openBreakGame('${g.id}')" class="text-left p-2.5 rounded-xl bg-warm-900 border border-warm-700 hover:border-terracotta-400 active:scale-[0.98] transition flex flex-col gap-1 min-w-0">
       <div class="flex items-center justify-between gap-1">
         <span class="text-2xl leading-none">${g.icon}</span>
@@ -2160,7 +2182,7 @@ function _bgStart() {
 }
 
 function openBreakGame(id) {
-  const meta = BREAK_GAMES.find(g => g.id === id) || BREAK_GAMES[0];
+  const meta = BREAK_GAMES.find(g => g.id === id) || BREAK_GAMES_DAILY.find(g => g.id === id) || BREAK_GAMES[0];
   const ov = ensureBreakGameOverlay();
   _bg.id = meta.id;
   document.getElementById('breakGameIcon').textContent = meta.icon;

@@ -90,6 +90,12 @@ function sessionFlowOnFocusStart() {
 
 // Called from handlePhaseComplete() for a completed focus session, before the
 // session-end card opens.
+// Günlük Oyunlar unlock: a Derin Odak session completed today.
+const DEEP_FOCUS_DAY_KEY = 'studyWithMe_deepFocusDay_v1';
+function deepFocusDoneToday() {
+  try { return localStorage.getItem(DEEP_FOCUS_DAY_KEY) === dayISO(new Date()); } catch (e) { return false; }
+}
+
 function sessionFlowOnComplete(workMin) {
   if (typeof playAvatarAnim === 'function') setTimeout(() => playAvatarAnim('celebrate', { loops: 3 }), 300);
   let gotTickets = typeof ticketEarn === 'function' ? ticketEarn(ticketsForSession(workMin)) : 0;
@@ -99,6 +105,7 @@ function sessionFlowOnComplete(workMin) {
     deepBonus = Math.max(5, Math.round(workMin));
     if (typeof ecoAddGold === 'function') ecoAddGold(deepBonus);
     if (typeof petGainFocusXp === 'function') petGainFocusXp(Math.round(workMin / 5));
+    try { localStorage.setItem(DEEP_FOCUS_DAY_KEY, dayISO(new Date())); } catch (e) {}
   }
   const goldNow = typeof userCoins !== 'undefined' ? userCoins : 0;
   flowState.pendingReward = {

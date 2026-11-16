@@ -172,20 +172,6 @@
     body.focus-fullscreen #mainWorkspaceGrid { padding-bottom: 0 !important; }
     #focusMiniControls { display: none; }
     body.focus-fullscreen #focusMiniControls { display: flex; }
-    #appSplash {
-      position: fixed; inset: 0; z-index: 100; background: #1C1712;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-      transition: opacity 0.3s ease;
-    }
-    #appSplash .splash-logo {
-      width: 64px; height: 64px; border-radius: 18px; font-size: 32px;
-      display: flex; align-items: center; justify-content: center;
-      background: linear-gradient(135deg, #C2703D, #7A9169);
-    }
-    #appSplash .splash-title { font: 800 14px/1 sans-serif; letter-spacing: 0.08em; color: #DDA986; }
-    #appSplash .splash-bar { width: 120px; height: 4px; border-radius: 4px; background: #3D332A; overflow: hidden; }
-    #appSplash .splash-bar span { display: block; width: 40%; height: 100%; background: #C2703D; animation: splashSlide 0.9s ease-in-out infinite alternate; }
-    @keyframes splashSlide { from { transform: translateX(-10%); } to { transform: translateX(160%); } }
     body.focus-fullscreen #mainWorkspaceGrid {
       max-width: 100vw !important;
       width: 100vw !important;
@@ -339,16 +325,22 @@
     .coach-target { position: relative; z-index: 41; animation: coachPulse 1.4s ease-in-out infinite; border-radius: 14px; }
     @keyframes coachPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(240,178,122,.0); } 50% { box-shadow: 0 0 0 4px rgba(240,178,122,.75); } }
     @media (prefers-reduced-motion: reduce) { .coach-target, .coach-card.coach-in { animation: none; } }
+    /* ---------- v5: sade Çalış ekranı ---------- */
+    .study-main-btn { flex: 1; min-width: 0; height: 46px; border-radius: 14px; color: #fff; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 6px 16px rgba(0,0,0,.25); transition: background .15s; }
+    .study-ctl { width: 46px; height: 46px; flex: 0 0 46px; border-radius: 14px; background: #2e2620; border: 1px solid #4a3e34; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+    .study-ctl:active, .study-main-btn:active, .study-tile:active { transform: scale(.97); }
+    [data-sound-btn].is-on { background: rgba(180,100,58,.35); border-color: #d98a5c; }
+    .study-tile { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 18px; background: #231d18; border: 1px solid #3d332b; text-align: left; min-height: 68px; }
+    .study-tile:hover { border-color: #6b5747; }
+    .study-tile-ico { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 12px; background: #3a2e26; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .study-tile-title { display: block; font-size: 14px; font-weight: 800; color: #fff; }
+    .study-tile-sub { display: block; font-size: 11px; color: #a8998a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .study-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 11px 12px; border-radius: 14px; background: #231d18; border: 1px solid #3d332b; font-size: 13px; font-weight: 700; color: #f5ede4; text-align: left; }
+    .study-row:hover { border-color: #6b5747; }
+    @media (max-width: 1023px) { #focusMiniControls > button:not(#exitFocusFullscreenBtn) { display: none; } }
   </style>
 </head>
 <body class="min-h-screen w-full bg-warm-950 text-warm-100 flex flex-col justify-between select-none">
-
-  <!-- Splash: covers the page until the app has rendered its first real frame -->
-  <div id="appSplash">
-    <div class="splash-logo">📚</div>
-    <div class="splash-title">BENİMLE DERS ÇALIŞ</div>
-    <div class="splash-bar"><span></span></div>
-  </div>
 
   <!-- 3 - 2 - 1 COUNTDOWN OVERLAY (Triggers before entering Full-Screen Focus Study Mode) -->
   <div id="countdownOverlay" class="fixed inset-0 z-50 hidden bg-warm-950/90 backdrop-blur-xl flex flex-col items-center justify-center p-4 text-center">
@@ -478,6 +470,7 @@
       <div id="focusMiniControls" class="absolute top-2 right-2 z-20 items-center gap-1">
         <button type="button" id="focusPauseBtn" onclick="toggleTimerStartPause()" class="px-2 py-1 rounded-xl text-[11px] font-extrabold bg-warm-950/80 hover:bg-warm-800 text-warm-200 border border-warm-700/70 shadow-lg">⏸️</button>
         <button type="button" onclick="requestFinishSession()" class="px-2 py-1 rounded-xl text-[11px] font-extrabold bg-warm-950/80 hover:bg-warm-800 text-rose-300 border border-warm-700/70 shadow-lg" title="Seansı Bitir">⏹</button>
+        <button type="button" data-sound-btn onclick="soundQuickToggle()" class="px-2 py-1 rounded-xl text-[11px] font-extrabold bg-warm-950/80 hover:bg-warm-800 text-warm-200 border border-warm-700/70 shadow-lg" title="Ses">🔇</button>
         <button type="button" id="exitFocusFullscreenBtn" onclick="exitFocusFullscreenMode()" class="hidden px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-warm-950/80 hover:bg-warm-800 text-warm-200 border border-warm-700/70 shadow-lg items-center gap-1 transition">
           <span>↙️</span><span>Menüyü Göster</span>
         </button>
@@ -511,6 +504,17 @@
         </div>
       </div>
 
+      <!-- Seans sürerken odada: duraklat / devam / bitir / ses (js/study_tools.js) -->
+      <div id="roomSessionBar" class="hidden lg:hidden absolute left-2 right-[3.75rem] bottom-3 z-20 max-w-md sm:mx-auto rounded-2xl bg-warm-950/90 backdrop-blur-md border border-warm-700/80 shadow-xl px-2.5 py-2 flex items-center gap-2">
+        <div class="min-w-0 flex-1">
+          <div id="roomBarTime" class="font-mono-timer text-xl font-extrabold text-white leading-none">25:00</div>
+          <div id="roomBarLabel" class="text-[10px] font-bold text-warm-400 mt-0.5 truncate">Odaklanıyoruz</div>
+        </div>
+        <button type="button" id="roomBarPause" class="h-10 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold flex items-center gap-1 shrink-0">⏸️ <span>Duraklat</span></button>
+        <button type="button" id="roomBarFinish" class="w-10 h-10 rounded-xl bg-warm-800 hover:bg-warm-700 text-rose-300 text-sm shrink-0" title="Seansı bitir" aria-label="Seansı bitir">⏹</button>
+        <button type="button" data-sound-btn onclick="soundQuickToggle()" class="w-10 h-10 rounded-xl bg-warm-800 hover:bg-warm-700 text-sm shrink-0" title="Ses" aria-label="Ses">🔇</button>
+      </div>
+
       <!-- Legacy start/finish buttons (state is now shown on the quick-start card) -->
       <div id="roomBottomBar" class="hidden">
         <button type="button" id="roomStartBtn" onclick="toggleTimerStartPause()"></button>
@@ -533,101 +537,140 @@
       <!-- Tek tuşla başla (desktop) -->
       <div id="quickStartCardDesk" data-quick-start class="hidden lg:block rounded-2xl border border-sage-500/30 bg-warm-900/90 p-2.5 shadow-xl shrink-0"></div>
 
-      <!-- Sınav hedefi geri sayımı (js/exam_goals.js) -->
-      <div id="examGoalCard" class="shrink-0"></div>
-
       <!-- TOP CLUSTER SWITCHER TABS (Desktop/Tablet only — mobile uses the bottom tab bar + sub-tab strip instead) -->
-      <div class="hidden lg:grid grid-cols-3 gap-1 bg-warm-900/95 p-1 rounded-xl border border-warm-800 shrink-0">
+      <div class="hidden lg:grid grid-cols-2 gap-1 bg-warm-900/95 p-1 rounded-xl border border-warm-800 shrink-0">
         <button type="button" id="clusterTabBtnFocus" onclick="switchRightClusterTab('focus')" class="py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-terracotta-600 text-white shadow flex items-center justify-center gap-1 transition">
           <span>⏱️</span><span>Odak &amp; Sayaç</span>
         </button>
         <button type="button" id="clusterTabBtnStreak" onclick="switchRightClusterTab('streak')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold text-amber-300 hover:bg-warm-800 flex items-center justify-center gap-1 transition">
           <span>🔥</span><span>Zincir</span>
         </button>
-        <button type="button" id="clusterTabBtnGoals" onclick="switchRightClusterTab('goals')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold text-warm-300 hover:bg-warm-800 flex items-center justify-center gap-1 transition">
-          <span>📌</span><span>Hedef &amp; Rehber</span>
-        </button>
       </div>
 
-      <!-- TAB 1: FOCUS & TIMER CARD (Default Active) -->
-      <div id="clusterPanelFocus" class="rounded-2xl border border-warm-800 bg-warm-900/90 p-2.5 sm:p-3 shadow-xl flex flex-col justify-between">
-        <div class="flex items-center justify-between gap-2 mb-1">
-          <div class="flex items-center gap-2 min-w-0">
-            <span id="activeTechIcon" class="text-xl shrink-0">🍅</span>
-            <div class="truncate">
-              <div class="flex items-center gap-1.5">
-                <h2 id="activeTechName" class="text-xs sm:text-sm font-bold text-white truncate">Klasik Pomodoro (25/5)</h2>
-                <button type="button" onclick="openModal('techniques')" class="text-[10px] px-1.5 py-0.5 rounded bg-warm-800 hover:bg-warm-700 text-terracotta-300 border border-warm-700 font-semibold shrink-0">Değiştir</button>
-              </div>
-              <p id="activeTechSub" class="text-[10px] text-warm-400 truncate">25 dk Odak • 5 dk Mola • 🎮 Mola Mini-Oyunları Aktif</p>
-            </div>
-          </div>
-          <span id="timerPhaseBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-terracotta-500/20 text-terracotta-300 border border-terracotta-500/40 shrink-0">
-            📚 ÇALIŞMA MODU
-          </span>
-        </div>
+      <!-- TAB 1: ÇALIŞ — sade ana görünüm (sayaç + 4 büyük tuş); ayrıntılar alt sayfalarda -->
+      <div id="clusterPanelFocus" class="rounded-2xl border border-warm-800 bg-warm-900/90 p-3 shadow-xl flex flex-col gap-2.5">
 
-        <!-- Varsayılan çalışma tekniği -->
-        <div class="mb-1 flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl bg-warm-950/70 border border-warm-800/90">
-          <label for="defaultTechSelect" class="text-[10px] font-bold text-warm-200 shrink-0">⭐ Varsayılan Çalışma Tekniği</label>
-          <select id="defaultTechSelect" onchange="setDefaultTechnique(this.value)" class="min-w-0 flex-1 bg-warm-900 border border-warm-700 rounded-lg px-1.5 py-1 text-[11px] text-warm-100 font-semibold"></select>
-        </div>
-
-        <!-- Digital Timer Readout & Controls -->
-        <div class="my-1 py-2 px-3 rounded-xl bg-warm-950/90 border border-warm-800/90 flex items-center justify-between gap-2">
-          <div>
-            <div id="timerDisplay" class="font-mono-timer text-3xl sm:text-4xl font-extrabold tracking-tight text-white">25:00</div>
-            <div class="flex items-center gap-2 mt-0.5 text-[10px] text-warm-400">
-              <span id="sessionRoundText">Tur: 1 / 4</span>
-              <span>•</span>
-              <span id="totalStudiedText">Toplam Odak: 0 dk</span>
-            </div>
-          </div>
-
-          <div class="flex flex-col sm:flex-row items-center gap-1.5">
-            <button type="button" id="timerStartPauseBtn" onclick="toggleTimerStartPause()" class="px-3 py-2 rounded-xl font-bold text-xs bg-sage-600 hover:bg-sage-500 text-white shadow-lg shadow-black/20 flex items-center gap-1 transition">
-              <span id="timerStartPauseIcon">▶️</span>
-              <span id="timerStartPauseLabel">Sayacı Başlat</span>
-            </button>
-            <div class="flex items-center gap-1">
-              <button type="button" onclick="requestFinishSession()" class="p-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 text-rose-300 border border-rose-500/40 text-xs transition" title="Seansı Bitir">⏹</button>
-              <button type="button" onclick="resetCurrentTimer()" class="p-2 rounded-xl bg-warm-800 hover:bg-warm-700 text-warm-300 border border-warm-700 text-xs transition" title="Sayacı Sıfırla">🔄</button>
-              <button type="button" onclick="switchTimerPhase()" class="px-2 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[10px] font-bold transition" title="Molaya Geç">
-                ☕ Mola
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Progress Bar + Daily Hours Goal Mini Bar -->
-        <div class="space-y-1 mt-1">
-          <div class="w-full bg-warm-800 h-1.5 rounded-full overflow-hidden">
-            <div id="timerProgressBar" class="bg-gradient-to-r from-terracotta-500 to-sage-400 h-full transition-all duration-300" style="width: 0%;"></div>
-          </div>
-          <div class="flex items-center justify-between text-[10px] text-warm-400 pt-0.5">
-            <span id="dailyGoalMiniText">🎯 Günlük Hedef: 0.5 / 4.0 Saat</span>
-            <button type="button" onclick="openModal('schedule')" class="text-amber-300 hover:underline font-semibold">🔔 Saat &amp; Bildirim Ayarla</button>
-          </div>
-        </div>
-
-        <!-- Kayıtlar / sınav kısayolları -->
-        <div class="mt-1.5 grid grid-cols-3 gap-1.5">
-          <button type="button" onclick="openRecords()" class="py-1.5 rounded-xl bg-warm-950/80 border border-warm-800 hover:border-sage-500/50 text-[10px] font-bold text-sage-200">📊 Kayıtlarım</button>
-          <button type="button" onclick="openRecordEditor(null)" class="py-1.5 rounded-xl bg-warm-950/80 border border-warm-800 hover:border-terracotta-500/50 text-[10px] font-bold text-terracotta-200">➕ Süre Ekle</button>
-          <button type="button" onclick="openExamGoals()" class="py-1.5 rounded-xl bg-warm-950/80 border border-warm-800 hover:border-amber-500/50 text-[10px] font-bold text-amber-200">🎯 Sınavlarım</button>
-        </div>
-
-        <!-- Break Mini-Game Callout -->
-        <div id="breakGameCallout" class="mt-1.5 p-1.5 rounded-xl bg-terracotta-950/60 border border-terracotta-500/30 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="text-sm shrink-0" id="breakCalloutIcon">🎮</span>
-            <p id="breakCalloutText" class="text-[10px] text-terracotta-200 truncate">
-              Mola süresi <strong>5 dk (&lt; 15 dk)</strong> olduğu için mola oyunları <strong>AKTİF!</strong>
-            </p>
-          </div>
-          <button type="button" id="breakCalloutBtn" onclick="openGameHall()" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-dusty-600 hover:bg-dusty-500 text-white shrink-0 transition">
-            Oyun Salonu
+        <!-- ANA GÖRÜNÜM -->
+        <div id="studyHome" class="flex flex-col gap-2.5">
+          <button type="button" onclick="openStudySub('tech')" class="flex items-center gap-2 min-w-0 text-left">
+            <span id="activeTechIcon" class="text-2xl shrink-0">🍅</span>
+            <span class="min-w-0 flex-1">
+              <span id="activeTechName" class="block text-sm font-extrabold text-white truncate">Klasik Pomodoro (25/5)</span>
+              <span id="activeTechSub" class="block text-[11px] text-warm-400 truncate">25 dk Odak • 5 dk Mola</span>
+            </span>
+            <span id="timerPhaseBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-terracotta-500/20 text-terracotta-300 border border-terracotta-500/40 shrink-0">📚 ÇALIŞMA MODU</span>
           </button>
+
+          <div class="rounded-2xl bg-warm-950/90 border border-warm-800 px-3 pt-3 pb-3 flex flex-col items-center">
+            <div id="timerDisplay" class="font-mono-timer text-5xl sm:text-6xl font-extrabold tracking-tight text-white leading-none">25:00</div>
+            <div class="flex items-center gap-2 mt-1.5 text-[11px] text-warm-400">
+              <span id="sessionRoundText">Tur: 1 / 4</span><span>•</span><span id="totalStudiedText">Toplam Odak: 0 dk</span>
+            </div>
+            <div class="w-full bg-warm-800 h-1.5 rounded-full overflow-hidden mt-2.5">
+              <div id="timerProgressBar" class="bg-gradient-to-r from-terracotta-500 to-sage-400 h-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <div class="w-full flex items-center gap-1.5 mt-3">
+              <button type="button" id="timerStartPauseBtn" onclick="toggleTimerStartPause()" class="study-main-btn bg-sage-600 hover:bg-sage-500">
+                <span id="timerStartPauseIcon">▶️</span><span id="timerStartPauseLabel">Başlat</span>
+              </button>
+              <button type="button" onclick="requestFinishSession()" class="study-ctl text-rose-300" title="Seansı bitir" aria-label="Seansı bitir">⏹</button>
+              <button type="button" onclick="resetCurrentTimer()" class="study-ctl" title="Sayacı sıfırla" aria-label="Sayacı sıfırla">🔄</button>
+              <button type="button" onclick="switchTimerPhase()" class="study-ctl" title="Molaya geç" aria-label="Molaya geç">☕</button>
+              <button type="button" data-sound-btn onclick="soundQuickToggle()" class="study-ctl" title="Ses" aria-label="Ses">🔇</button>
+            </div>
+          </div>
+
+          <div id="dailyGoalMiniText" class="text-center text-[11px] text-warm-400 -mt-0.5">🎯 Günlük Hedef: 0 dk / 4 sa</div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="openStudySub('tech')" class="study-tile">
+              <span class="study-tile-ico">🍅</span>
+              <span class="min-w-0"><span class="study-tile-title">Teknik</span><span id="studyTileTechSub" class="study-tile-sub">Seç, değiştir, öğren</span></span>
+            </button>
+            <button type="button" onclick="openStudySub('stopwatch')" class="study-tile">
+              <span class="study-tile-ico">⏱️</span>
+              <span class="min-w-0"><span class="study-tile-title">Kronometre</span><span id="studyTileSwSub" class="study-tile-sub">Serbest süre tut</span></span>
+            </button>
+            <button type="button" onclick="openStudySub('goals')" class="study-tile">
+              <span class="study-tile-ico">🎯</span>
+              <span class="min-w-0"><span class="study-tile-title">Hedefler</span><span class="study-tile-sub">Sınav ve görevler</span></span>
+            </button>
+            <button type="button" onclick="openStudySub('records')" class="study-tile">
+              <span class="study-tile-ico">📊</span>
+              <span class="min-w-0"><span class="study-tile-title">Kayıtlar</span><span class="study-tile-sub">Geçmiş, süre ekle</span></span>
+            </button>
+          </div>
+
+          <!-- Eski kod bu öğeleri güncelliyor; ekranda gösterilmiyor (Oyun Salonu alt menüde) -->
+          <div id="breakGameCallout" class="hidden">
+            <span id="breakCalloutIcon"></span><p id="breakCalloutText"></p>
+            <button type="button" id="breakCalloutBtn" onclick="openGameHall()"></button>
+          </div>
+        </div>
+
+        <!-- ALT SAYFALAR -->
+        <div id="studySub" class="hidden flex-col gap-2.5">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeStudySub()" class="w-9 h-9 rounded-xl bg-warm-800 hover:bg-warm-700 text-warm-100 font-extrabold shrink-0" aria-label="Geri">←</button>
+            <h3 id="studySubTitle" class="text-sm font-extrabold text-white truncate"></h3>
+          </div>
+
+          <!-- Teknik -->
+          <div data-study-sub="tech" class="hidden flex-col gap-2">
+            <button type="button" onclick="openModal('techniques')" class="study-row"><span>🔁</span><span class="flex-1">Tekniği değiştir</span><span class="text-warm-500">›</span></button>
+            <div class="study-row">
+              <label for="defaultTechSelect" class="shrink-0">⭐ Varsayılan</label>
+              <select id="defaultTechSelect" onchange="setDefaultTechnique(this.value)" class="min-w-0 flex-1 bg-warm-900 border border-warm-700 rounded-lg px-1.5 py-1 text-[12px] text-warm-100 font-semibold"></select>
+            </div>
+            <button type="button" onclick="openModal('guide')" class="study-row"><span>📘</span><span class="flex-1">10 teknik kılavuzu</span><span class="text-warm-500">›</span></button>
+            <button type="button" onclick="openModal('quiz')" class="study-row"><span>🧭</span><span class="flex-1">Bana uygun tekniği bul (4 soru)</span><span class="text-warm-500">›</span></button>
+          </div>
+
+          <!-- Kronometre -->
+          <div data-study-sub="stopwatch" class="hidden flex-col gap-2">
+            <div class="rounded-2xl bg-warm-950/90 border border-warm-800 px-3 py-4 flex flex-col items-center">
+              <div id="swDisplay" class="font-mono-timer text-5xl sm:text-6xl font-extrabold tracking-tight text-white leading-none">00:00</div>
+              <div id="swHint" class="text-[11px] text-warm-400 mt-1.5">Ders, soru çözümü, deneme… ne kadar sürdüğünü tut.</div>
+              <div class="w-full flex items-center gap-1.5 mt-3">
+                <button type="button" id="swMainBtn" onclick="swToggle()" class="study-main-btn bg-sage-600 hover:bg-sage-500">▶️ Başlat</button>
+                <button type="button" onclick="swLap()" class="study-ctl" title="Tur" aria-label="Tur">🚩</button>
+                <button type="button" onclick="swReset()" class="study-ctl" title="Sıfırla" aria-label="Sıfırla">🔄</button>
+                <button type="button" data-sound-btn onclick="soundQuickToggle()" class="study-ctl" title="Ses" aria-label="Ses">🔇</button>
+              </div>
+              <button type="button" id="swSaveBtn" onclick="swAskSave()" class="hidden w-full mt-2 py-2 rounded-xl bg-terracotta-600 hover:bg-terracotta-500 text-white text-xs font-extrabold">💾 Kayıtlarıma ekle</button>
+            </div>
+            <div id="swLaps" class="flex flex-col gap-1 max-h-[220px] overflow-y-auto"></div>
+          </div>
+
+          <!-- Hedefler -->
+          <div data-study-sub="goals" class="hidden flex-col gap-2">
+            <!-- Sınav hedefi geri sayımı (js/exam_goals.js) -->
+            <div id="examGoalCard" class="shrink-0"></div>
+            <div class="rounded-xl bg-warm-950/70 border border-warm-800 p-2">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[12px] font-bold text-warm-200">📌 Bu oturumun görevleri</span>
+                <span id="goalCountBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-warm-800 text-warm-300">0/0</span>
+              </div>
+              <div id="studyGoalsList" class="space-y-1 max-h-[180px] overflow-y-auto pr-1 text-xs"></div>
+              <form onsubmit="addStudyGoal(event)" class="mt-1.5 flex items-center gap-1.5">
+                <select id="newGoalSubject" class="w-20 shrink-0 bg-warm-950 border border-warm-800 rounded-lg px-1 py-1.5 text-[11px] text-warm-100"></select>
+                <input type="text" id="newGoalInput" placeholder="Yeni görev ekle…" class="flex-1 min-w-0 bg-warm-950 border border-warm-800 rounded-lg px-2 py-1.5 text-xs text-warm-100 placeholder-warm-500 focus:outline-none focus:border-terracotta-500" />
+                <button type="submit" class="px-3 py-1.5 rounded-lg bg-terracotta-600 hover:bg-terracotta-500 text-white text-xs font-bold shrink-0">+</button>
+              </form>
+            </div>
+            <button type="button" onclick="openExamGoals()" class="study-row"><span>🎯</span><span class="flex-1">Sınavlarım</span><span class="text-warm-500">›</span></button>
+            <button type="button" onclick="openModal('schedule')" class="study-row"><span>🔔</span><span class="flex-1">Günlük hedef ve hatırlatma</span><span class="text-warm-500">›</span></button>
+          </div>
+
+          <!-- Kayıtlar -->
+          <div data-study-sub="records" class="hidden flex-col gap-2">
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="openRecords()" class="study-row justify-center"><span>📊</span><span>Tümü ve istatistik</span></button>
+              <button type="button" onclick="openRecordEditor(null)" class="study-row justify-center"><span>➕</span><span>Süre ekle</span></button>
+            </div>
+            <div class="text-[12px] font-bold text-warm-200 mt-1">🗂️ Son kayıtlar</div>
+            <div id="sessionLogList" class="space-y-1 max-h-[320px] overflow-y-auto pr-1"></div>
+          </div>
         </div>
       </div>
 
@@ -654,47 +697,6 @@
 
         <!-- Weekly Duolingo-style Flame Bubbles -->
         <div id="widgetWeekRow" class="grid grid-cols-7 gap-1 bg-warm-950/80 p-2 rounded-xl border border-warm-800 text-center"></div>
-      </div>
-
-      <!-- TAB 3: GOALS, TECHNIQUE GUIDE & QUIZ CLUSTER -->
-      <div id="clusterPanelGoals" class="hidden rounded-2xl border border-warm-800 bg-warm-900/90 p-2.5 shadow-xl flex-col justify-between gap-2">
-        <div class="grid grid-cols-2 gap-1.5">
-          <button type="button" onclick="openModal('guide')" class="p-2 rounded-xl bg-warm-950 hover:bg-warm-800 text-sky-300 border border-sky-500/30 flex items-center gap-1.5 text-left transition">
-            <span class="text-base">📘</span>
-            <div class="truncate">
-              <div class="text-[11px] font-bold">10 Teknik Kılavuzu</div>
-              <div class="text-[9px] text-warm-400 truncate">Hangi mod kime uygun?</div>
-            </div>
-          </button>
-          <button type="button" onclick="openModal('quiz')" class="p-2 rounded-xl bg-warm-950 hover:bg-warm-800 text-amber-300 border border-amber-500/40 flex items-center gap-1.5 text-left transition">
-            <span class="text-base">🧭</span>
-            <div class="truncate">
-              <div class="text-[11px] font-bold">Uygunluk Testi Çöz</div>
-              <div class="text-[9px] text-warm-400 truncate">4 soruda ideal tekniğin</div>
-            </div>
-          </button>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="text-[11px] font-bold text-warm-200">📌 Oturum Çalışma Hedeflerin</span>
-            <span id="goalCountBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-warm-800 text-warm-300">1/3 Tamamlandı</span>
-          </div>
-          <div id="studyGoalsList" class="space-y-1 max-h-[120px] overflow-y-auto pr-1 text-xs"></div>
-          <form onsubmit="addStudyGoal(event)" class="mt-1.5 flex items-center gap-1.5">
-            <select id="newGoalSubject" class="w-24 shrink-0 bg-warm-950 border border-warm-800 rounded-lg px-1 py-1 text-[11px] text-warm-100"></select>
-            <input type="text" id="newGoalInput" placeholder="Yeni ders/konu hedefi ekle..." class="flex-1 bg-warm-950 border border-warm-800 rounded-lg px-2 py-1 text-xs text-warm-100 placeholder-warm-500 focus:outline-none focus:border-terracotta-500" />
-            <button type="submit" class="px-2.5 py-1 rounded-lg bg-terracotta-600 hover:bg-terracotta-500 text-white text-xs font-semibold shrink-0">+ Ekle</button>
-          </form>
-          <div class="mt-2 flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold text-warm-200">🗂️ Son Kayıtlar</span>
-            <span class="flex gap-1">
-              <button type="button" onclick="openRecordEditor(null)" class="px-2 py-0.5 rounded-lg bg-warm-800 hover:bg-warm-700 text-[10px] font-bold text-terracotta-200">➕ Elle ekle</button>
-              <button type="button" onclick="openRecords()" class="px-2 py-0.5 rounded-lg bg-warm-800 hover:bg-warm-700 text-[10px] font-bold text-sage-200">📊 Tümü</button>
-            </span>
-          </div>
-          <div id="sessionLogList" class="mt-1 space-y-1 max-h-[160px] overflow-y-auto pr-1"></div>
-        </div>
       </div>
 
       <!-- 2x2 CLUSTERED PERSONALIZATION & RETENTION HUB (Desktop/Tablet only — on mobile these live under the Mağaza/Ayarlar tabs) -->
@@ -951,14 +953,14 @@
                 <h3 class="text-xs sm:text-sm font-extrabold text-white">Derin Odaklanma (Alpha/Binaural) + Yağmur Sesi</h3>
               </div>
               <button type="button" id="modalAutoFocusToggleBtn" onclick="toggleAutoFocusAndRainCombo()" class="px-3 py-1.5 rounded-xl bg-sage-600 hover:bg-sage-500 text-white text-xs font-extrabold shadow">
-                🌧️🧠 Aktif (Çalıyor)
+                ▶️ Yağmuru Başlat
               </button>
             </div>
             <p class="text-[11px] text-warm-300 leading-relaxed">
               Sayaç başladığında veya bu alana girdiğinde <strong>Odaklanma Frekansı (432Hz / Alpha Dalgaları)</strong> ve <strong>Doğal Yağmur Sesi</strong> otomatik olarak birleştirilip sunulur.
             </p>
             <label class="flex items-center gap-2 text-xs text-terracotta-200 pt-1 cursor-pointer">
-              <input type="checkbox" id="autoStartAudioOnTimerChk" checked onchange="toggleAutoStartAudioSetting(this.checked)" class="rounded border-warm-700 text-sage-500 focus:ring-0" />
+              <input type="checkbox" id="autoStartAudioOnTimerChk" onchange="toggleAutoStartAudioSetting(this.checked)" class="rounded border-warm-700 text-sage-500 focus:ring-0" />
               <span>Sayaç başladığında Odaklanma + Yağmur sesini otomatik başlat</span>
             </label>
           </div>
@@ -1275,6 +1277,8 @@
   <script src="js/desk_clocks.js"></script>
   <script src="js/pixel_room.js"></script>
   <script src="js/break_games.js"></script>
+  <script src="js/chess_puzzles.js"></script>
+  <script src="js/board_games.js"></script>
   <script src="js/native_bridge.js"></script>
   <script src="js/economy.js"></script>
   <script src="js/achievements.js"></script>
@@ -1286,6 +1290,7 @@
   <script src="js/online.js"></script>
   <script src="js/companion_shell.js"></script>
   <script src="js/onboarding.js"></script>
+  <script src="js/study_tools.js"></script>
   <script>
     // =========================================================================
     // 1. 10 BİLİMSEL ÇALIŞMA TEKNİĞİ VERİTABANI (POMODORO + 9 FARKLI TEKNİK)
@@ -1956,13 +1961,13 @@
       const startIcon = document.getElementById('timerStartPauseIcon');
       const startLbl = document.getElementById('timerStartPauseLabel');
       if (timerState.running) {
-        startBtn.className = 'px-3.5 py-2 rounded-xl font-bold text-xs bg-amber-600 hover:bg-amber-500 text-white shadow-lg flex items-center gap-1.5 transition';
+        startBtn.className = 'study-main-btn bg-amber-600 hover:bg-amber-500';
         startIcon.textContent = '⏸️';
         startLbl.textContent = 'Duraklat';
       } else {
-        startBtn.className = 'px-3.5 py-2 rounded-xl font-bold text-xs bg-sage-600 hover:bg-sage-500 text-white shadow-lg shadow-black/20 flex items-center gap-1.5 transition';
+        startBtn.className = 'study-main-btn bg-sage-600 hover:bg-sage-500';
         startIcon.textContent = '▶️';
-        startLbl.textContent = 'Sayacı Başlat';
+        startLbl.textContent = sessionInProgress() ? 'Devam' : 'Başlat';
       }
 
       const calloutIcon = document.getElementById('breakCalloutIcon');
@@ -2808,10 +2813,7 @@
       if (typeof scheduleExamNotifications === 'function') scheduleExamNotifications();
       if (typeof syncExamWidget === 'function') syncExamWidget();
       initBubbleAutoHide();
-      // Lift the splash only after the first real frame is painted
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        const splash = document.getElementById('appSplash');
-        if (splash) { splash.style.opacity = '0'; setTimeout(() => splash.remove(), 350); }
         if (typeof maybeShowLaunchMenu === 'function') maybeShowLaunchMenu();
         setTimeout(maybeShowDailyReward, 500);
       }));
@@ -2848,7 +2850,7 @@
 
     // --- RIGHT SIDEBAR CLUSTER TAB SWITCHER ---
     function switchRightClusterTab(tab) {
-      const tabs = ['focus', 'streak', 'goals'];
+      const tabs = ['focus', 'streak'];
       tabs.forEach(t => {
         const panel = document.getElementById('clusterPanel' + t.charAt(0).toUpperCase() + t.slice(1));
         const btn = document.getElementById('clusterTabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
@@ -3715,7 +3717,8 @@
 
     // --- STUDY MUSIC AREA & AUTOMATIC FOCUS + RAIN SOUND ENGINE ---
     let autoFocusRainActive = false;
-    let autoStartAudioOnTimer = true;
+    let autoStartAudioOnTimer = false;
+    try { autoStartAudioOnTimer = localStorage.getItem('studyWithMe_autoAudio_v1') === '1'; } catch (e) {}
     let channelGains = { rain: null, focus: null, fire: null, lofi: null };
     let customTracks = [
       { id: 'builtin_1', name: '🌧️ Yağmur Sesi (Otomatik)', url: null, builtin: 'focus_rain' },
@@ -3815,6 +3818,7 @@
 
     function toggleAutoStartAudioSetting(checked) {
       autoStartAudioOnTimer = checked;
+      try { localStorage.setItem('studyWithMe_autoAudio_v1', checked ? '1' : '0'); } catch (e) {}
     }
 
     function handleCustomMusicUpload(e) {
@@ -4099,7 +4103,7 @@
           nativeRequestNotificationPermission();
         }
       } catch (e) {}
-      if (autoStartAudioOnTimer && timerState.phase === 'work' && !autoFocusRainActive) {
+      if (autoStartAudioOnTimer && timerState.phase === 'work' && !autoFocusRainActive && timerState.remainingSec >= timerState.totalPhaseSec - 2) {
         toggleAutoFocusAndRainCombo(true);
       }
       updateDailyGoalMiniBar();
