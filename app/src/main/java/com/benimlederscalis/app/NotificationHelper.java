@@ -10,6 +10,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
+import android.net.Uri;
 import android.os.Build;
 
 import org.json.JSONArray;
@@ -27,6 +30,10 @@ import java.util.Random;
 public final class NotificationHelper {
     public static final String CHANNEL_TIMER = "study_timer";
     public static final String CHANNEL_REMINDER = "study_reminders";
+    /** Timer end with the phone's alarm sound, repeating until dismissed. */
+    public static final String CHANNEL_ALARM = "study_alarm_v1";
+    public static final String ACTION_STOP_ALARM = "com.benimlederscalis.app.STOP_ALARM";
+    private static final String KEY_ALARM_ON = "alarm_enabled";
 
     public static final String ACTION_FIRE = "com.benimlederscalis.app.NOTIFY_FIRE";
     public static final String ACTION_DAILY = "com.benimlederscalis.app.NOTIFY_DAILY";
@@ -55,6 +62,30 @@ public final class NotificationHelper {
         NotificationChannel reminder = new NotificationChannel(CHANNEL_REMINDER, "Hatırlatıcılar", NotificationManager.IMPORTANCE_DEFAULT);
         reminder.setDescription("Günlük çalışma hatırlatmaları ve başarımlar");
         nm.createNotificationChannel(reminder);
+        NotificationChannel alarm = new NotificationChannel(CHANNEL_ALARM, "Süre Bitti Alarmı", NotificationManager.IMPORTANCE_HIGH);
+        alarm.setDescription("Planlanan çalışma veya mola süresi bitince alarm sesi çalar");
+        alarm.enableVibration(true);
+        alarm.setVibrationPattern(new long[]{0, 600, 400, 600, 400, 600});
+        alarm.setBypassDnd(false);
+        alarm.setSound(alarmSoundUri(), new AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build());
+        nm.createNotificationChannel(alarm);
+    }
+
+    static Uri alarmSoundUri() {
+        Uri u = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+        if (u == null) u = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+        return u;
+    }
+
+    public static void setAlarmEnabled(Context ctx, boolean on) {
+        ctx.getSharedPreferences(NOTIFY_PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ALARM_ON, on).apply();
+    }
+
+    public static boolean alarmEnabled(Context ctx) {
+        return ctx.getSharedPreferences(NOTIFY_PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ALARM_ON, true);
     }
 
     public static boolean hasPermission(Context ctx) {
@@ -88,11 +119,24 @@ public final class NotificationHelper {
             .setColor(0xFFC2703D)
             .setWhen(System.currentTimeMillis())
             .setShowWhen(true);
+        boolean isAlarm = CHANNEL_ALARM.equals(channel);
         if (Build.VERSION.SDK_INT < 26) {
-            b.setDefaults(Notification.DEFAULT_ALL);
-            b.setPriority(CHANNEL_TIMER.equals(channel) ? Notification.PRIORITY_HIGH : Notification.PRIORITY_DEFAULT);
+            b.setDefaults(isAlarm ? Notification.DEFAULT_VIBRATE | Notification.DEFAULT_LIGHTS : Notification.DEFAULT_ALL);
+            if (isAlarm) b.setSound(alarmSoundUri(), new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
+            b.setPriority(CHANNEL_TIMER.equals(channel) || isAlarm ? Notification.PRIORITY_HIGH : Notification.PRIORITY_DEFAULT);
         }
-        nm.notify(id, b.build());
+        if (isAlarm) {
+            b.setCategory(Notification.CATEGORY_ALARM);
+            if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(60000L); // en fazla 1 dakika çalsın
+            Intent stop = new Intent(ctx, NotifyReceiver.class);
+            stop.setAction(ACTION_STOP_ALARM);
+            stop.putExtra(EXTRA_ID, id);
+            PendingIntent stopPi = PendingIntent.getBroadcast(ctx, id + 50000, stop, pendingFlags());
+            b.addAction(new Notification.Action.Builder(null, "⏹ Durdur", stopPi).build());
+        }
+        Notification n = b.build();
+        if (isAlarm) n.flags |= Notification.FLAG_INSISTENT; // ses kapatılana kadar tekrarlar
+        nm.notify(id, n);
     }
 
     private static int pendingFlags() {
@@ -129,7 +173,7 @@ public final class NotificationHelper {
         extras.putExtra(EXTRA_ID, id);
         extras.putExtra(EXTRA_TITLE, title);
         extras.putExtra(EXTRA_BODY, body);
-        extras.putExtra(EXTRA_CHANNEL, CHANNEL_TIMER);
+        extras.putExtra(EXTRA_CHANNEL, alarmEnabled(ctx) ? CHANNEL_ALARM : CHANNEL_TIMER);
         setAlarm(ctx, Math.max(epochMs, System.currentTimeMillis() + 1000L), alarmIntent(ctx, id, extras, pendingFlags()));
         // Remember it so it can be re-armed after a reboot
         SharedPreferences sp = ctx.getSharedPreferences(NOTIFY_PREFS, Context.MODE_PRIVATE);

@@ -29,6 +29,8 @@ public class MainActivity extends Activity {
     private String pendingGeoOrigin;
     private GeolocationPermissions.Callback pendingGeoCallback;
     public static final String PREFS_NAME = "benimle_ders_calis_widget_prefs";
+    /** True while the app is on screen; the timer-end alarm then plays inside the app. */
+    public static volatile boolean inForeground = false;
 
     private class StreakBridge {
         @JavascriptInterface
@@ -208,12 +210,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        inForeground = false;
         reportVisibility(false);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        inForeground = true;
         reportVisibility(true);
     }
 

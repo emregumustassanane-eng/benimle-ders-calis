@@ -11,14 +11,14 @@ def signingValue = { String key, String env -> signingProps.getProperty(key) ?: 
 
 android {
     namespace 'com.benimlederscalis.app'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId "com.benimlederscalis.app"
         minSdk 24
-        targetSdk 34
-        versionCode 5
-        versionName "5.0"
+        targetSdk 36
+        versionCode 6
+        versionName "5.1"
     }
 
     signingConfigs {

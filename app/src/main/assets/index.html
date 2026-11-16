@@ -338,6 +338,8 @@
     .study-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 11px 12px; border-radius: 14px; background: #231d18; border: 1px solid #3d332b; font-size: 13px; font-weight: 700; color: #f5ede4; text-align: left; }
     .study-row:hover { border-color: #6b5747; }
     @media (max-width: 1023px) { #focusMiniControls > button:not(#exitFocusFullscreenBtn) { display: none; } }
+    .alarm-ring { animation: alarmRing .5s ease-in-out infinite; }
+    @keyframes alarmRing { 0%,100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
   </style>
 </head>
 <body class="min-h-screen w-full bg-warm-950 text-warm-100 flex flex-col justify-between select-none">
@@ -1123,6 +1125,15 @@
               <input type="range" id="dailyHoursSlider" min="1" max="10" step="0.5" value="4" oninput="updateDailyHoursGoal(this.value)" class="w-28 accent-sage-500" />
               <span id="dailyHoursValueBadge" class="px-2.5 py-1 rounded-lg bg-sage-600 text-white font-extrabold text-xs">4.0 Saat</span>
             </div>
+          </div>
+
+          <!-- Süre bitince alarm (js/study_tools.js) -->
+          <div class="flex items-center justify-between gap-2 bg-warm-900 p-2.5 rounded-xl border border-warm-800">
+            <label class="flex items-center gap-2 text-xs font-bold text-warm-200 cursor-pointer min-w-0">
+              <input type="checkbox" id="timerAlarmChk" checked onchange="setTimerAlarmEnabled(this.checked)" class="w-4 h-4 rounded border-warm-700 text-terracotta-500 focus:ring-0" />
+              <span>⏰ Süre bitince alarm çal</span>
+            </label>
+            <button type="button" onclick="testTimerAlarm()" class="px-2.5 py-1 rounded-lg bg-warm-800 hover:bg-warm-700 text-[11px] font-bold text-warm-200 shrink-0">🔊 Sesi dene</button>
           </div>
 
           <!-- Scheduled Notification Times -->

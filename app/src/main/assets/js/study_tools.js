@@ -264,6 +264,98 @@ function renderRoomSessionBar() {
   }
 }
 
+// ---------------------------------------------------------------- SÜRE BİTİNCE ALARM
+// Uygulama ekrandayken: "Süre doldu" kartı + Durdur'a basılana kadar (en fazla
+// 1 dk) çalan alarm. Uygulama kapalı/arka plandayken telefonun alarm sesiyle
+// bildirim çalar (NotificationHelper.CHANNEL_ALARM); ikisi aynı anda çalmaz.
+const ALARM_KEY = 'studyWithMe_timerAlarm_v1';
+let timerAlarmOn = true;
+try { timerAlarmOn = localStorage.getItem(ALARM_KEY) !== '0'; } catch (e) {}
+let timerEndAt = 0;
+let alarmLoop = null, alarmStopAt = 0;
+
+function syncNativeAlarm() {
+  try { if (window.AndroidNotify && window.AndroidNotify.setAlarmEnabled) window.AndroidNotify.setAlarmEnabled(timerAlarmOn); } catch (e) {}
+}
+
+function setTimerAlarmEnabled(on) {
+  timerAlarmOn = !!on;
+  try { localStorage.setItem(ALARM_KEY, on ? '1' : '0'); } catch (e) {}
+  syncNativeAlarm();
+  if (typeof appToast === 'function') appToast(on ? '⏰ Süre bitince alarm çalacak' : 'Alarm kapatıldı (sadece kısa bildirim)');
+}
+
+function alarmBeepBurst() {
+  try {
+    ensureAudioCtx();
+    if (!audioCtx) return;
+    const t0 = audioCtx.currentTime;
+    [0, 0.22, 0.44].forEach((dt, i) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'square';
+      o.frequency.setValueAtTime(i === 2 ? 1046.5 : 880, t0 + dt);
+      g.gain.setValueAtTime(0.0001, t0 + dt);
+      g.gain.exponentialRampToValueAtTime(0.16, t0 + dt + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.18);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t0 + dt); o.stop(t0 + dt + 0.2);
+    });
+  } catch (e) {}
+  try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) {}
+}
+
+function stopTimerAlarm() {
+  if (alarmLoop) { clearInterval(alarmLoop); alarmLoop = null; }
+  try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+  const el = document.getElementById('timerAlarmOverlay');
+  if (el) el.remove();
+}
+
+function showTimerAlarm(endedPhase, isTest) {
+  stopTimerAlarm();
+  const work = endedPhase === 'work';
+  const el = document.createElement('div');
+  el.id = 'timerAlarmOverlay';
+  el.className = 'fixed inset-0 z-[95] bg-warm-950/85 backdrop-blur-sm flex items-center justify-center p-4';
+  el.innerHTML =
+    '<div class="w-full max-w-xs rounded-3xl border border-terracotta-400/60 bg-warm-900 shadow-2xl p-5 flex flex-col items-center gap-2 text-center">' +
+      '<div class="text-5xl alarm-ring">⏰</div>' +
+      '<div class="text-lg font-extrabold text-white">' + (isTest ? 'Alarm sesi böyle' : (work ? 'Süre doldu!' : 'Mola bitti!')) + '</div>' +
+      '<div class="text-[12px] text-warm-300">' + (isTest ? 'Süre bitince bu ses çalacak.' : (work ? 'Harika iş çıkardın, mola zamanı ☕' : 'Masaya dönme vakti 📚')) + '</div>' +
+      '<button type="button" onclick="stopTimerAlarm()" class="mt-2 w-full py-3 rounded-2xl bg-terracotta-600 hover:bg-terracotta-500 text-white text-base font-extrabold">⏹ Durdur</button>' +
+    '</div>';
+  document.body.appendChild(el);
+  alarmStopAt = Date.now() + (isTest ? 4000 : 60000);
+  alarmBeepBurst();
+  alarmLoop = setInterval(() => { if (Date.now() > alarmStopAt) stopTimerAlarm(); else alarmBeepBurst(); }, 1200);
+}
+
+function testTimerAlarm() { showTimerAlarm('work', true); }
+
+function hookTimerAlarm() {
+  syncNativeAlarm();
+  const chk = document.getElementById('timerAlarmChk');
+  if (chk) chk.checked = timerAlarmOn;
+  if (typeof nativeScheduleTimerEnd === 'function') {
+    const rawSched = nativeScheduleTimerEnd;
+    window.nativeScheduleTimerEnd = function (epochMs, phase) { timerEndAt = epochMs; return rawSched.apply(this, arguments); };
+  }
+  if (typeof handlePhaseComplete === 'function') {
+    const rawDone = handlePhaseComplete;
+    window.handlePhaseComplete = function () {
+      const ended = typeof timerState !== 'undefined' ? timerState.phase : 'work';
+      // Arka plandayken telefonun alarmı zaten çaldıysa (geç döndüyse) tekrar çalma
+      const late = timerEndAt && Date.now() - timerEndAt > 15000;
+      const natural = typeof timerState === 'undefined' || timerState.remainingSec <= 0; // elle Bitir'e basınca çalmasın
+      const ring = timerAlarmOn && natural && !document.hidden && !late;
+      timerEndAt = 0;
+      const r = rawDone.apply(this, arguments);
+      if (ring) showTimerAlarm(ended, false);
+      return r;
+    };
+  }
+}
+
 // ---------------------------------------------------------------- KANCALAR
 function initStudyTools() {
   // Sayaç arayüzü her güncellendiğinde: oda çubuğu, ses tuşları, teknik alt yazısı
@@ -298,6 +390,7 @@ function initStudyTools() {
   }
   const a = document.getElementById('customAudioElement');
   if (a) ['play', 'pause', 'ended'].forEach(ev => a.addEventListener(ev, renderSoundButtons));
+  hookTimerAlarm();
   swRender();
   renderSoundButtons();
   if (typeof updateTimerUI === 'function') { try { updateTimerUI(); } catch (e) {} }

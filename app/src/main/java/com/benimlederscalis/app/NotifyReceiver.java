@@ -24,10 +24,19 @@ public class NotifyReceiver extends BroadcastReceiver {
 
         int id = intent.getIntExtra(NotificationHelper.EXTRA_ID, 1);
 
+        if (NotificationHelper.ACTION_STOP_ALARM.equals(action)) {
+            android.app.NotificationManager nm = (android.app.NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.cancel(id);
+            return;
+        }
+
         if (NotificationHelper.ACTION_FIRE.equals(action)) {
             String title = intent.getStringExtra(NotificationHelper.EXTRA_TITLE);
             String body = intent.getStringExtra(NotificationHelper.EXTRA_BODY);
             String channel = intent.getStringExtra(NotificationHelper.EXTRA_CHANNEL);
+            // Uygulama ekrandayken alarmı uygulama kendisi çalar (Durdur kartıyla)
+            if (MainActivity.inForeground && NotificationHelper.CHANNEL_ALARM.equals(channel)) channel = NotificationHelper.CHANNEL_TIMER;
+            if (MainActivity.inForeground) { NotificationHelper.forgetOneShot(ctx, id); return; }
             NotificationHelper.post(ctx, id, title == null ? "Benimle Ders Çalış" : title,
                 body == null ? "" : body, channel == null ? NotificationHelper.CHANNEL_TIMER : channel);
             NotificationHelper.forgetOneShot(ctx, id);

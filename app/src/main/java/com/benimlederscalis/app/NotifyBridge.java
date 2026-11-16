@@ -37,6 +37,11 @@ public class NotifyBridge {
     }
 
     @JavascriptInterface
+    public void setAlarmEnabled(boolean on) {
+        NotificationHelper.setAlarmEnabled(activity, on);
+    }
+
+    @JavascriptInterface
     public boolean hasPermission() {
         return NotificationHelper.hasPermission(activity);
     }
