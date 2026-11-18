@@ -7,22 +7,21 @@
 //     bonus) with shortcuts to the fun parts. Those shortcuts also glow in the
 //     menus for a while, so the playful screens feel like a reward, not a
 //     distraction.
-//  3. Derin Odak (strict mode): leaving the app during a focus session for
-//     more than a few seconds burns the deep-focus bonus and makes the pet
-//     sad. Locking the phone screen does not count (Android reports it).
+//  3. Bildirim engelleme: when a focus session starts (Android only) the app
+//     asks whether to silence notifications (Do Not Disturb, alarms still
+//     ring). "Remember my choice" saves it; Settings can change it later.
 // =========================================================================
 const LAST_TECH_KEY = 'studyWithMe_lastTech_v1';
-const STRICT_KEY = 'studyWithMe_strict_v1';
-const DEEP_FOCUS_GRACE_SEC = 10;
+const DND_PREF_KEY = 'studyWithMe_focusDnd_v1'; // 'ask' | 'always' | 'never'
 
 const flowState = {
-  strict: true,
-  deepBroken: false,
-  awaySince: 0,
   pendingReward: null,
-  glowUntil: 0
+  glowUntil: 0,
+  dndPref: 'ask',
+  dndSession: false,   // this focus session wants notifications blocked
+  dndOn: false         // we turned DND on and have not undone it yet
 };
-try { flowState.strict = localStorage.getItem(STRICT_KEY) !== '0'; } catch (e) {}
+try { const v = localStorage.getItem(DND_PREF_KEY); if (v === 'always' || v === 'never') flowState.dndPref = v; } catch (e) {}
 
 function getLastTechnique() {
   try {
@@ -83,14 +82,14 @@ function renderQuickStartCard() {
 // ---------------------------------------------------------------- SESSION HOOKS
 // Called from startTimerIntervalOnly() when a fresh focus session begins.
 function sessionFlowOnFocusStart() {
-  flowState.deepBroken = false;
-  flowState.awaySince = 0;
   flowState.goldAtStart = typeof userCoins !== 'undefined' ? userCoins : 0;
+  focusDndOnSessionStart();
 }
 
 // Called from handlePhaseComplete() for a completed focus session, before the
 // session-end card opens.
-// Günlük Oyunlar unlock: a Derin Odak session completed today.
+// Günlük Oyunlar unlock: any focus session completed today. (The key keeps
+// its old name so a day already earned survives the update.)
 const DEEP_FOCUS_DAY_KEY = 'studyWithMe_deepFocusDay_v1';
 function deepFocusDoneToday() {
   try { return localStorage.getItem(DEEP_FOCUS_DAY_KEY) === dayISO(new Date()); } catch (e) { return false; }
@@ -100,20 +99,13 @@ function sessionFlowOnComplete(workMin) {
   if (typeof playAvatarAnim === 'function') setTimeout(() => playAvatarAnim('celebrate', { loops: 3 }), 300);
   let gotTickets = typeof ticketEarn === 'function' ? ticketEarn(ticketsForSession(workMin)) : 0;
   if (typeof onlineRoomBonus === 'function') gotTickets += onlineRoomBonus();
-  let deepBonus = 0;
-  if (flowState.strict && !flowState.deepBroken) {
-    deepBonus = Math.max(5, Math.round(workMin));
-    if (typeof ecoAddGold === 'function') ecoAddGold(deepBonus);
-    if (typeof petGainFocusXp === 'function') petGainFocusXp(Math.round(workMin / 5));
-    try { localStorage.setItem(DEEP_FOCUS_DAY_KEY, dayISO(new Date())); } catch (e) {}
-  }
+  if (typeof petGainFocusXp === 'function') petGainFocusXp(Math.round(workMin / 5));
+  try { localStorage.setItem(DEEP_FOCUS_DAY_KEY, dayISO(new Date())); } catch (e) {}
   const goldNow = typeof userCoins !== 'undefined' ? userCoins : 0;
   flowState.pendingReward = {
     tickets: gotTickets,
     ticketFull: typeof ticketState !== 'undefined' && ticketState.tickets >= TICKET_CAP && gotTickets === 0,
-    gold: flowState.goldAtStart != null ? Math.max(0, goldNow - flowState.goldAtStart) : 0,
-    deepBonus,
-    deepBroken: flowState.strict && flowState.deepBroken
+    gold: flowState.goldAtStart != null ? Math.max(0, goldNow - flowState.goldAtStart) : 0
   };
   flowState.glowUntil = Date.now() + 10 * 60000;
   applyRewardGlow();
@@ -126,22 +118,17 @@ function sessionRewardHtml(minutes) {
   if (!r) {
     return '<div class="rounded-xl bg-warm-950/70 border border-warm-800 px-3 py-2 text-[11px] text-warm-300 text-center">Seansı erken bitirdin. Seansı tamamlarsan 🎟️ oyun bileti kazanırsın.</div>';
   }
-  const item = (icon, label, cls) => '<div class="flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-2 border ' + cls + '"><span class="text-lg leading-none">' + icon + '</span><span class="text-[10px] font-extrabold leading-tight text-center">' + label + '</span></div>';
-  const items = [];
-  items.push(r.tickets > 0 ? item('🎟️', '+' + r.tickets + ' bilet', 'bg-amber-500/15 border-amber-500/40 text-amber-200')
-    : item('🎟️', r.ticketFull ? 'Bilet kutun dolu' : 'Bilet yok', 'bg-warm-800/60 border-warm-700 text-warm-300'));
-  if (r.gold > 0) items.push(item('🪙', '+' + r.gold + ' altın', 'bg-yellow-500/15 border-yellow-500/40 text-yellow-200'));
-  if (r.deepBonus) items.push(item('🧘', 'Derin Odak +' + r.deepBonus, 'bg-sage-500/15 border-sage-500/40 text-sage-200'));
-  else if (r.deepBroken) items.push(item('💨', 'Derin Odak yandı', 'bg-rose-500/10 border-rose-500/30 text-rose-200'));
-  if (chests) items.push(item('🎁', chests + ' sandık', 'bg-fuchsia-500/15 border-fuchsia-500/40 text-fuchsia-200'));
-  const shortcut = (icon, label, action) => '<button type="button" onclick="rewardShortcut(\'' + action + '\')" class="flex-1 min-w-0 py-1.5 rounded-lg bg-warm-800 hover:bg-warm-700 text-[10px] font-bold text-warm-100 flex flex-col items-center gap-0.5"><span class="text-base leading-none">' + icon + '</span>' + label + '</button>';
-  return '<div class="grid gap-1.5" style="grid-template-columns:repeat(' + items.length + ',minmax(0,1fr))">' + items.join('') + '</div>' +
-    '<div class="text-[10px] font-bold text-warm-400 text-center">Ödül zamanı! Molanda bunlarla ilgilenebilirsin:</div>' +
-    '<div class="flex gap-1">' +
-      shortcut('🎮', 'Oyunlar', 'games') +
-      (chests ? shortcut('🎁', 'Sandık Aç', 'chest') : shortcut('🛍️', 'Mağaza', 'store')) +
-      shortcut('🛋️', 'Oda', 'room') +
-      shortcut('🧑‍🎨', 'Avatar', 'avatar') +
+  const msg = r.tickets > 1 ? 'Tebrikler, ' + r.tickets + ' oyun bileti kazandın!'
+    : r.tickets === 1 ? 'Tebrikler, bir oyun bileti kazandın!'
+    : r.ticketFull ? 'Bilet kutun dolu, biletlerini kullanabilirsin!' : 'Tebrikler, seansı tamamladın!';
+  const chip = (txt, cls) => '<span class="px-2 py-0.5 rounded-full border text-[10px] font-extrabold ' + cls + '">' + txt + '</span>';
+  const extras = [];
+  if (r.gold > 0) extras.push(chip('🪙 +' + r.gold + ' altın', 'bg-yellow-500/15 border-yellow-500/40 text-yellow-200'));
+  if (chests) extras.push('<button type="button" onclick="rewardShortcut(\'chest\')">' + chip('🎁 ' + chests + ' sandık', 'bg-fuchsia-500/15 border-fuchsia-500/40 text-fuchsia-200') + '</button>');
+  return '<div class="se-reward flex flex-col items-center gap-1.5 text-center">' +
+      '<div class="text-sm sm:text-base font-extrabold text-amber-200 leading-snug">' + msg + '</div>' +
+      '<button type="button" onclick="rewardShortcut(\'games\')" class="se-pad w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-3xl" title="Oyun Salonu" aria-label="Oyun Salonu">🎮</button>' +
+      (extras.length ? '<div class="flex flex-wrap justify-center gap-1">' + extras.join('') + '</div>' : '') +
     '</div>';
 }
 
@@ -171,46 +158,97 @@ document.addEventListener('click', e => {
   if (t) t.classList.remove('reward-glow');
 }, true);
 
-// ---------------------------------------------------------------- DEEP FOCUS
-function setStrictMode(on) {
-  flowState.strict = !!on;
-  try { localStorage.setItem(STRICT_KEY, on ? '1' : '0'); } catch (e) {}
-  renderStrictToggle();
-}
-
-function renderStrictToggle() {
-  document.querySelectorAll('[data-strict-toggle]').forEach(el => { el.checked = flowState.strict; });
-}
-
-function deepFocusLeft() {
-  if (!flowState.strict || !focusRunningNow()) return;
-  if (!flowState.awaySince) flowState.awaySince = Date.now();
-}
-
-function deepFocusBack() {
-  if (!flowState.awaySince) return;
-  const away = (Date.now() - flowState.awaySince) / 1000;
-  flowState.awaySince = 0;
-  if (!flowState.strict || !focusRunningNow() || away < DEEP_FOCUS_GRACE_SEC || flowState.deepBroken) return;
-  flowState.deepBroken = true;
-  const pet = typeof petState !== 'undefined' && petState.customName ? petState.customName : 'Minik dostun';
-  const bubble = document.getElementById('avatarBubbleText');
-  if (bubble) bubble.textContent = '"🥺 ' + pet + ' üzüldü: uygulamadan çıktın, bu seansın Derin Odak bonusu yandı. Sayaç devam ediyor, pes etmek yok!"';
-  if (typeof appToast === 'function') appToast('💨 Derin Odak bonusu yandı (' + Math.round(away) + ' sn dışarıdaydın)', 3500);
-}
-
+// ---------------------------------------------------------------- BİLDİRİM ENGELLEME
 function focusRunningNow() {
   return typeof timerState !== 'undefined' && timerState.running && timerState.phase === 'work';
 }
 
-document.addEventListener('visibilitychange', () => {
-  if (typeof window.AndroidStreakBridge !== 'undefined') return; // Android reports it natively (screen-off aware)
-  if (document.hidden) deepFocusLeft(); else deepFocusBack();
-});
+function dndAvailable() {
+  try { return !!(window.AndroidNotify && window.AndroidNotify.dndSupported && window.AndroidNotify.dndSupported()); } catch (e) { return false; }
+}
+function dndHasAccess() {
+  try { return !!window.AndroidNotify.hasDndAccess(); } catch (e) { return false; }
+}
 
-// MainActivity calls this from onPause/onResume. interactive=false means the
-// screen was turned off, which is fine while studying.
-window.onNativeAppVisibility = function (visible, interactive) {
-  if (!visible && interactive) deepFocusLeft();
-  else if (visible) deepFocusBack();
+function setFocusDndPref(v) {
+  flowState.dndPref = v === 'always' || v === 'never' ? v : 'ask';
+  try { localStorage.setItem(DND_PREF_KEY, flowState.dndPref); } catch (e) {}
+  renderFocusDndSetting();
+}
+
+function renderFocusDndSetting() {
+  document.querySelectorAll('[data-dnd-pref]').forEach(el => { el.value = flowState.dndPref; });
+  document.querySelectorAll('[data-dnd-box]').forEach(el => el.classList.toggle('hidden', !dndAvailable()));
+}
+
+// Called when a fresh focus session begins.
+function focusDndOnSessionStart() {
+  flowState.dndSession = false;
+  if (!dndAvailable() || flowState.dndPref === 'never') return;
+  if (flowState.dndPref === 'always') { focusDndWant(); return; }
+  setTimeout(showFocusDndPrompt, 350);
+}
+
+function showFocusDndPrompt() {
+  if (!focusRunningNow() || typeof appSheet !== 'function') return;
+  const body = appSheet('sheetFocusDnd', '🔕 Bildirimler engellensin mi?');
+  body.innerHTML =
+    '<div class="flex flex-col gap-3 py-1">' +
+      '<p class="text-xs text-warm-300 leading-relaxed text-center">Çalışırken telefon “Rahatsız Etmeyin” moduna geçer: bildirimler sessizce bekler, alarmlar yine çalar. Seans bitince eski ayarın geri gelir.</p>' +
+      '<label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-warm-950 border border-warm-800 cursor-pointer">' +
+        '<input type="checkbox" id="dndRemember" class="w-4 h-4 accent-sage-500" />' +
+        '<span class="text-xs font-bold text-warm-100">Seçimimi kalıcı olarak kaydet</span></label>' +
+      '<div class="grid grid-cols-2 gap-2">' +
+        '<button type="button" onclick="answerFocusDnd(false)" class="' + UI_BTN_GHOST + '">🔔 Hayır</button>' +
+        '<button type="button" onclick="answerFocusDnd(true)" class="' + UI_BTN_PRIMARY + '">🔕 Evet, engelle</button>' +
+      '</div>' +
+      '<p class="text-[10px] text-warm-500 text-center">Bu tercihi sonra Ayarlar’dan değiştirebilirsin.</p>' +
+    '</div>';
+}
+
+function answerFocusDnd(yes) {
+  const rem = document.getElementById('dndRemember');
+  if (rem && rem.checked) setFocusDndPref(yes ? 'always' : 'never');
+  closeAppSheet('sheetFocusDnd');
+  if (yes) focusDndWant();
+}
+
+function focusDndWant() {
+  flowState.dndSession = true;
+  if (dndHasAccess()) { focusDndSync(); return; }
+  const body = appSheet('sheetDndAccess', '🔕 İzin gerekiyor');
+  body.innerHTML =
+    '<div class="flex flex-col gap-3 py-1 text-center">' +
+      '<p class="text-xs text-warm-300 leading-relaxed">Bildirimleri engelleyebilmem için açılacak listede <b class="text-white">Benimle Ders Çalış</b> için “Rahatsız Etmeyin erişimi”ni aç, sonra uygulamaya geri dön.</p>' +
+      '<div class="grid grid-cols-2 gap-2">' +
+        '<button type="button" onclick="closeAppSheet(\'sheetDndAccess\'); flowState.dndSession = false;" class="' + UI_BTN_GHOST + '">Vazgeç</button>' +
+        '<button type="button" onclick="closeAppSheet(\'sheetDndAccess\'); window.AndroidNotify.openDndSettings();" class="' + UI_BTN_PRIMARY + '">⚙️ İzni Aç</button>' +
+      '</div></div>';
+}
+
+// Keeps DND in line with the session: on while focusing, off when the
+// session is paused, finished or stopped.
+function focusDndSync() {
+  if (!dndAvailable()) return;
+  const want = flowState.dndSession && focusRunningNow();
+  if (want && !flowState.dndOn) {
+    if (!dndHasAccess()) return;
+    if (window.AndroidNotify.setFocusDnd(true)) {
+      flowState.dndOn = true;
+      if (typeof appToast === 'function') appToast('🔕 Bildirimler engellendi. Seans bitince açılacak.');
+    }
+  } else if (!want && flowState.dndOn) {
+    window.AndroidNotify.setFocusDnd(false);
+    flowState.dndOn = false;
+  }
+  // A finished focus phase ends the session's choice; the next one asks again.
+  if (flowState.dndSession && typeof timerState !== 'undefined' && timerState.phase !== 'work') flowState.dndSession = false;
+}
+setInterval(focusDndSync, 1500);
+
+// MainActivity calls this from onPause/onResume (e.g. coming back from the
+// Android permission screen).
+window.onNativeAppVisibility = function (visible) {
+  if (visible) setTimeout(focusDndSync, 300);
 };
+setTimeout(renderFocusDndSetting, 0);

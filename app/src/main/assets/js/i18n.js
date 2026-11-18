@@ -1,7 +1,9 @@
 // =========================================================================
 // DİL DESTEĞİ (Türkçe / English)
-//  - APP_LANG: 'tr' | 'en'. Kayıtlı seçim yoksa telefonun diline bakılır
-//    (Türkçe değilse İngilizce).
+//  - APP_LANG: APP_LANGS anahtarlarından biri. Kayıtlı seçim yoksa telefonun
+//    diline bakılır (listede yoksa İngilizce).
+//  - Türkçe ve İngilizce dışındaki diller js/i18n/<kod>.js sözlüğünden gelir
+//    (yerelde HY-MT1.5 ile çevrildi); sözlükte olmayan metin İngilizce görünür.
 //  - Uygulamanın metinleri Türkçe yazılı kalır; İngilizce modda ekrandaki
 //    her metin düğümü ve placeholder/title/aria-label/alt, js/i18n_en.js
 //    sözlüğünden çevrilir. Sayılar {#} ile şablonlanır ("25 dk" → "25 min").
@@ -11,16 +13,39 @@
 // Bu dosya diğer tüm scriptlerden önce yüklenir; i18n_en.js hemen ardından.
 // =========================================================================
 const LANG_KEY = 'studyWithMe_lang_v1';
+// code: [native name, locale for dates/numbers, right-to-left]
+var APP_LANGS = {
+  tr: ['Türkçe', 'tr-TR'], en: ['English', 'en-US'], de: ['Deutsch', 'de-DE'], fr: ['Français', 'fr-FR'],
+  es: ['Español', 'es-ES']
+};
+// Çevirisi tamamlanınca eklenecek (sözlük ve kelime paketi ~/hymt/pending'de bekliyor):
+// it: ['Italiano', 'it-IT'], pt: ['Português', 'pt-PT'], nl: ['Nederlands', 'nl-NL'], pl: ['Polski', 'pl-PL'],
+// cs: ['Čeština', 'cs-CZ'], ru: ['Русский', 'ru-RU'], uk: ['Українська', 'uk-UA'], zh: ['中文', 'zh-CN'],
+// ja: ['日本語', 'ja-JP'], ar: ['العربية', 'ar', true], fa: ['فارسی', 'fa-IR', true]
 var APP_LANG = (function () {
-  try { const v = localStorage.getItem(LANG_KEY); if (v === 'tr' || v === 'en') return v; } catch (e) {}
-  const n = String((navigator.languages && navigator.languages[0]) || navigator.language || 'tr').toLowerCase();
-  return n.indexOf('tr') === 0 ? 'tr' : 'en';
+  try { const v = localStorage.getItem(LANG_KEY); if (v && APP_LANGS[v]) return v; } catch (e) {}
+  const list = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'tr']);
+  for (let i = 0; i < list.length; i++) {
+    const c = String(list[i] || '').toLowerCase().split('-')[0];
+    if (APP_LANGS[c]) return c;
+  }
+  return 'en';
 })();
 var I18N_EN = window.I18N_EN || {};
 document.documentElement.lang = APP_LANG;
+// Other languages: load their dictionary right now (parser-blocking, so it is
+// ready before the app scripts run).
+if (APP_LANG !== 'tr' && APP_LANG !== 'en') {
+  document.write('<script src="js/i18n/' + APP_LANG + '.js"><\/script>');
+  document.write('<script src="js/words/' + APP_LANG + '.js"><\/script>');
+}
+if (APP_LANGS[APP_LANG][2]) {
+  // RTL scripts: keep the layout, let every text run pick its own direction.
+  document.write('<style>html[lang="' + APP_LANG + '"] body *{unicode-bidi:plaintext}</style>');
+}
 
 function setAppLang(lang) {
-  if (lang !== 'tr' && lang !== 'en') return;
+  if (!APP_LANGS[lang]) return;
   try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
   try { if (window.AndroidNotify && window.AndroidNotify.setLang) window.AndroidNotify.setLang(lang); } catch (e) {}
   location.reload();
@@ -30,7 +55,14 @@ const I18N_NUM = /\d+(?:[.,]\d+)*/g;
 const I18N_EDGE = /^([^A-Za-zÇĞİÖŞÜçğıöşü0-9{]*)([\s\S]*?)([^A-Za-zÇĞİÖŞÜçğıöşü0-9}]*)$/;
 
 function i18nLookup(s) {
-  const dict = window.I18N_EN || I18N_EN;
+  if (APP_LANG !== 'en' && window.I18N_DICT) {
+    const r = i18nLookupIn(window.I18N_DICT, s);
+    if (r != null) return r;
+  }
+  return i18nLookupIn(window.I18N_EN || I18N_EN, s);
+}
+
+function i18nLookupIn(dict, s) {
   if (Object.prototype.hasOwnProperty.call(dict, s)) return dict[s];
   if (/\d/.test(s)) {
     const nums = s.match(I18N_NUM);
@@ -54,7 +86,7 @@ const I18N_RULES = [
 
 // Translate one string (whitespace-normalised). Returns the original if unknown.
 function tr(text) {
-  if (APP_LANG !== 'en' || text == null) return text;
+  if (APP_LANG === 'tr' || text == null) return text;
   const raw = String(text);
   const s = raw.replace(/\s+/g, ' ').trim();
   if (!s || !/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(s)) return raw;
@@ -114,7 +146,7 @@ function i18nWalk(root) {
 }
 
 function i18nStart() {
-  if (APP_LANG !== 'en') return;
+  if (APP_LANG === 'tr') return;
   i18nWalk(document.body);
   document.title = tr(document.title);
   new MutationObserver(muts => {
@@ -132,7 +164,7 @@ function i18nWrapBridge() {
   const raw = window.AndroidNotify;
   if (!raw || raw.__i18n) return;
   try { if (raw.setLang) raw.setLang(APP_LANG); } catch (e) {}
-  if (APP_LANG !== 'en') return;
+  if (APP_LANG === 'tr') return;
   const call = (fn, args) => { try { return raw[fn].apply(raw, args); } catch (e) { return undefined; } };
   const wrapped = {
     __i18n: true,
@@ -143,7 +175,11 @@ function i18nWrapBridge() {
     hasPermission: () => call('hasPermission', []),
     requestPermission: () => call('requestPermission', []),
     setAlarmEnabled: on => call('setAlarmEnabled', [on]),
-    setLang: l => call('setLang', [l])
+    setLang: l => call('setLang', [l]),
+    dndSupported: () => call('dndSupported', []),
+    hasDndAccess: () => call('hasDndAccess', []),
+    openDndSettings: () => call('openDndSettings', []),
+    setFocusDnd: on => call('setFocusDnd', [on])
   };
   try { window.AndroidNotify = wrapped; } catch (e) {}
 }
@@ -152,18 +188,17 @@ i18nWrapBridge();
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', i18nStart);
 else i18nStart();
 
-// Ayarlar'daki dil tuşlarını işaretle
+// Ayarlar'daki dil seçimi
 document.addEventListener('DOMContentLoaded', () => {
-  const on = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-terracotta-600 text-white';
-  const off = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-warm-800 text-warm-300';
-  const t = document.getElementById('langBtnTr'), e = document.getElementById('langBtnEn');
-  if (t) t.className = APP_LANG === 'tr' ? on : off;
-  if (e) e.className = APP_LANG === 'en' ? on : off;
+  const sel = document.getElementById('langSelect');
+  if (!sel) return;
+  sel.innerHTML = Object.keys(APP_LANGS).map(c => '<option value="' + c + '"' + (c === APP_LANG ? ' selected' : '') + '>' + APP_LANGS[c][0] + '</option>').join('');
 });
 
-// İngilizce modda tarih ve sayı biçimleri de İngilizce olsun (kod 'tr-TR' istese bile)
-if (APP_LANG === 'en') {
-  const swap = loc => (loc === 'tr-TR' || loc === 'tr') ? 'en-US' : loc;
+// Tarih ve sayı biçimleri seçilen dilde olsun (kod 'tr-TR' istese bile)
+if (APP_LANG !== 'tr') {
+  const target = APP_LANGS[APP_LANG][1];
+  const swap = loc => (loc === 'tr-TR' || loc === 'tr') ? target : loc;
   [[Date.prototype, 'toLocaleDateString'], [Date.prototype, 'toLocaleTimeString'], [Date.prototype, 'toLocaleString'], [Number.prototype, 'toLocaleString']].forEach(([proto, fn]) => {
     const raw = proto[fn];
     proto[fn] = function (loc, opts) { return raw.call(this, swap(loc), opts); };

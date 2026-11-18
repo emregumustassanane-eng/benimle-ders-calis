@@ -128,22 +128,22 @@ function openSessionNoteDialog(minutes) {
   if (!dlg) {
     dlg = document.createElement('div');
     dlg.id = 'sessionNoteDialog';
-    dlg.className = 'fixed inset-0 z-[85] bg-warm-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-2';
+    dlg.className = 'fixed inset-0 z-[85] flex items-end justify-center p-2';
+    dlg.style.background = 'rgba(0,0,0,.25)';
     document.body.appendChild(dlg);
   }
   const openGoals = (typeof studyGoals !== 'undefined' ? studyGoals : []).filter(g => !g.done);
   const reward = typeof sessionRewardHtml === 'function' ? sessionRewardHtml(minutes) : '';
   dlg.classList.remove('hidden');
   dlg.innerHTML =
-    '<div class="session-end-card w-full max-w-md rounded-2xl border border-warm-700 bg-warm-900 shadow-2xl p-3 flex flex-col gap-2 max-h-[92vh] overflow-y-auto">' +
-      '<div class="text-center"><div class="text-2xl">🎉</div><div class="text-base font-extrabold text-white">' + minutes + ' dakika odaklandın!</div>' +
-      '<div class="text-[11px] text-sage-300">Seans kaydedildi. Hangi derse çalıştın?</div></div>' +
+    '<div class="session-end-card w-full max-w-md rounded-3xl border border-warm-700 bg-warm-900 shadow-2xl p-3 flex flex-col gap-2.5 max-h-[92vh] overflow-y-auto">' +
+      '<div class="text-center text-base font-extrabold text-white">' + minutes + ' dk odaklandın 🎉</div>' +
       reward +
+      '<details class="se-note rounded-2xl border border-warm-700 bg-warm-950/70 px-3 py-2"><summary class="cursor-pointer select-none text-xs font-extrabold text-warm-100 text-center">📝 Bu seansta ne yaptığını kaydet <span class="text-warm-400 font-bold">(ders, konu, not)</span></summary>' +
+      '<div class="mt-2 flex flex-col gap-1.5">' +
       '<div class="flex flex-wrap gap-1" id="sessionNoteSubjects">' + STUDY_SUBJECTS.map(s =>
         '<button type="button" onclick="pickSessionSubject(\'' + s.id + '\')" data-sub="' + s.id + '" class="px-2 py-1 rounded-lg border text-[10px] font-bold ' + (s.cls || '') + '"' +
         (s.cls ? '' : ' style="background:' + s.hex + '33;color:' + s.hex + ';border-color:' + s.hex + '66"') + '>' + s.icon + ' ' + escapeHtml(s.name) + '</button>').join('') + '</div>' +
-      '<details class="group"><summary class="cursor-pointer text-[11px] font-bold text-warm-300 select-none">📝 Konu ve not ekle (isteğe bağlı)</summary>' +
-        '<div class="mt-1.5 flex flex-col gap-1.5">' +
         '<input id="sessionNoteTopic" type="text" maxlength="60" placeholder="Konu (ör. Türev, Paragraf, Osmanlı Kuruluş)" class="' + UI_INPUT + '" />' +
         '<textarea id="sessionNoteText" rows="2" maxlength="400" placeholder="Ne yaptın? (ör. 30 soru çözdüm, 4 yanlış)" class="' + UI_INPUT + ' resize-none"></textarea>' +
         (openGoals.length
@@ -151,10 +151,10 @@ function openSessionNoteDialog(minutes) {
             '<label class="flex items-center gap-2 text-xs text-warm-200 bg-warm-950/70 border border-warm-800 rounded-lg px-2 py-1"><input type="checkbox" data-goal="' + g.id + '" class="rounded border-warm-700" />' +
             subjectChipHtml(g.subject) + '<span class="truncate">' + escapeHtml(g.text) + '</span></label>').join('') + '</div>'
           : '') +
-        '</div></details>' +
-      '<div class="grid grid-cols-2 gap-1.5 pt-1">' +
+      '</div></details>' +
+      '<div class="grid grid-cols-2 gap-1.5">' +
         '<button type="button" onclick="saveSessionNote(\'break\')" class="' + UI_BTN_PRIMARY + '">☕ Molaya Geç</button>' +
-        '<button type="button" onclick="saveSessionNote(\'again\')" class="' + UI_BTN_ACCENT + '">▶ Yeni Seans</button>' +
+        '<button type="button" onclick="saveSessionNote(\'again\')" class="' + UI_BTN_ACCENT + ' leading-tight">▶ Molasız Yeni Seans</button>' +
       '</div>' +
     '</div>';
   pickSessionSubject(sessionNoteDraft.subject);

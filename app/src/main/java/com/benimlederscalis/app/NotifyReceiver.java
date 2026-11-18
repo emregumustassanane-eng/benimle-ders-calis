@@ -31,6 +31,8 @@ public class NotifyReceiver extends BroadcastReceiver {
         }
 
         if (NotificationHelper.ACTION_FIRE.equals(action)) {
+            // Süre bitti: çalışırken açılan "Rahatsız Etmeyin" kapanır, önceki ayar geri gelir.
+            FocusDnd.off(ctx);
             String title = intent.getStringExtra(NotificationHelper.EXTRA_TITLE);
             String body = intent.getStringExtra(NotificationHelper.EXTRA_BODY);
             String channel = intent.getStringExtra(NotificationHelper.EXTRA_CHANNEL);

@@ -15,7 +15,7 @@ const TICKET_KEY = 'studyWithMe_tickets_v1';
 const TICKET_CAP = 5;
 const TICKET_GEM_PRICE = 2;     // 1 bilet = 2 elmas
 const TICKET_ADS_PER_DAY = 3;   // reklamla günde en fazla 3 bilet
-const TICKET_FREE_GAMES = ['wordle', 'daily_wordsearch', 'daily_puzzle']; // daily games: free, gated by Derin Odak
+const TICKET_FREE_GAMES = ['wordle', 'daily_wordsearch', 'daily_puzzle']; // daily games: free, gated by a study session today
 
 const ticketState = { tickets: 1, earned: 0, spent: 0, best: {} };
 try { Object.assign(ticketState, JSON.parse(localStorage.getItem(TICKET_KEY) || '{}')); } catch (e) {}
@@ -93,8 +93,9 @@ function renderGamesModal() {
   if (badge) { badge.innerHTML = '🎟️ <span data-tickets></span> bilet'; badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-500/40'; }
   const intro = hall.querySelector('p');
   if (intro) {
-    intro.innerHTML = ticketCount() > 0
-      ? '<span class="inline-flex items-center gap-1 align-middle">' + ticketDotsHtml() + '</span> Bir bilet bir tur. Başlayan tur asla yarıda kesilmez. <b class="text-sage-300">Günlük oyunlar biletsiz.</b>'
+    const hasTicket = ticketCount() > 0;
+    intro.classList.toggle('hidden', hasTicket);
+    intro.innerHTML = hasTicket ? ''
       : '<span class="inline-flex items-center gap-1 align-middle">' + ticketDotsHtml() + '</span> Biletin kalmadı. Bir odak seansı bitir ya da bilet al! <button type="button" onclick="closeGameAndReturn(); requestStartMenu();" class="ml-1 px-2 py-0.5 rounded-lg bg-sage-600 text-white text-[10px] font-extrabold">▶ Seans Başlat</button> <button type="button" onclick="openTicketShop()" class="ml-1 px-2 py-0.5 rounded-lg bg-sky-600 text-white text-[10px] font-extrabold">💎 / 📺 Bilet Al</button>';
   }
   if (typeof renderBreakGameList === 'function') renderBreakGameList(document.getElementById('breakGamesListContainer'));
@@ -339,7 +340,8 @@ function openTicketShop() {
 //    AD_SERVICE.web'i doldur: async (placement) => ({ rewarded: true|false })
 //
 // İkisi de yoksa aşağıdaki deneme reklamı (5 sn geri sayım) gösterilir.
-// placement değerleri: 'ticket' (1 oyun bileti).
+// placement değerleri: 'ticket' (1 oyun bileti), 'hint' (Günün Kelimesi
+// ipucu), 'revive' (yanan oyunda devam).
 const AD_SERVICE = {
   pending: {},
   web: null,
@@ -354,7 +356,8 @@ const AD_SERVICE = {
     return AD_SERVICE.demo(placement);
   },
   // Deneme reklamı: akışın tamamı test edilebilsin diye 5 sn geri sayım.
-  demo() {
+  demo(placement) {
+    const prize = { hint: '💡 1 ipucu', revive: '❤️ Oyuna devam' }[placement] || '🎟️ 1 bilet';
     return new Promise(resolve => {
       let left = 5, done = false;
       const body = appSheet('sheetAdDemo', '📺 Reklam', { onClose: () => { if (!done) { done = true; resolve({ rewarded: false }); } } });
@@ -362,17 +365,17 @@ const AD_SERVICE = {
         '<div class="w-full max-w-xs aspect-video rounded-2xl bg-gradient-to-br from-warm-800 to-warm-950 border border-warm-700 flex flex-col items-center justify-center gap-1">' +
           '<div class="text-3xl">📺</div><div class="text-xs font-bold text-warm-300">Reklam alanı</div>' +
           '<div class="text-[10px] text-warm-500">Reklam sağlayıcısı henüz bağlı değil (deneme)</div></div>' +
-        '<div class="text-sm font-extrabold text-amber-200">Ödül: 🎟️ 1 bilet</div>' +
-        '<div id="adDemoCount" class="text-xs text-warm-400">' + left + ' sn sonra bilet hazır</div>' +
+        '<div class="text-sm font-extrabold text-amber-200">Ödül: ' + prize + '</div>' +
+        '<div id="adDemoCount" class="text-xs text-warm-400">' + left + ' sn sonra ödülün hazır</div>' +
         '<button type="button" id="adDemoBtn" disabled class="' + UI_BTN_PRIMARY + ' opacity-50 w-full max-w-xs">Bekle…</button></div>';
       const iv = setInterval(() => {
         left--;
         const c = document.getElementById('adDemoCount'), b = document.getElementById('adDemoBtn');
         if (!c || !b) { clearInterval(iv); return; }
-        if (left > 0) { c.textContent = left + ' sn sonra bilet hazır'; return; }
+        if (left > 0) { c.textContent = left + ' sn sonra ödülün hazır'; return; }
         clearInterval(iv);
         c.textContent = 'Reklam bitti!';
-        b.disabled = false; b.classList.remove('opacity-50'); b.textContent = '🎟️ Bileti al';
+        b.disabled = false; b.classList.remove('opacity-50'); b.textContent = '🎁 Ödülü al';
         b.onclick = () => { done = true; closeAppSheet('sheetAdDemo'); resolve({ rewarded: true }); };
       }, 1000);
     });

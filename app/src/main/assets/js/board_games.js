@@ -1053,7 +1053,7 @@ function startChessGame(area, opts) {
 }
 
 // =========================================================================
-// GÜNLÜK OYUNLAR — ticket-free daily games, unlocked by a Derin Odak session
+// GÜNLÜK OYUNLAR — ticket-free daily games, unlocked by a focus session
 // completed today (js/session_flow.js records studyWithMe_deepFocusDay_v1).
 // =========================================================================
 const BG_DEEP_FOCUS_KEY = 'studyWithMe_deepFocusDay_v1';
@@ -1095,7 +1095,6 @@ function bgDailySearchDone() {
 }
 
 function bgDailyStartFocus() {
-  try { if (typeof setStrictMode === 'function') setStrictMode(true); } catch (e) {}
   try { if (typeof closeBreakGame === 'function') closeBreakGame(); } catch (e) {}
   try { if (typeof openModal === 'function') openModal('none'); } catch (e) {}
   if (typeof quickStartNow === 'function') quickStartNow();
@@ -1104,7 +1103,7 @@ function bgDailyStartFocus() {
 
 function openDailyGame(id) {
   if (!bgDailyUnlocked()) {
-    if (typeof appToast === 'function') appToast('🔒 Bugün bir Derin Odak seansı tamamla');
+    if (typeof appToast === 'function') appToast('🔒 Bugün bir çalışma seansı tamamla');
     return;
   }
   openBreakGame(id);
@@ -1113,9 +1112,9 @@ function openDailyGame(id) {
 function bgDailyLockScreen(area) {
   area.innerHTML = `<div class="h-full w-full flex flex-col items-center justify-center gap-3 p-6 text-center">
     <div class="text-5xl">🔒</div>
-    <div class="text-sm font-extrabold text-warm-50">Bugün bir Derin Odak seansı tamamla</div>
-    <p class="text-xs text-warm-300 max-w-xs">Günlük oyunlar biletsizdir; günde bir Derin Odak seansı bitirince açılır.</p>
-    <button type="button" class="px-4 py-2.5 rounded-xl bg-sage-600 text-white text-sm font-extrabold">🧘 Derin Odak Başlat</button>
+    <div class="text-sm font-extrabold text-warm-50">Bugün bir çalışma seansı tamamla</div>
+    <p class="text-xs text-warm-300 max-w-xs">Günlük oyunlar biletsizdir; günde bir çalışma seansı bitirince açılır.</p>
+    <button type="button" class="px-4 py-2.5 rounded-xl bg-sage-600 text-white text-sm font-extrabold">▶ Seans Başlat</button>
   </div>`;
   area.querySelector('button').onclick = bgDailyStartFocus;
   return null;
@@ -1143,8 +1142,8 @@ function bgDailySectionHtml() {
   const unlocked = bgDailyUnlocked();
   const pst = hasDailyPuzzles() ? bgDailyPuzzleState() : null;
   const today = bgTodayNum();
-  const lockRow = `<div class="text-[10px] font-extrabold text-warm-300 leading-snug">🔒 Bugün bir Derin Odak seansı tamamla</div>
-    <span role="button" onclick="event.stopPropagation(); bgDailyStartFocus()" class="mt-0.5 self-start px-2 py-1 rounded-lg bg-sage-600 text-white text-[10px] font-extrabold">🧘 Seans Başlat</span>`;
+  const lockRow = `<div class="text-[10px] font-extrabold text-warm-300 leading-snug">🔒 Bugün bir çalışma seansı tamamla</div>
+    <span role="button" onclick="event.stopPropagation(); bgDailyStartFocus()" class="mt-0.5 self-start px-2 py-1 rounded-lg bg-sage-600 text-white text-[10px] font-extrabold">▶ Seans Başlat</span>`;
   const card = (id, icon, name, desc, extra, locked, onclick) => `
     <div ${locked ? '' : `onclick="${onclick}"`} role="button" class="text-left p-2.5 rounded-xl bg-warm-900 border ${locked ? 'border-warm-800' : 'border-sage-600/60 hover:border-sage-400 cursor-pointer active:scale-[0.98]'} transition flex flex-col gap-1 min-w-0" data-daily="${id}">
       <div class="flex items-center justify-between gap-1">
@@ -1152,19 +1151,18 @@ function bgDailySectionHtml() {
         <span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-sage-950 text-sage-300 shrink-0">Biletsiz</span>
       </div>
       <div class="text-xs font-extrabold text-warm-50 truncate">${name}</div>
-      ${locked ? lockRow : `<div class="text-[10px] leading-snug text-warm-400 line-clamp-2">${desc}</div>${extra}`}
+      ${locked ? lockRow : extra}
     </div>`;
   const wordle = BREAK_GAMES.find(g => g.id === 'wordle');
   let html = `<div class="mb-3">
     <div class="flex items-center justify-between mb-1.5"><h3 class="text-xs font-extrabold text-warm-100">📅 Günlük Oyunlar</h3>
-      <span class="text-[10px] font-bold ${unlocked ? 'text-sage-300' : 'text-warm-500'}">${unlocked ? '✓ Derin Odak tamam' : '🧘 Derin Odak ile açılır'}</span></div>
+      <span class="text-[10px] font-bold ${unlocked ? 'text-sage-300' : 'text-warm-500'}">${unlocked ? '✓ Bugün çalıştın' : '📚 Çalışma seansıyla açılır'}</span></div>
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">`;
   if (wordle) {
     html += `<button type="button" onclick="openBreakGame('wordle')" class="text-left p-2.5 rounded-xl bg-warm-900 border border-sage-600/60 hover:border-sage-400 active:scale-[0.98] transition flex flex-col gap-1 min-w-0">
       <div class="flex items-center justify-between gap-1"><span class="text-2xl leading-none">${wordle.icon}</span>
         <span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-warm-800 text-amber-300 shrink-0">${wordle.badge}</span></div>
-      <div class="text-xs font-extrabold text-warm-50 truncate">${wordle.name}</div>
-      <div class="text-[10px] leading-snug text-warm-400 line-clamp-2">${wordle.desc}</div></button>`;
+      <div class="text-xs font-extrabold text-warm-50 truncate">${wordle.name}</div></button>`;
   }
   const wsDone = bgDailySearchDone();
   html += card('daily_wordsearch', '🔎', 'Günlük Kelime Avı', 'Herkese aynı tablo, günde bir kez.',

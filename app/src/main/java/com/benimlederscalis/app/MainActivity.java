@@ -222,6 +222,13 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onDestroy() {
+        // Uygulama kapanırsa telefon "Rahatsız Etmeyin"de kalmasın.
+        FocusDnd.off(this);
+        super.onDestroy();
+    }
+
+    @Override
     public void onBackPressed() {
         if (webView != null && webView.canGoBack()) {
             webView.goBack();

@@ -47,6 +47,33 @@ public class NotifyBridge {
         NotificationHelper.setAlarmEnabled(activity, on);
     }
 
+    // ---- Çalışırken bildirimleri engelle (Rahatsız Etmeyin) ----
+    @JavascriptInterface
+    public boolean dndSupported() { return FocusDnd.supported(); }
+
+    @JavascriptInterface
+    public boolean hasDndAccess() { return FocusDnd.granted(activity); }
+
+    @JavascriptInterface
+    public void openDndSettings() {
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    activity.startActivity(new android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS));
+                } catch (Exception e) { /* settings screen missing */ }
+            }
+        });
+    }
+
+    /** Returns false if DND access has not been granted. */
+    @JavascriptInterface
+    public boolean setFocusDnd(boolean on) {
+        if (on) return FocusDnd.on(activity);
+        FocusDnd.off(activity);
+        return true;
+    }
+
     @JavascriptInterface
     public boolean hasPermission() {
         return NotificationHelper.hasPermission(activity);

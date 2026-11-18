@@ -1131,8 +1131,7 @@
           <div class="flex items-center justify-between gap-2 bg-warm-900 p-2.5 rounded-xl border border-warm-800" data-no-i18n>
             <span class="text-xs font-bold text-warm-200">🌐 Dil / Language</span>
             <div class="flex gap-1">
-              <button type="button" id="langBtnTr" onclick="setAppLang('tr')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold">🇹🇷 Türkçe</button>
-              <button type="button" id="langBtnEn" onclick="setAppLang('en')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold">🇬🇧 English</button>
+              <select id="langSelect" data-no-i18n onchange="setAppLang(this.value)" aria-label="Dil / Language" class="px-2 py-1.5 rounded-lg bg-warm-900 border border-warm-700 text-[11px] font-extrabold text-warm-100"></select>
             </div>
           </div>
 
@@ -1185,13 +1184,17 @@
 
         </div>
 
-        <!-- Derin Odak, yedek ve açılış menüsü -->
+        <!-- Bildirim engelleme, yedek ve açılış menüsü -->
         <div class="col-span-12 md:col-span-6 p-3 rounded-2xl bg-warm-950 border border-warm-800 space-y-2">
-          <label class="flex items-start gap-2 cursor-pointer">
-            <input type="checkbox" data-strict-toggle onchange="setStrictMode(this.checked)" class="mt-0.5 w-4 h-4 accent-sage-500" />
-            <span><span class="block text-xs font-extrabold text-white">🧘 Derin Odak (Katı Mod)</span>
-            <span class="block text-[10px] text-warm-400">Seans sırasında uygulamadan 10 saniyeden uzun çıkarsan Derin Odak bonusu yanar, evcil hayvanın üzülür. Ekranı kilitlemek sayılmaz. Uygulamadan çıkmadan biten seans ekstra altın kazandırır.</span></span>
-          </label>
+          <div data-dnd-box class="hidden">
+            <label class="block text-xs font-extrabold text-white mb-1" for="dndPrefSelect">🔕 Çalışırken bildirimleri engelle</label>
+            <select id="dndPrefSelect" data-dnd-pref onchange="setFocusDndPref(this.value)" class="w-full px-2 py-2 rounded-xl bg-warm-900 border border-warm-700 text-xs font-bold text-warm-100">
+              <option value="ask">Her seansta sor</option>
+              <option value="always">Her zaman engelle</option>
+              <option value="never">Hiç engelleme</option>
+            </select>
+            <span class="block text-[10px] text-warm-400 mt-1">Telefon çalışırken “Rahatsız Etmeyin” moduna geçer; alarmlar yine çalar. Seans bitince eski ayarın geri gelir.</span>
+          </div>
           <div class="text-[10px] text-warm-500">🎟️ Oyun bileti: her tamamlanan 25 dakika 1 bilet (en fazla 3). Bir bilet bir tur; başlayan tur asla kesilmez. Günün Kelimesi biletsiz.</div>
         </div>
         <div class="col-span-12 md:col-span-6 p-3 rounded-2xl bg-warm-950 border border-warm-800 grid grid-cols-2 gap-1.5 content-start">
@@ -1302,6 +1305,7 @@
   <script src="js/break_games.js"></script>
   <script src="js/chess_puzzles.js"></script>
   <script src="js/board_games.js"></script>
+  <script src="js/game_help.js"></script>
   <script src="js/native_bridge.js"></script>
   <script src="js/economy.js"></script>
   <script src="js/achievements.js"></script>
@@ -3918,7 +3922,7 @@
       if (slider) slider.value = scheduleState.dailyGoalHours;
       const badge = document.getElementById('dailyHoursValueBadge');
       if (badge) badge.textContent = `${Number(scheduleState.dailyGoalHours).toFixed(1)} Saat`;
-      if (typeof renderStrictToggle === 'function') renderStrictToggle();
+      if (typeof renderFocusDndSetting === 'function') renderFocusDndSetting();
       const list = document.getElementById('scheduledTimesList');
       if (list) {
         list.innerHTML = scheduleState.reminderTimes.map(t => `
