@@ -40,6 +40,12 @@ function updateOnlineModeBtn() {
     btn.title = on ? 'Çevrimiçisin: odalar, arkadaşlar, yarışlar' : 'Çevrimdışısın. Dokun: çevrimiçi moda geç, arkadaşlarınla çalış';
   }
 }
+// Odadaki büyük "Çevrimiçi" tuşu doğrudan çevrimiçi ekranı açar.
+function goOnlineFromRoom() {
+  if (typeof openOnlineHub === 'function') openOnlineHub('home');
+  updateOnlineModeBtn();
+}
+
 if (typeof window.launchChoose === 'function') {
   const _launchChooseRaw = window.launchChoose;
   window.launchChoose = function (mode, quick) {

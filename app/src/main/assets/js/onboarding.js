@@ -24,6 +24,52 @@ function saveOnboard() {
   try { localStorage.setItem(ONBOARD_KEY, JSON.stringify(onboardState)); } catch (e) {}
 }
 
+// ---------------------------------------------------------------- DUST AFTER 2 DAYS AWAY
+// Uygulamaya 2 gün (48 saat) girilmezse oda yeniden toz tutar; temizlemek
+// için parıldayan yerlere dokunulur (her biri biraz altın verir).
+const LAST_SEEN_KEY = 'studyWithMe_lastSeen_v1';
+const DUST_AFTER_MS = 2 * 24 * 60 * 60 * 1000;
+const DUST_CLEAN_GOLD = 10;
+
+function checkRoomDust() {
+  let last = 0;
+  try { last = Number(localStorage.getItem(LAST_SEEN_KEY) || 0); } catch (e) {}
+  const now = Date.now();
+  if (last && now - last >= DUST_AFTER_MS && onboardState.stage === 'done' && !onboardState.dusty) {
+    onboardState.dusty = true;
+    onboardState.cleaned = (onboardState.cleaned || []).filter(id => id.indexOf('d_') !== 0);
+    saveOnboard();
+    const days = Math.floor((now - last) / 86400000);
+    setTimeout(() => {
+      if (typeof invalidateRoomScene === 'function') invalidateRoomScene();
+      if (typeof drawRoomScene === 'function') drawRoomScene();
+      const bubble = document.getElementById('avatarBubbleText');
+      if (bubble) bubble.textContent = '"' + days + ' gündür yoktun, oda toz tuttu! 🕸️ Parıldayan yerlere dokunup temizleyelim mi?"';
+      if (typeof playAvatarAnim === 'function') playAvatarAnim('talk', { loops: 3 });
+      if (typeof appToast === 'function') appToast('🧹 Oda ' + days + ' gündür bakımsız kaldı: tozlara dokunarak temizle', 3200);
+    }, 1500);
+  }
+  markRoomSeen(true);
+}
+
+let roomSeenAt = 0;
+function markRoomSeen(force) {
+  const now = Date.now();
+  if (!force && now - roomSeenAt < 60000) return;
+  roomSeenAt = now;
+  try { localStorage.setItem(LAST_SEEN_KEY, String(now)); } catch (e) {}
+}
+// "Girdi" sayılması için dokunmak yeterli; arka planda açık kalması sayılmaz.
+document.addEventListener('pointerdown', () => markRoomSeen(false), true);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkRoomDust(); });
+(function hookNativeVisibility() {
+  const raw = window.onNativeAppVisibility;
+  window.onNativeAppVisibility = function (visible) {
+    if (visible) checkRoomDust();
+    if (typeof raw === 'function') return raw.apply(this, arguments);
+  };
+})();
+
 function roomHasNoPet() { return !!onboardState.noPet; }
 function onboardActive() { return onboardState.stage !== 'done'; }
 
@@ -53,9 +99,26 @@ if (onboardState.fresh && typeof ROOM_CATEGORIES !== 'undefined') {
 if (onboardState.fresh && typeof PET_META !== 'undefined' && PET_META.cat && !PET_META.cat.price) PET_META.cat.price = 2500;
 
 // ---------------------------------------------------------------- DIRT (tap to clean)
+// Spots hidden under a button/card are nudged into view (see updateDirtLift).
+const dirtLift = {};
+
 function onboardDirtSpots(L) {
   if (!L) return [];
+  const raw = dirtSpotsRaw(L);
+  return raw.map(s => (dirtLift[s.id] ? Object.assign({}, s, { y: s.y + dirtLift[s.id] }) : s));
+}
+
+function dirtSpotsRaw(L) {
   const floorY = Math.min(L.H - 12, L.itemBase - 8);
+  // Room left alone for 2+ days: dust and webs come back (no moving box).
+  if (onboardState.dusty && !onboardActive()) return [
+    { id: 'd_web_l', kind: 'web', x: 0, y: L.ceil, w: 16, h: 14, flip: false },
+    { id: 'd_web_r', kind: 'web', x: 144, y: L.ceil, w: 16, h: 14, flip: true },
+    { id: 'd_web_win', kind: 'web', x: L.win.x + L.win.w - 12, y: L.win.y, w: 12, h: 10, flip: true },
+    { id: 'd_dust_l', kind: 'dust', x: 10, y: floorY, w: 18, h: 7 },
+    { id: 'd_dust_m', kind: 'dust', x: 70, y: floorY + 1, w: 16, h: 6 },
+    { id: 'd_dust_r', kind: 'dust', x: 128, y: floorY, w: 18, h: 7 }
+  ];
   return [
     { id: 'web_l', kind: 'web', x: 0, y: L.ceil, w: 16, h: 14, flip: false },
     { id: 'web_r', kind: 'web', x: 144, y: L.ceil, w: 16, h: 14, flip: true },
@@ -67,6 +130,33 @@ function onboardDirtSpots(L) {
 }
 
 function onboardDirtLeft(L) { return onboardDirtSpots(L).filter(s => !onboardState.cleaned.includes(s.id)); }
+
+// If a card/button sits on top of a dirt spot, move the spot (a few pixels per
+// pass) until a tap on it reaches the room canvas.
+let dirtLiftAt = 0;
+function updateDirtLift(L) {
+  const now = Date.now();
+  if (now - dirtLiftAt < 400 || typeof roomScene === 'undefined' || !roomScene.canvas) return;
+  dirtLiftAt = now;
+  const cv = roomScene.canvas;
+  const rect = cv.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const sx = rect.width / ROOM_W, sy = rect.height / roomScene.H;
+  let moved = false;
+  onboardDirtLeft(L).forEach(s => {
+    const cx = rect.left + (s.x + s.w / 2) * sx, cy = rect.top + (s.y + s.h / 2) * sy;
+    if (cx < 0 || cy < 0 || cx > innerWidth || cy > innerHeight) return;
+    const el = document.elementFromPoint(cx, cy);
+    if (!el || el === cv || cv.contains(el) || el.closest('#coachCard')) return;
+    const raw = dirtSpotsRaw(L).find(r => r.id === s.id);
+    const lift = dirtLift[s.id] || 0;
+    const step = raw.y < L.H / 2 ? 4 : -4;   // top spots go down, floor spots go up
+    if (Math.abs(lift + step) > L.H * 0.45) return;
+    dirtLift[s.id] = lift + step;
+    moved = true;
+  });
+  if (moved && typeof drawRoomScene === 'function') requestAnimationFrame(() => drawRoomScene());
+}
 
 const onboardFx = [];
 
@@ -117,12 +207,15 @@ if (typeof window.drawRoomScene === 'function') {
   window.drawRoomScene = function () {
     _drawRoomSceneRaw.apply(this, arguments);
     const sc = typeof roomScene !== 'undefined' ? roomScene : null;
-    if (sc && sc.ctx && sc.layers && (onboardState.fresh)) drawOnboardDirt(sc.ctx, sc.layers.L);
+    if (sc && sc.ctx && sc.layers && (onboardState.fresh || onboardState.dusty)) {
+      drawOnboardDirt(sc.ctx, sc.layers.L);
+      updateDirtLift(sc.layers.L);
+    }
   };
 }
 
 function onboardTap(e) {
-  if (!onboardState.fresh || typeof roomScene === 'undefined' || !roomScene.layers) return;
+  if ((!onboardState.fresh && !onboardState.dusty) || typeof roomScene === 'undefined' || !roomScene.layers) return;
   const L = roomScene.layers.L;
   const rect = roomScene.canvas.getBoundingClientRect();
   const x = (e.clientX - rect.left) / rect.width * ROOM_W;
@@ -130,14 +223,23 @@ function onboardTap(e) {
   const hit = onboardDirtLeft(L).find(s => x >= s.x - 4 && x <= s.x + s.w + 4 && y >= s.y - 4 && y <= s.y + s.h + 4);
   if (!hit) return;
   e.stopImmediatePropagation();
+  const dustMode = onboardState.dusty && !onboardActive();
+  const reward = dustMode ? DUST_CLEAN_GOLD : ONBOARD_DIRT_GOLD;
   onboardState.cleaned.push(hit.id);
-  onboardState.gold += ONBOARD_DIRT_GOLD;
+  if (!dustMode) onboardState.gold += ONBOARD_DIRT_GOLD;
   saveOnboard();
-  if (typeof ecoAddGold === 'function') ecoAddGold(ONBOARD_DIRT_GOLD);
+  if (typeof ecoAddGold === 'function') ecoAddGold(reward);
   onboardFx.push({ x: hit.x + hit.w / 2, y: hit.y + hit.h / 2, life: 12 });
   if (typeof playSoftChime === 'function') playSoftChime(880, 0.08);
   const left = onboardDirtLeft(L).length;
-  appToast((hit.kind === 'box' ? '📦 Koli kaldırıldı' : hit.kind === 'web' ? '🕸️ Örümcek ağı temizlendi' : '🧽 Temizlendi') + ' • +' + ONBOARD_DIRT_GOLD + ' 🪙' + (left ? ' • ' + left + ' kaldı' : ''), 1600);
+  appToast((hit.kind === 'box' ? '📦 Koli kaldırıldı' : hit.kind === 'web' ? '🕸️ Örümcek ağı temizlendi' : '🧽 Temizlendi') + ' • +' + reward + ' 🪙' + (left ? ' • ' + left + ' kaldı' : ''), 1600);
+  if (dustMode && !left) {
+    onboardState.dusty = false;
+    saveOnboard();
+    if (typeof playAvatarAnim === 'function') playAvatarAnim('celebrate', { loops: 2 });
+    const bubble = document.getElementById('avatarBubbleText');
+    if (bubble) bubble.textContent = '"Oh be, oda yine pırıl pırıl! ✨ Hadi çalışalım."';
+  }
   drawRoomScene();
   if (onboardState.stage === 'clean') { if (!left) setTimeout(() => onboardGo('cleaned'), 500); else renderCoach(); }
 }
@@ -264,21 +366,34 @@ function onboardSkip() {
   onboardFinish();
 }
 
+function onlineHubShown() {
+  const hub = document.getElementById('onlineHub');
+  return !!(hub && !hub.classList.contains('hidden'));
+}
+
+let coachMinimized = false;
+
 function renderCoach(animate) {
   let el = document.getElementById('coachCard');
   document.querySelectorAll('.coach-target').forEach(n => n.classList.remove('coach-target'));
+  document.body.classList.toggle('onboard-cleaning', onboardActive() && onboardState.stage === 'clean');
   if (!onboardActive()) { if (el) el.remove(); return; }
   const step = ONBOARD_STEPS[onboardState.stage] && ONBOARD_STEPS[onboardState.stage]();
   if (!step) { if (el) el.remove(); return; }
+  // The room tour waits while the online screen is open (it has its own tour).
+  if (onlineHubShown()) { if (el) el.style.display = 'none'; document.body.classList.remove('onboard-cleaning'); return; }
   if (!el) {
     el = document.createElement('div');
     el.id = 'coachCard';
     document.body.appendChild(el);
   }
   const portrait = typeof avatarPortraitUrl === 'function' && typeof avatarConfig !== 'undefined' ? avatarPortraitUrl(avatarConfig) : '';
-  el.className = 'coach-card' + (step.compact ? ' is-compact' : '') + (animate ? ' coach-in' : '');
+  if (animate) coachMinimized = false;
+  el.style.display = '';
+  el.className = 'coach-card' + (step.compact ? ' is-compact' : '') + (animate ? ' coach-in' : '') + (coachMinimized ? ' is-min' : '');
   el.innerHTML =
-    '<div class="coach-face">' + (portrait ? '<img src="' + portrait + '" alt="" class="pixelated" />' : '🙂') + '</div>' +
+    '<button type="button" class="coach-min" data-min="1" aria-label="Küçült">' + (coachMinimized ? '💬' : '▾') + '</button>' +
+    '<div class="coach-face" data-min="1">' + (portrait ? '<img src="' + portrait + '" alt="" class="pixelated" />' : '🙂') + '</div>' +
     '<div class="coach-body">' +
       '<div class="coach-name">Çalışma arkadaşın</div>' +
       '<div class="coach-text">' + step.text + '</div>' +
@@ -295,9 +410,63 @@ function renderCoach(animate) {
     };
   });
   el.querySelector('[data-skip]').onclick = onboardSkip;
+  el.querySelectorAll('[data-min]').forEach(b => { b.onclick = () => { coachMinimized = !coachMinimized; renderCoach(); }; });
   if (step.target) { const t = document.querySelector(step.target); if (t) t.classList.add('coach-target'); }
+  placeCoachCard(el, coachAvoidRects(step));
+  // Layout can still be settling (tab switch, entry animation): check again.
+  clearTimeout(renderCoach._t);
+  renderCoach._t = setTimeout(() => { const c = document.getElementById('coachCard'); if (c && onboardActive()) placeCoachCard(c, coachAvoidRects(step)); }, 450);
   if (animate && typeof playAvatarAnim === 'function') playAvatarAnim(step.anim || 'talk', { loops: step.anim === 'talk' ? 4 : 2 });
 }
+
+// ---------------------------------------------------------------- KEEP TAP TARGETS VISIBLE
+// The card must never cover what the user is asked to tap (the dust in the
+// bottom-left corner, a highlighted tab or button...).
+function coachAvoidRects(step) {
+  const rects = [];
+  if (step && step.target) {
+    const t = document.querySelector(step.target);
+    if (t) rects.push(t.getBoundingClientRect());
+  }
+  if (onboardState.stage === 'clean' && typeof roomScene !== 'undefined' && roomScene.canvas && roomScene.layers) {
+    const cr = roomScene.canvas.getBoundingClientRect();
+    const sx = cr.width / ROOM_W, sy = cr.height / roomScene.H;
+    onboardDirtLeft(roomScene.layers.L).forEach(sp => rects.push({
+      left: cr.left + (sp.x - 4) * sx, right: cr.left + (sp.x + sp.w + 4) * sx,
+      top: cr.top + (sp.y - 4) * sy, bottom: cr.top + (sp.y + sp.h + 4) * sy
+    }));
+  }
+  return rects;
+}
+
+function rectsHit(a, list) {
+  return list.filter(b => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top).length;
+}
+
+function placeCoachCard(el, avoid) {
+  if (!el || el.classList.contains('is-min')) { if (el) el.classList.remove('at-top'); return; }
+  el.classList.remove('at-top');
+  if (!avoid.length) return;
+  const bottomHits = rectsHit(el.getBoundingClientRect(), avoid);
+  if (!bottomHits) return;
+  el.classList.add('at-top');
+  const topHits = rectsHit(el.getBoundingClientRect(), avoid);
+  if (topHits > bottomHits) el.classList.remove('at-top');
+  // Still covering something: shrink to the small bubble so everything is tappable.
+  if (Math.min(topHits, bottomHits) > 0) { coachMinimized = true; el.classList.add('is-min'); el.classList.remove('at-top'); const b = el.querySelector('.coach-min'); if (b) b.textContent = '💬'; }
+}
+window.addEventListener('resize', () => { if (onboardActive()) renderCoach(); });
+
+// Opening / closing the online screen pauses / resumes the room tour.
+['openOnlineHub', 'closeOnlineHub'].forEach(name => {
+  const raw = window[name];
+  if (typeof raw !== 'function') return;
+  window[name] = function () {
+    const r = raw.apply(this, arguments);
+    setTimeout(() => { if (onboardActive()) renderCoach(); }, 50);
+    return r;
+  };
+});
 
 // The daily reward waits until the tour is over.
 if (typeof window.maybeShowDailyReward === 'function') {
@@ -319,7 +488,7 @@ function onboardStart() {
     const lm = document.getElementById('launchMenu');
     const lmOpen = lm && getComputedStyle(lm).display !== 'none' && !lm.classList.contains('hidden');
     const sheetOpen = [...document.querySelectorAll('.app-sheet')].some(s => !s.classList.contains('hidden'));
-    if (lmOpen || sheetOpen || document.getElementById('dailyDialog') || document.getElementById('appSplash')) return;
+    if (lmOpen || sheetOpen || onlineHubShown() || document.getElementById('dailyDialog') || document.getElementById('appSplash')) return;
     clearInterval(iv);
     onboardGo(onboardState.stage);
   }, 500);
@@ -338,4 +507,4 @@ function hookOnboardNav() {
   window.switchMobileTab = wrapped;
 }
 
-window.addEventListener('load', () => { hookOnboardNav(); setTimeout(onboardStart, 300); });
+window.addEventListener('load', () => { hookOnboardNav(); checkRoomDust(); setTimeout(onboardStart, 300); });

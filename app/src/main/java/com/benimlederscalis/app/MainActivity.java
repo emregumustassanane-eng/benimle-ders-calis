@@ -169,6 +169,30 @@ public class MainActivity extends Activity {
         NotificationHelper.armDaily(this);
         webView.loadUrl("file:///android_asset/index.html");
         setContentView(webView);
+        // Android 13+: geri hareketi/tuşu buradan gelir (targetSdk 36'da
+        // onBackPressed artık çağrılmıyor, uygulama doğrudan kapanıyordu).
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                new android.window.OnBackInvokedCallback() {
+                    @Override
+                    public void onBackInvoked() { handleBack(); }
+                });
+        }
+    }
+
+    // Geri tuşu önce web arayüzüne sorulur: pencere kapat, sekmeye dön...
+    // Arayüz "geri gidecek yer yok" (false) derse uygulama arka plana alınır.
+    private void handleBack() {
+        if (webView == null) { moveTaskToBack(true); return; }
+        webView.evaluateJavascript(
+            "(function(){try{return window.__bdcHandleBack?!!window.__bdcHandleBack():false}catch(e){return false}})()",
+            new android.webkit.ValueCallback<String>() {
+                @Override
+                public void onReceiveValue(String value) {
+                    if (!"true".equals(value)) moveTaskToBack(true);
+                }
+            });
     }
 
     @Override
@@ -230,10 +254,6 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            super.onBackPressed();
-        }
+        handleBack();
     }
 }

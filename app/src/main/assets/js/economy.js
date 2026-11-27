@@ -644,6 +644,7 @@ function submitDevCode() {
 }
 
 function exitDevMode() {
+  if (ecoState.testerAuto) { ecoState.testerOptOut = true; ecoState.testerAuto = false; }
   ecoState.dev = false;
   ecoState.devForceSpecial = false;
   userCoins = ecoState.realGold;
@@ -653,6 +654,7 @@ function exitDevMode() {
     savePetState();
     if (typeof syncPetToWidget === 'function') syncPetToWidget();
   }
+  ecoSave();
   updateCoinDisplays();
   renderDevPanel();
 }
@@ -705,3 +707,29 @@ function renderDevPanel() {
 }
 
 ecoLoad();
+
+// ---------------------------------------------------------------- TESTÇİ SÜRÜMÜ
+// Kapalı test (Play Alpha) süresince Android uygulamasında her şey açık:
+// sınırsız altın/elmas/bilet, tüm kilitler kapalı (geliştirici modunun aynısı).
+// Web sürümü etkilenmez. ÜRETİME (Production) ÇIKMADAN ÖNCE false YAPILMALI.
+const BDC_TESTER_BUILD = true;
+(function applyTesterBuild() {
+  const android = typeof window.AndroidStreakBridge !== 'undefined';
+  if (!BDC_TESTER_BUILD || !android) {
+    // Testçi sürümünden normal sürüme geçen cihaz gerçek bakiyesine döner.
+    if (ecoState.testerAuto) {
+      ecoState.testerAuto = false;
+      ecoState.dev = false;
+      userCoins = ecoState.realGold || 0;
+      userGems = ecoState.realGems || 0;
+      ecoSave();
+    }
+    return;
+  }
+  if (ecoState.dev || ecoState.testerOptOut) return;
+  ecoState.realGold = userCoins;
+  ecoState.realGems = userGems;
+  ecoState.dev = true;
+  ecoState.testerAuto = true;
+  ecoSave();
+})();

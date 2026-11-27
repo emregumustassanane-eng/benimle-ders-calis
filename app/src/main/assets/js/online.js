@@ -115,25 +115,42 @@ function myStats() {
   };
 }
 
+// Çerçeveler index.html'deki .af-* sınıflarıyla çizilir (gradyan kenar + parıltı).
+// need = günlük seri, month = son 30 günde çalışılan dakika.
 const AVATAR_FRAMES = [
   { id: 'none', name: 'Sade', cls: 'ring-0', need: 0 },
-  { id: 'sage', name: 'Adaçayı', cls: 'ring-2 ring-sage-400', need: 0 },
-  { id: 'amber', name: 'Alev', cls: 'ring-2 ring-amber-400', need: 3, label: '3 günlük seri' },
-  { id: 'sky', name: 'Gökyüzü', cls: 'ring-2 ring-sky-400', need: 7, label: '7 günlük seri' },
-  { id: 'rose', name: 'Gül', cls: 'ring-2 ring-rose-400', need: 14, label: '14 günlük seri' },
-  { id: 'gold', name: 'Altın Taç', cls: 'ring-4 ring-yellow-300', need: 30, label: '30 günlük seri' }
+  { id: 'sage', name: 'Adaçayı', cls: 'af af-sage', need: 0 },
+  { id: 'wood', name: 'Ahşap', cls: 'af af-wood', need: 0 },
+  { id: 'pixel', name: 'Piksel', cls: 'af af-pixel', need: 0 },
+  { id: 'amber', name: 'Alev', cls: 'af af-flame', need: 3, label: '3 günlük seri' },
+  { id: 'candy', name: 'Şeker', cls: 'af af-candy', need: 5, label: '5 günlük seri' },
+  { id: 'sky', name: 'Gökyüzü', cls: 'af af-sky', need: 7, label: '7 günlük seri' },
+  { id: 'leaf', name: 'Bahar', cls: 'af af-leaf', need: 10, label: '10 günlük seri' },
+  { id: 'rose', name: 'Gül', cls: 'af af-rose', need: 14, label: '14 günlük seri' },
+  { id: 'ocean', name: 'Okyanus', cls: 'af af-ocean', need: 21, label: '21 günlük seri' },
+  { id: 'gold', name: 'Altın Taç', cls: 'af af-gold', need: 30, label: '30 günlük seri' },
+  { id: 'galaxy', name: 'Galaksi', cls: 'af af-galaxy', need: 45, label: '45 günlük seri' },
+  { id: 'rainbow', name: 'Gökkuşağı', cls: 'af af-rainbow', need: 60, label: '60 günlük seri' },
+  { id: 'neon', name: 'Neon', cls: 'af af-neon', month: 600, label: 'Ayda 10 saat' },
+  { id: 'ice', name: 'Buz', cls: 'af af-ice', month: 1500, label: 'Ayda 25 saat' },
+  { id: 'lava', name: 'Lav', cls: 'af af-lava', month: 3000, label: 'Ayda 50 saat' },
+  { id: 'diamond', name: 'Elmas', cls: 'af af-diamond', month: 6000, label: 'Ayda 100 saat' }
 ];
+
+function frameUnlocked(f, st) {
+  if (typeof ecoDevActive === 'function' && ecoDevActive()) return true;
+  st = st || myStats();
+  if (f.month) return st.monthMin >= f.month;
+  return st.streak >= (f.need || 0);
+}
 
 function frameCls(id) { return (AVATAR_FRAMES.find(f => f.id === id) || AVATAR_FRAMES[0]).cls; }
 
 // ---------------------------------------------------------------- SERVER SEAM
 // sunucu: replace these with real requests (and websocket events for rooms).
 const ONLINE_API = {
-  liveCount() {
-    const h = new Date().getHours() + new Date().getMinutes() / 60;
-    const base = 900 + 1500 * Math.max(0, Math.sin((h - 7) / 17 * Math.PI));
-    return Math.round(base + (Math.random() - 0.5) * 40);
-  },
+  // sunucu: gerçek çevrimiçi sayısı buradan gelecek; o zamana kadar gösterilmez.
+  liveCount() { return null; },
   joinRoom(code) { return publicRoomByCode(code) || sampleRoom(code); },
   sendFriendRequest(codeOrName) { return { ok: true, pending: true }; }
 };
@@ -249,11 +266,10 @@ function showLaunchMenu() {
         launchCard('offline', '🏠', 'Çevrimdışı', 'Kendi pixel odanda, sanal çalışma arkadaşınla sessizce çalış. İnternet gerekmez.',
           ['10 odak tekniği', 'Kayıtlar ve istatistik', 'Mola oyunları ve sandıklar'], 'bg-warm-900 border-warm-700 hover:border-terracotta-400') +
         launchCard('online', '🌐', 'Çevrimiçi', 'Arkadaşlarınla aynı odada çalış, sıralamada yarış, oyunlarda düello yap.',
-          ['Oda kodu ve davet linki', 'Haftalık liderlik tablosu', '17 oyunda düello'], 'bg-gradient-to-br from-sky-950/60 via-warm-900 to-warm-900 border-sky-500/40 hover:border-sky-300',
-          '<span class="inline-flex items-center gap-1 text-[10px] font-bold text-sky-200"><span class="w-2 h-2 rounded-full bg-sage-400 animate-pulse"></span><span data-live-count>' + ONLINE_API.liveCount().toLocaleString('tr-TR') + '</span> kişi şu an çalışıyor</span>') +
+          ['Oda kodu ve davet linki', 'Haftalık liderlik tablosu', '17 oyunda düello'], 'bg-gradient-to-br from-sky-950/60 via-warm-900 to-warm-900 border-sky-500/40 hover:border-sky-300') +
       '</div>' +
       '<label class="flex items-center justify-center gap-2 text-[11px] text-warm-300 cursor-pointer"><input id="launchRemember" type="checkbox" ' + (onlineState.remember ? 'checked' : '') + ' class="w-4 h-4 accent-sage-500" /> Seçimimi hatırla, bu menüyü her açılışta gösterme</label>' +
-      '<div class="text-center text-[10px] text-warm-500">Menüye istediğin zaman üstteki 🌐 tuşundan dönebilirsin.</div>' +
+      '<div class="text-center text-[10px] text-warm-500">Çevrimiçine istediğin zaman odandaki 🌐 Çevrimiçi tuşundan geçebilirsin.</div>' +
     '</div></div>';
 }
 
@@ -346,8 +362,7 @@ function renderOnlineHub() {
   el.innerHTML =
     '<header class="shrink-0 h-12 px-2 flex items-center gap-2 bg-warm-900 border-b border-warm-800">' +
       '<button type="button" onclick="closeOnlineHub()" class="h-9 px-2.5 rounded-xl bg-warm-800 hover:bg-warm-700 text-[11px] font-extrabold text-warm-100 shrink-0">🏠 <span class="hidden sm:inline">Odama Dön</span></button>' +
-      '<div class="flex-1 min-w-0 flex items-center gap-1.5"><span class="text-sm font-extrabold text-white truncate">🌐 Çevrimiçi</span>' +
-        '<span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sage-500/15 border border-sage-500/30 text-[10px] font-bold text-sage-200"><span class="w-1.5 h-1.5 rounded-full bg-sage-400 animate-pulse"></span><span data-live-count>' + ONLINE_API.liveCount().toLocaleString('tr-TR') + '</span> çalışıyor</span></div>' +
+      '<div class="flex-1 min-w-0 flex items-center gap-1.5"><span class="text-sm font-extrabold text-white truncate">🌐 Çevrimiçi</span></div>' +
       '<span class="px-2 py-1 rounded-xl bg-amber-500/15 border border-amber-500/40 text-[11px] font-extrabold text-amber-200 shrink-0">🎟️ <span data-tickets></span></span>' +
       '<button type="button" onclick="onlineGo(\'profile\')" class="shrink-0">' + avatarImgHtml(myAvatarCfg(), 'w-9 h-9 rounded-xl ' + frameCls(onlineState.frame)) + '</button>' +
     '</header>' +
@@ -408,7 +423,7 @@ function onlineHomeHtml() {
       quickAction('⚔️', 'Düello', 'onlineGo(\'arena\')', 'bg-fuchsia-600/15 border-fuchsia-500/40') +
     '</div>' +
     '<div class="mt-3 rounded-2xl bg-warm-900 border border-warm-800 p-3 flex items-center gap-3">' +
-      '<div class="text-3xl">📚</div><div class="flex-1 min-w-0"><div class="text-xl font-extrabold text-white"><span data-live-count>' + ONLINE_API.liveCount().toLocaleString('tr-TR') + '</span></div><div class="text-[11px] text-warm-400">kişi şu an seninle birlikte ders çalışıyor</div></div>' +
+      '<div class="text-3xl">📚</div><div class="flex-1 min-w-0"><div class="text-sm font-extrabold text-white">Sessiz Kütüphane</div><div class="text-[11px] text-warm-400">Herkese açık çalışma odası: gir, sessizce birlikte çalışın.</div></div>' +
       '<button type="button" onclick="onlineOpenRoom(\'SESSIZ\')" class="' + UI_BTN_PRIMARY + ' shrink-0">Kütüphaneye Gir</button>' +
     '</div>' +
     sectionTitle('Şu an çalışan arkadaşların (' + studyingNow.length + ')', '<button type="button" onclick="onlineGo(\'friends\')" class="text-[11px] font-bold text-terracotta-300">Tümü</button>') +
@@ -941,11 +956,13 @@ function onlineProfileHtml() {
           '<button type="button" onclick="editAvatarFromOnline()" class="' + UI_BTN_ACCENT + '">✏️ Avatar Stüdyosu</button>' +
           (p.avatar ? '<button type="button" onclick="applyOnlineAvatarToRoom()" class="' + UI_BTN_GHOST + '">🛋️ Odama da uygula</button>' : '<div class="text-[10px] text-warm-500 self-center">Odadaki avatarın çevrimiçinde de görünüyor.</div>') +
         '</div></div>' +
-      '<div class="' + UI_CARD + '"><div class="text-xs font-extrabold text-white mb-2">🖼️ Çerçeve</div><div class="flex gap-2 flex-wrap">' + AVATAR_FRAMES.map(f => {
-        const ok = st.streak >= f.need;
-        return '<button type="button" ' + (ok ? 'onclick="onlineState.frame=\'' + f.id + '\'; saveOnline(); renderOnlineHub()"' : 'disabled') + ' class="flex flex-col items-center gap-1 ' + (ok ? '' : 'opacity-40') + '" title="' + (f.label || f.name) + '">' +
-          avatarImgHtml(myAvatarCfg(), 'w-11 h-11 rounded-xl ' + f.cls + (onlineState.frame === f.id ? ' outline outline-2 outline-offset-2 outline-terracotta-400' : '')) +
-          '<span class="text-[9px] text-warm-300">' + (ok ? f.name : '🔒 ' + f.label) + '</span></button>';
+      '<div id="onlineFramesCard" class="' + UI_CARD + '"><div class="flex items-center justify-between mb-2"><span class="text-xs font-extrabold text-white">🖼️ Çerçeve</span><span class="text-[10px] text-warm-400">' + AVATAR_FRAMES.filter(f => frameUnlocked(f, st)).length + ' / ' + AVATAR_FRAMES.length + ' açık</span></div>' +
+        '<div class="grid grid-cols-4 sm:grid-cols-6 gap-2">' + AVATAR_FRAMES.map(f => {
+        const ok = frameUnlocked(f, st);
+        const sel = onlineState.frame === f.id;
+        return '<button type="button" ' + (ok ? 'onclick="onlineState.frame=\'' + f.id + '\'; saveOnline(); renderOnlineHub()"' : 'disabled') + ' class="frame-pick ' + (sel ? 'is-sel ' : '') + (ok ? '' : 'is-locked') + '" title="' + (f.label || f.name) + '">' +
+          '<span class="relative block">' + avatarImgHtml(myAvatarCfg(), 'w-12 h-12 rounded-xl ' + f.cls) + (ok ? '' : '<span class="absolute inset-0 flex items-center justify-center text-base">🔒</span>') + '</span>' +
+          '<span class="text-[9px] font-bold leading-tight text-center ' + (ok ? 'text-warm-200' : 'text-warm-500') + '">' + (ok ? f.name : f.label) + '</span></button>';
       }).join('') + '</div></div>' +
       '<form onsubmit="saveOnlineProfile(event)" class="' + UI_CARD + ' flex flex-col gap-2"><div class="text-xs font-extrabold text-white">👤 Profil</div>' +
         '<label class="text-[10px] font-bold text-warm-400">Kullanıcı adı<input id="opName" minlength="3" maxlength="16" required value="' + escapeHtml(p.name) + '" class="' + UI_INPUT + ' mt-0.5" /></label>' +
@@ -1017,9 +1034,90 @@ function tickOnline() {
     const room = roomByCode(el.dataset.roomTimer);
     el.textContent = mmss(roomTimer(room).left);
   });
-  if (now % 4000 < 1000) {
-    const n = ONLINE_API.liveCount().toLocaleString('tr-TR');
-    document.querySelectorAll('[data-live-count]').forEach(el => { el.textContent = n; });
-  }
   ONLINE_USERS.forEach(u => { if (u.studying && u.phaseEnd < now) { u.onBreak = !u.onBreak; u.phaseEnd = now + (u.onBreak ? 5 : 25) * 60000; } });
 }
+
+// ---------------------------------------------------------------- ONLINE TOUR
+// Çevrimiçi ekranın kendi eğitimi. İlk açılışta çevrimiçi seçilirse odanın
+// turu yerine bu gösterilir; odanın turu kullanıcı odasına dönünce başlar.
+const ONLINE_TOUR_KEY = 'studyWithMe_onlineTour_v1';
+let onlineTourStep = -1;
+function onlineTourDone() { try { return localStorage.getItem(ONLINE_TOUR_KEY) === 'done'; } catch (e) { return true; } }
+
+const ONLINE_TOUR = [
+  { tab: 'home', text: 'Çevrimiçi dünyaya hoş geldin! 🌐 Burada arkadaşlarınla <b>birlikte çalışır</b>, sıralamada yarışır, oyunlarda düello yaparsın. Seni hızlıca gezdireyim.' },
+  { tab: 'rooms', target: 'rooms', text: '📚 <b>Odalar:</b> bir oda kur ya da arkadaşının <b>oda kodunu</b> girerek aynı odada çalışın. Sayaç herkes için ortak işler, mola da birlikte verilir.' },
+  { tab: 'friends', target: 'friends', text: '👥 <b>Arkadaşlar:</b> arkadaş kodunu ya da davet linkini paylaş, arkadaşlarını ekle. Kimin şu an çalıştığını buradan görürsün.' },
+  { tab: 'board', target: 'board', text: '🏆 <b>Sıralama:</b> haftalık ve aylık çalışma süreleri yarışır. Süreni kimlerin göreceğini profilden seçebilirsin.' },
+  { tab: 'arena', target: 'arena', text: '🎮 <b>Arena:</b> arkadaşına bir oyunda düello at, yüksek skor kazanır. Oyunlar bilet 🎟️ harcar, biletler çalışarak kazanılır.' },
+  { tab: 'profile', target: 'profile', text: '🧑‍🎨 <b>Profil:</b> avatarını ve <b>çerçeveni</b> seç. Seri yaptıkça ve çalıştıkça yeni çerçeveler açılır 🖼️' },
+  { tab: 'home', target: 'back', text: 'Kendi odana dönmek için sol üstteki <b>🏠</b> tuşuna bas. Tekrar gelmek istediğinde odandaki mavi <b>🌐 Çevrimiçi</b> tuşu seni bekliyor! (Şimdilik önizleme: diğer kullanıcılar örnek.)', last: true }
+];
+
+function onlineTourTargetEl(key) {
+  const hub = document.getElementById('onlineHub');
+  if (!hub || !key) return null;
+  const sel = key === 'back' ? 'header button[onclick^="closeOnlineHub"]' : 'button[onclick="onlineGo(\'' + key + '\')"]';
+  return [...hub.querySelectorAll(sel)].find(b => b.offsetParent !== null) || null;
+}
+
+function onlineTourMaybeStart() {
+  if (onlineTourDone() || onlineTourStep >= 0) return;
+  onlineTourStep = 0;
+}
+
+function onlineTourRender() {
+  let el = document.getElementById('onlineTourCard');
+  const hubOpen = (() => { const h = document.getElementById('onlineHub'); return h && !h.classList.contains('hidden'); })();
+  document.querySelectorAll('#onlineHub .coach-target').forEach(n => n.classList.remove('coach-target'));
+  if (!hubOpen || onlineTourStep < 0 || onlineTourDone()) { if (el) el.remove(); return; }
+  const step = ONLINE_TOUR[onlineTourStep];
+  if (!el) { el = document.createElement('div'); el.id = 'onlineTourCard'; document.body.appendChild(el); }
+  const portrait = typeof avatarPortraitUrl === 'function' ? avatarPortraitUrl(myAvatarCfg()) : '';
+  el.className = 'coach-card coach-in';
+  el.style.zIndex = '75';
+  el.innerHTML =
+    '<div class="coach-face">' + (portrait ? '<img src="' + portrait + '" alt="" class="pixelated" />' : '🙂') + '</div>' +
+    '<div class="coach-body">' +
+      '<div class="coach-name">Çevrimiçi turu • ' + (onlineTourStep + 1) + ' / ' + ONLINE_TOUR.length + '</div>' +
+      '<div class="coach-text">' + step.text + '</div>' +
+      '<div class="coach-btns">' +
+        (onlineTourStep > 0 ? '<button type="button" data-ot="prev" class="coach-btn">◀ Geri</button>' : '') +
+        '<button type="button" data-ot="next" class="coach-btn-primary">' + (step.last ? 'Anladım! 🎉' : 'İleri ▶') + '</button>' +
+        '<button type="button" data-ot="skip" class="coach-skip">Turu atla</button>' +
+      '</div>' +
+    '</div>';
+  el.querySelectorAll('[data-ot]').forEach(b => { b.onclick = () => onlineTourAct(b.dataset.ot); });
+  const t = onlineTourTargetEl(step.target);
+  if (t) t.classList.add('coach-target');
+  if (step.tab === 'profile') setTimeout(() => { const fc = document.getElementById('onlineFramesCard'); if (fc) fc.scrollIntoView({ block: 'start' }); }, 60);
+  if (typeof placeCoachCard === 'function') placeCoachCard(el, t ? [t.getBoundingClientRect()] : []);
+}
+
+function onlineTourAct(a) {
+  if (a === 'skip' || (a === 'next' && ONLINE_TOUR[onlineTourStep].last)) {
+    try { localStorage.setItem(ONLINE_TOUR_KEY, 'done'); } catch (e) {}
+    onlineTourStep = -1;
+    onlineTourRender();
+    return;
+  }
+  onlineTourStep = Math.max(0, Math.min(ONLINE_TOUR.length - 1, onlineTourStep + (a === 'prev' ? -1 : 1)));
+  const tab = ONLINE_TOUR[onlineTourStep].tab;
+  if (tab !== onlineTab || onlineSub) onlineGo(tab); else onlineTourRender();
+}
+
+(function hookOnlineTour() {
+  const rawRender = renderOnlineHub;
+  renderOnlineHub = function () {
+    const r = rawRender.apply(this, arguments);
+    onlineTourMaybeStart();
+    onlineTourRender();
+    return r;
+  };
+  const rawClose = closeOnlineHub;
+  closeOnlineHub = function () {
+    const r = rawClose.apply(this, arguments);
+    onlineTourRender();
+    return r;
+  };
+})();
