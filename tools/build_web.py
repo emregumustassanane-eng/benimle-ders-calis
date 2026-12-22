@@ -22,7 +22,7 @@ DESC = ('Pixel-art odanda sanal çalışma arkadaşınla ders çalış: 10 odak 
 HEAD = f'''  <meta name="description" content="{DESC}" />
   <link rel="icon" type="image/png" href="favicon.png" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Benimle Ders Çalış" />
+  <meta property="og:title" content="Benimle Çalış" />
   <meta property="og:description" content="{DESC}" />
   <meta property="og:url" content="{SITE}/" />
   <meta property="og:image" content="{SITE}/og.jpg" />

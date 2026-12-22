@@ -1,6 +1,6 @@
-# Benimle Ders Çalış — Android Yatay Ekran (Landscape) Uygulaması & APK Projesi
+# Benimle Çalış — Android Yatay Ekran (Landscape) Uygulaması & APK Projesi
 
-Bu paket, **Benimle Ders Çalış** uygulamasının tüm görselleri (Pixel Art 6 kare PNG animasyon motoru, 2D mod, 10 çalışma tekniği, uygunluk testi ve 5 mola mini-oyunu) gömülü (`app/src/main/assets/index.html`) tam Android Studio projesini içerir.
+Bu paket, **Benimle Çalış** uygulamasının tüm görselleri (Pixel Art 6 kare PNG animasyon motoru, 2D mod, 10 çalışma tekniği, uygunluk testi ve 5 mola mini-oyunu) gömülü (`app/src/main/assets/index.html`) tam Android Studio projesini içerir.
 
 ## Yöntem 1: Telefona Anında Kurulum (WebAPK / Tam Ekran Yatay Mod)
 `app/src/main/assets/index.html` dosyasını telefonunuzda Chrome ile açıp sağ üst menüden **"Ana ekrana ekle"** seçeneğine dokunduğunuzda uygulama tam ekran yatay (Landscape) modda yerel bir uygulama gibi çalışır.

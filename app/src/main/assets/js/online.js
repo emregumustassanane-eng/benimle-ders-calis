@@ -218,7 +218,7 @@ function inviteLink(kind, code) {
 
 function shareLink(url, text) {
   try {
-    if (navigator.share) { navigator.share({ title: 'Benimle Ders Çalış', text, url }).catch(() => {}); return; }
+    if (navigator.share) { navigator.share({ title: 'Benimle Çalış', text, url }).catch(() => {}); return; }
   } catch (e) {}
   copyText(text + ' ' + url, '🔗 Davet linki kopyalandı');
 }
@@ -253,7 +253,7 @@ function showLaunchMenu() {
     '<div class="w-full max-w-3xl flex flex-col gap-3 launch-in">' +
       '<div class="flex items-center gap-3">' +
         avatarImgHtml(myAvatarCfg(), 'w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 border-terracotta-400/60 ' + frameCls(onlineState.frame)) +
-        '<div class="min-w-0"><div class="font-pixel text-[10px] sm:text-xs text-terracotta-300 tracking-wider">BENİMLE DERS ÇALIŞ</div>' +
+        '<div class="min-w-0"><div class="font-pixel text-[10px] sm:text-xs text-terracotta-300 tracking-wider">BENİMLE ÇALIŞ</div>' +
         '<div class="text-lg sm:text-2xl font-extrabold text-white leading-tight">Bugün nasıl çalışalım?</div>' +
         '<div class="text-[11px] text-warm-400 truncate">🔥 ' + st.streak + ' gün seri • Bugün ' + fmtMinutes(st.todayMin) + (exam ? ' • 🎯 ' + escapeHtml(exam.name) + ': ' + examDaysLabel(exam) : '') + '</div></div>' +
       '</div>' +

@@ -7,7 +7,21 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Benimle Ders Çalış — Sanal Çalışma Arkadaşı &amp; 10 Odak Tekniği</title>
+  <title>Benimle Çalış — Sanal Çalışma Arkadaşı &amp; 10 Odak Tekniği</title>
+  <script>
+    // Brand-new install? Checked before any other script writes to storage (js/onboarding.js uses it).
+    // The language choice doesn't count: dil.html saves it before the app opens for the first time.
+    (function () {
+      let keys = null;
+      try { keys = Object.keys(localStorage); } catch (e) {}
+      window.__bdcFreshInstall = !!keys && !keys.some(k => k !== 'studyWithMe_lang_v1' && /^(studyWithMe_|bg_)/.test(k));
+      // First launch: pick a language before anything else loads (search bots go straight in).
+      if (window.__bdcFreshInstall && !keys.includes('studyWithMe_lang_v1') && !/bot|crawl|spider/i.test(navigator.userAgent)) {
+        location.replace('dil.html');
+        document.write('<plaintext style="display:none">'); // the rest of this page must not run
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="css/fonts.css" />
   <link rel="stylesheet" href="css/app.css" />
   <style>
@@ -1346,10 +1360,7 @@
     </div>
   </div>
 
-  <script>
-    // Brand-new install? Checked before any other script writes to storage (js/onboarding.js uses it).
-    try { window.__bdcFreshInstall = !Object.keys(localStorage).some(k => /^(studyWithMe_|bg_)/.test(k)); } catch (e) { window.__bdcFreshInstall = false; }
-  </script>
+  <script src="js/langs.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/i18n_en.js"></script>
   <script src="js/tdk_words.js"></script>

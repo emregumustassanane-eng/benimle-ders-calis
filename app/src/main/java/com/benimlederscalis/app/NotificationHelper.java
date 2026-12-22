@@ -309,25 +309,25 @@ public final class NotificationHelper {
     static String[] pickReminderText(Context ctx) {
         SharedPreferences prefs = ctx.getSharedPreferences(MainActivity.PREFS_NAME, Context.MODE_PRIVATE);
         int streak = prefs.getInt("streak_days", 0);
+        if (streak > 1 && new Random().nextBoolean()) {
+            return new String[]{
+                L.n(ctx, "🔥 {#} günlük serin tehlikede!", "🔥 Your {#}-day streak is at risk!", streak),
+                L.s(ctx, "Bugün de çalışırsan serin büyümeye devam eder. Minik dostun seni bekliyor 🐾", "Study today too and your streak keeps growing. Your little buddy is waiting 🐾")};
+        }
+        // {title tr, title en, body tr, body en}
         String[][] texts = {
-            {"🐾 Minik dostun seni bekliyor", "Masadaki arkadaşın kuyruğunu sallıyor. Birlikte kısa bir çalışma yapalım mı? 📚"},
-            {"☕ Çay hazır, masa hazır", "25 dakikacık odaklanalım, sonra mola bizim! 🌧️"},
-            {"📖 Bugün henüz çalışmadık", "Küçük bir adım bile serini korur. Hadi başlayalım! ✨"},
-            {"🌙 Odan seni özledi", "Yağmur sesi açık, lamba yanıyor. Sadece bir tur? 🍅"},
-            {"🐱 Patiler masada!", "Evcil hayvanın kitabının üstüne yattı, biraz çalışalım ki kalksın 😺"}
-        };
-        if (L.en(ctx)) texts = new String[][]{
-            {"🐾 Your little buddy is waiting", "Your desk buddy is wagging its tail. Shall we do a short study session together? 📚"},
-            {"☕ Tea's ready, desk's ready", "Let's focus for just 25 minutes, then the break is ours! 🌧️"},
-            {"📖 We haven't studied yet today", "Even a small step keeps your streak alive. Let's get started! ✨"},
-            {"🌙 Your room misses you", "The rain is on and the lamp is lit. Just one round? 🍅"},
-            {"🐱 Paws on the desk!", "Your pet is lying on your book. Let's study a bit so it moves 😺"}
+            {"🐾 Minik dostun seni bekliyor", "🐾 Your little buddy is waiting",
+             "Masadaki arkadaşın kuyruğunu sallıyor. Birlikte kısa bir çalışma yapalım mı? 📚", "Your desk buddy is wagging its tail. Shall we do a short study session together? 📚"},
+            {"☕ Çay hazır, masa hazır", "☕ Tea's ready, desk's ready",
+             "25 dakikacık odaklanalım, sonra mola bizim! 🌧️", "Let's focus for just 25 minutes, then the break is ours! 🌧️"},
+            {"📖 Bugün henüz çalışmadık", "📖 We haven't studied yet today",
+             "Küçük bir adım bile serini korur. Hadi başlayalım! ✨", "Even a small step keeps your streak alive. Let's get started! ✨"},
+            {"🌙 Odan seni özledi", "🌙 Your room misses you",
+             "Yağmur sesi açık, lamba yanıyor. Sadece bir tur? 🍅", "The rain is on and the lamp is lit. Just one round? 🍅"},
+            {"🐱 Patiler masada!", "🐱 Paws on the desk!",
+             "Evcil hayvanın kitabının üstüne yattı, biraz çalışalım ki kalksın 😺", "Your pet is lying on your book. Let's study a bit so it moves 😺"}
         };
         String[] t = texts[new Random().nextInt(texts.length)];
-        if (streak > 1 && new Random().nextBoolean()) {
-            if (L.en(ctx)) return new String[]{"🔥 Your " + streak + "-day streak is at risk!", "Study today too and your streak keeps growing. Your little buddy is waiting 🐾"};
-            return new String[]{"🔥 " + streak + " günlük serin tehlikede!", "Bugün de çalışırsan serin büyümeye devam eder. Minik dostun seni bekliyor 🐾"};
-        }
-        return t;
+        return new String[]{L.s(ctx, t[0], t[1]), L.s(ctx, t[2], t[3])};
     }
 }

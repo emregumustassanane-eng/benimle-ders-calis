@@ -10,6 +10,7 @@ import android.content.SharedPreferences;
 import android.view.View;
 import android.widget.RemoteViews;
 
+import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -72,8 +73,8 @@ public class ExamWidgetProvider extends AppWidgetProvider {
             views.setViewVisibility(R.id.examWidgetProgress, View.VISIBLE);
             views.setProgressBar(R.id.examWidgetProgress, 100, Math.min(100, todayMin * 100 / target), false);
             views.setTextViewText(R.id.examWidgetToday, todayMin >= target
-                ? L.s(context, "Bugünkü hedef tamam ✓ ", "Today's goal done ✓ ") + fmt(context, todayMin)
-                : L.s(context, "Bugün ", "Today ") + fmt(context, todayMin) + " / " + fmt(context, target));
+                ? L.s(context, "Bugünkü hedef tamam ✓", "Today's goal done ✓") + " " + fmt(context, todayMin)
+                : L.s(context, "Bugün", "Today") + " " + fmt(context, todayMin) + " / " + fmt(context, target));
         }
 
         Intent launch = new Intent(context, MainActivity.class);
@@ -85,9 +86,9 @@ public class ExamWidgetProvider extends AppWidgetProvider {
 
     private static String fmt(Context ctx, int min) {
         int h = min / 60, m = min % 60;
-        String dk = L.s(ctx, " dk", " min"), sa = L.s(ctx, " sa", " h");
-        if (h == 0) return m + dk;
-        return m == 0 ? h + sa : h + sa + " " + m + dk;
+        String dk = L.n(ctx, "{#} dk", "{#} min", m), sa = L.n(ctx, "{#} sa", "{#} h", h);
+        if (h == 0) return dk;
+        return m == 0 ? sa : sa + " " + dk;
     }
 
     private static String isoToday() {
@@ -111,7 +112,9 @@ public class ExamWidgetProvider extends AppWidgetProvider {
             Date d = new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(iso);
             Calendar c = Calendar.getInstance();
             if (d != null) c.setTime(d);
-            return L.en(ctx) ? new SimpleDateFormat("EEEE, MMMM d, yyyy", Locale.US).format(c.getTime()) : new SimpleDateFormat("d MMMM yyyy, EEEE", new Locale("tr", "TR")).format(c.getTime());
+            if (L.tr(ctx)) return new SimpleDateFormat("d MMMM yyyy, EEEE", new Locale("tr", "TR")).format(c.getTime());
+            Locale loc = "en".equals(L.lang(ctx)) ? Locale.US : new Locale(L.lang(ctx));
+            return DateFormat.getDateInstance(DateFormat.FULL, loc).format(c.getTime());
         } catch (Exception e) {
             return iso;
         }

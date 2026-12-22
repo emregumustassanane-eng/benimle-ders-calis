@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Benimle Çalış</title>
+  <!-- İlk kurulumda index.html'den önce açılır; dil seçilince uygulamaya geçer. -->
+  <link rel="stylesheet" href="css/fonts.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
+    body { background: #1c1712; color: #f5ede3; font-family: Inter, system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
+    main { height: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column;
+      padding: calc(env(safe-area-inset-top, 0px) + 28px) 18px calc(env(safe-area-inset-bottom, 0px) + 18px); }
+    header { text-align: center; padding-bottom: 18px; }
+    h1 { font-size: 24px; line-height: 1.25; font-weight: 800; }
+    header p { margin-top: 8px; font-size: 14px; line-height: 1.45; color: #c9b8a4; }
+    #list { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; padding: 2px; }
+    #list button { min-height: 52px; padding: 8px 14px; border-radius: 12px; border: 2px solid #463829; background: #2a221a; color: inherit;
+      font: 700 16px/1.2 Inter, system-ui, sans-serif; text-align: center; cursor: pointer; }
+    #list button[aria-checked="true"] { border-color: #e08a52; background: #4a2f1d; color: #fff; }
+    #go { margin-top: 16px; min-height: 54px; border: 0; border-radius: 14px; background: #b85f2e; color: #fff;
+      font: 800 17px/1.2 Inter, system-ui, sans-serif; cursor: pointer; flex-shrink: 0; }
+    #go:active { background: #9d4f25; }
+    button:focus-visible { outline: 3px solid #ffd9a8; outline-offset: 2px; }
+    @media (max-height: 480px) { main { padding-top: 12px; } header { padding-bottom: 10px; } #list { grid-template-columns: repeat(4, 1fr); } }
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1 id="title" dir="auto"></h1><p id="note" dir="auto"></p></header>
+    <div id="list" role="radiogroup" aria-labelledby="title"></div>
+    <button type="button" id="go"></button>
+  </main>
+  <script src="js/langs.js"></script>
+  <script>
+    // [başlık, not, düğme]
+    const T = {
+      tr: ['Dilini seç', 'İstediğin zaman Ayarlar’dan değiştirebilirsin.', 'Devam et'],
+      en: ['Choose your language', 'You can change it anytime in Settings.', 'Continue'],
+      de: ['Wähle deine Sprache', 'Du kannst sie jederzeit in den Einstellungen ändern.', 'Weiter'],
+      fr: ['Choisis ta langue', 'Tu peux la changer à tout moment dans les paramètres.', 'Continuer'],
+      es: ['Elige tu idioma', 'Puedes cambiarlo cuando quieras en Ajustes.', 'Continuar'],
+      it: ['Scegli la tua lingua', 'Puoi cambiarla in qualsiasi momento nelle impostazioni.', 'Continua'],
+      pt: ['Escolhe o teu idioma', 'Podes alterá-lo a qualquer momento nas definições.', 'Continuar'],
+      nl: ['Kies je taal', 'Je kunt dit altijd wijzigen in de instellingen.', 'Doorgaan'],
+      pl: ['Wybierz język', 'Możesz go zmienić w każdej chwili w ustawieniach.', 'Dalej'],
+      cs: ['Vyber si jazyk', 'Kdykoli ho můžeš změnit v nastavení.', 'Pokračovat'],
+      ru: ['Выбери язык', 'Его можно изменить в любой момент в настройках.', 'Продолжить'],
+      uk: ['Обери мову', 'Її можна змінити будь-коли в налаштуваннях.', 'Продовжити'],
+      zh: ['选择你的语言', '你可以随时在设置中更改。', '继续'],
+      ja: ['言語を選んでください', '設定からいつでも変更できます。', '続ける'],
+      ar: ['اختر لغتك', 'يمكنك تغييرها في أي وقت من الإعدادات.', 'متابعة'],
+      fa: ['زبان خود را انتخاب کنید', 'هر زمان می‌توانید آن را در تنظیمات تغییر دهید.', 'ادامه']
+    };
+    const first = savedLang() || deviceLang();
+    let picked = first;
+    const list = document.getElementById('list');
+    // Telefonun dili en başta
+    [first].concat(Object.keys(APP_LANGS).filter(c => c !== first)).forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.lang = c; b.dataset.lang = c; b.textContent = APP_LANGS[c][0];
+      b.setAttribute('role', 'radio');
+      b.onclick = () => { picked = c; show(); };
+      list.appendChild(b);
+    });
+    function show() {
+      document.documentElement.lang = picked;
+      document.getElementById('title').textContent = T[picked][0];
+      document.getElementById('note').textContent = T[picked][1];
+      document.getElementById('go').textContent = T[picked][2];
+      list.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.lang === picked)));
+    }
+    document.getElementById('go').onclick = () => {
+      try { localStorage.setItem(LANG_KEY, picked); } catch (e) {}
+      location.replace('index.html');
+    };
+    show();
+  </script>
+</body>
+</html>

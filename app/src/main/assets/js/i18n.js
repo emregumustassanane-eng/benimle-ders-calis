@@ -1,7 +1,7 @@
 // =========================================================================
-// DİL DESTEĞİ (Türkçe / English)
-//  - APP_LANG: APP_LANGS anahtarlarından biri. Kayıtlı seçim yoksa telefonun
-//    diline bakılır (listede yoksa İngilizce).
+// DİL DESTEĞİ
+//  - APP_LANG: APP_LANGS (js/langs.js) anahtarlarından biri. İlk kurulumda
+//    dil.html ile seçtirilir; kayıtlı seçim yoksa telefonun diline bakılır.
 //  - Türkçe ve İngilizce dışındaki diller js/i18n/<kod>.js sözlüğünden gelir
 //    (yerelde HY-MT1.5 ile çevrildi); sözlükte olmayan metin İngilizce görünür.
 //  - Uygulamanın metinleri Türkçe yazılı kalır; İngilizce modda ekrandaki
@@ -10,27 +10,9 @@
 //  - Yeni eklenen/değişen içerik MutationObserver ile anında çevrilir.
 //  - Kod içinden: tr('Metin') çevrilmiş hâlini döndürür (bildirimler vb.).
 //  - Dil değişince sayfa yeniden yüklenir: setAppLang('en').
-// Bu dosya diğer tüm scriptlerden önce yüklenir; i18n_en.js hemen ardından.
+// Bu dosya langs.js'ten hemen sonra, diğerlerinden önce yüklenir; i18n_en.js hemen ardından.
 // =========================================================================
-const LANG_KEY = 'studyWithMe_lang_v1';
-// code: [native name, locale for dates/numbers, right-to-left]
-var APP_LANGS = {
-  tr: ['Türkçe', 'tr-TR'], en: ['English', 'en-US'], de: ['Deutsch', 'de-DE'], fr: ['Français', 'fr-FR'],
-  es: ['Español', 'es-ES']
-};
-// Çevirisi tamamlanınca eklenecek (sözlük ve kelime paketi ~/hymt/pending'de bekliyor):
-// it: ['Italiano', 'it-IT'], pt: ['Português', 'pt-PT'], nl: ['Nederlands', 'nl-NL'], pl: ['Polski', 'pl-PL'],
-// cs: ['Čeština', 'cs-CZ'], ru: ['Русский', 'ru-RU'], uk: ['Українська', 'uk-UA'], zh: ['中文', 'zh-CN'],
-// ja: ['日本語', 'ja-JP'], ar: ['العربية', 'ar', true], fa: ['فارسی', 'fa-IR', true]
-var APP_LANG = (function () {
-  try { const v = localStorage.getItem(LANG_KEY); if (v && APP_LANGS[v]) return v; } catch (e) {}
-  const list = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'tr']);
-  for (let i = 0; i < list.length; i++) {
-    const c = String(list[i] || '').toLowerCase().split('-')[0];
-    if (APP_LANGS[c]) return c;
-  }
-  return 'en';
-})();
+var APP_LANG = savedLang() || deviceLang();
 var I18N_EN = window.I18N_EN || {};
 document.documentElement.lang = APP_LANG;
 // Other languages: load their dictionary right now (parser-blocking, so it is

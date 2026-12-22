@@ -219,7 +219,7 @@ function focusDndWant() {
   const body = appSheet('sheetDndAccess', '🔕 İzin gerekiyor');
   body.innerHTML =
     '<div class="flex flex-col gap-3 py-1 text-center">' +
-      '<p class="text-xs text-warm-300 leading-relaxed">Bildirimleri engelleyebilmem için açılacak listede <b class="text-white">Benimle Ders Çalış</b> için “Rahatsız Etmeyin erişimi”ni aç, sonra uygulamaya geri dön.</p>' +
+      '<p class="text-xs text-warm-300 leading-relaxed">Bildirimleri engelleyebilmem için açılacak listede <b class="text-white">Benimle Çalış</b> için “Rahatsız Etmeyin erişimi”ni aç, sonra uygulamaya geri dön.</p>' +
       '<div class="grid grid-cols-2 gap-2">' +
         '<button type="button" onclick="closeAppSheet(\'sheetDndAccess\'); flowState.dndSession = false;" class="' + UI_BTN_GHOST + '">Vazgeç</button>' +
         '<button type="button" onclick="closeAppSheet(\'sheetDndAccess\'); window.AndroidNotify.openDndSettings();" class="' + UI_BTN_PRIMARY + '">⚙️ İzni Aç</button>' +

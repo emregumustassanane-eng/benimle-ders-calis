@@ -52,7 +52,7 @@ public class StreakWidgetProvider extends AppWidgetProvider {
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_streak);
         views.setTextViewText(R.id.widgetStreakDays, String.valueOf(days));
-        views.setTextViewText(R.id.widgetStreakLabel, L.s(context, "Gün", "Days"));
+        views.setTextViewText(R.id.widgetStreakLabel, capitalize(L.s(context, "gün", "days")));
         views.setTextViewText(R.id.widgetStreakStatus, studiedToday ? L.s(context, "Bugün tamamlandı!", "Done for today!") : (days > 0 ? L.s(context, "Bugün henüz çalışmadın", "Not studied yet today") : L.s(context, "Çalışmaya başla!", "Start studying!")));
         int flameColor = studiedToday ? Color.parseColor("#F59E0B") : Color.parseColor("#9A8F82");
         views.setInt(R.id.widgetStreakFlame, "setColorFilter", flameColor);
@@ -68,7 +68,8 @@ public class StreakWidgetProvider extends AppWidgetProvider {
             views.setViewVisibility(R.id.widgetPetImage, View.GONE);
         }
         String petName = prefs.getString("pet_name", null);
-        if (petName != null && !petName.isEmpty()) {
+        // The pet-name sentences exist only in Turkish and English; others keep the plain status.
+        if (petName != null && !petName.isEmpty() && (L.tr(context) || "en".equals(L.lang(context)))) {
             views.setTextViewText(R.id.widgetStreakStatus, studiedToday
                 ? petName + L.s(context, " çok mutlu! ✓", " is so happy! ✓")
                 : (days > 0 ? petName + L.s(context, " seni bekliyor…", " is waiting for you…") : L.s(context, petName + " ile çalışmaya başla!", "Start studying with " + petName + "!")));
@@ -82,6 +83,10 @@ public class StreakWidgetProvider extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.widgetStreakRoot, pendingIntent);
 
         appWidgetManager.updateAppWidget(appWidgetId, views);
+    }
+
+    private static String capitalize(String s) {
+        return s.isEmpty() ? s : s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1);
     }
 
     private String isoDateToday() {

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Benimle Ders Çalış</string>
+    <string name="app_name">Benimle Çalış</string>
     <string name="widget_exam_label">Sınav Geri Sayımı</string>
     <string name="widget_streak_label">Çalışma Serisi</string>
     <string name="widget_days">gün</string>

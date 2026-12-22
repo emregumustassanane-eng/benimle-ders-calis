@@ -1,8 +1,9 @@
-"""Benimle Ders Çalış: HY-MT1.5 ile yerel çeviri + doğrulama hattı.
+"""Benimle Çalış: HY-MT1.5 ile yerel çeviri + doğrulama hattı.
 
   python pipeline.py translate PORT    # 1.8B: İngilizce -> hedef diller
   python pipeline.py verify PORT       # 1.8B: geri çeviri + kontroller -> flagged
   python pipeline.py fix PORT          # 7B: işaretlileri yeniden çevir + geri çevir
+  python pipeline.py gloss PORT        # 7B: sandık/mola/seri gibi terimleri sözlük ipucuyla çevir (glossary.py)
   python pipeline.py emit              # js/i18n_<kod>.js dosyalarını yaz
 Sonuçlar out/<kod>.jsonl içinde birikir; yarıda kalırsa kaldığı yerden sürer.
 """
@@ -10,7 +11,7 @@ import json, os, re, sys, io, time, urllib.request, unicodedata
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ASSETS = r'C:\Users\ASUS\Desktop\benimle_ders_calis_proje\app\src\main\assets'
+ASSETS = r'C:\Users\ASUS\Desktop\uygulamalar\benimle_ders_calis_proje\app\src\main\assets'
 OUT = os.path.join(HERE, 'out')
 os.makedirs(OUT, exist_ok=True)
 
@@ -228,13 +229,48 @@ def fix(port):
         print(lang, 'fixed', len(todo), 'in %.0fs' % (time.time() - t0), 'still broken', sum(1 for o in res.values() if o.get('issues')), flush=True)
 
 
+def gloss(port):
+    """Re-translate strings with ambiguous game terms, giving the 7B model the
+    term translations from glossary.py (HY-MT terminology prompt)."""
+    from glossary import TERMS, FIXED
+    names = {'de': '德语', 'fr': '法语', 'es': '西班牙语', 'it': '意大利语', 'pt': '葡萄牙语', 'nl': '荷兰语', 'pl': '波兰语',
+             'cs': '捷克语', 'ru': '俄语', 'uk': '乌克兰语', 'zh': '中文', 'ja': '日语', 'ar': '阿拉伯语', 'fa': '波斯语'}
+    rx = {t: re.compile(r'\b' + re.sub('s$', '', t) + r's?\b', re.I) for t in TERMS}
+    src = load_source()
+    for lang in LANGS:
+        res = load(lang)
+        todo = [(o, h) for o in res.values() if o['k'] in src and o['en'] not in FIXED and not o.get('gloss')
+                for h in [[t for t in TERMS if rx[t].search(o['en'])]] if h]
+        t0 = time.time()
+        def job(x):
+            o, hits = x
+            enc, used = protect(o['en'])
+            p = '参考下面的翻译：\n' + '\n'.join('%s 翻译成 %s' % (t, TERMS[t][lang]) for t in hits) + \
+                '\n\n将以下文本翻译为%s，注意只需要输出翻译后的结果，不要额外解释：\n\n%s' % (names[lang], enc)
+            t2 = unprotect(call(port, p), used)
+            iss = struct_issues(o['en'], t2, lang)
+            if '翻译成' in t2 or (lang not in ('zh', 'ja') and re.search(r'[\u4e00-\u9fff]', t2)):
+                iss.append('chatty')
+            if not iss:
+                o.update({'t': t2, 'issues': [], 'by': '7g', 'flag': False})
+            o['gloss'] = True
+            return not iss
+        ok = run_pool(port, todo, job, workers=4)
+        save_all(lang, res)
+        print(lang, 'gloss', sum(ok), '/', len(todo), 'in %.0fs' % (time.time() - t0), flush=True)
+
+
 def emit():
+    from glossary import FIXED
     src = load_source()
     report = {}
     for lang in LANGS:
         res = load(lang)
         d, skipped = {}, 0
         for k in src:
+            if src[k] in FIXED:
+                d[k] = FIXED[src[k]][lang]
+                continue
             o = res.get(k)
             # Structurally broken output is dropped: the app then falls back to English.
             if not o or not o.get('t') or o.get('issues'):
@@ -260,4 +296,4 @@ if __name__ == '__main__':
     if stage == 'emit':
         emit()
     else:
-        {'translate': translate, 'verify': verify, 'fix': fix}[stage](sys.argv[2])
+        {'translate': translate, 'verify': verify, 'fix': fix, 'gloss': gloss}[stage](sys.argv[2])

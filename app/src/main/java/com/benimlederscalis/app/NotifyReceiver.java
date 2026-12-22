@@ -39,7 +39,7 @@ public class NotifyReceiver extends BroadcastReceiver {
             // Uygulama ekrandayken alarmı uygulama kendisi çalar (Durdur kartıyla)
             if (MainActivity.inForeground && NotificationHelper.CHANNEL_ALARM.equals(channel)) channel = NotificationHelper.CHANNEL_TIMER;
             if (MainActivity.inForeground) { NotificationHelper.forgetOneShot(ctx, id); return; }
-            NotificationHelper.post(ctx, id, title == null ? L.s(ctx, "Benimle Ders Çalış", "Study With Me") : title,
+            NotificationHelper.post(ctx, id, title == null ? L.s(ctx, "Benimle Çalış", "Study With Me") : title,
                 body == null ? "" : body, channel == null ? NotificationHelper.CHANNEL_TIMER : channel);
             NotificationHelper.forgetOneShot(ctx, id);
         } else if (NotificationHelper.ACTION_DAILY.equals(action)) {
