@@ -2,7 +2,7 @@
 // v4 KABUK — sade ana ekran ve yeni gezinme.
 //  - Oda ekranında yalnızca sahne, konuşma balonu, "Tek Tuşla Başla" kartı
 //    ve bir "⋯" menüsü kalır (tam ekran, güç tasarrufu, animasyon, hava).
-//  - Yağmur / müzik / hava durumu "Çalışma Arkadaşım > Oda" menüsüne taşındı.
+//  - Oda menüsü iki sekmedir: Oda düzeni ve Hava. Ses yalnızca Ayarlar > Ses'te.
 //  - Hava durumu: Canlı (Open-Meteo, anahtarsız) ya da elle seçilir; pencerenin
 //    üstüne yağmur, kar, bulut, sis, fırtına ve gece efekti çizer.
 //  - Güç tasarrufu modu: ekran yatay, karanlık, yalnızca sayaç.
@@ -177,7 +177,7 @@ function renderWeatherChip() {
   if (!el) return;
   if (weatherState.mode !== 'live' || !weatherState.live) { el.innerHTML = ''; return; }
   const k = weatherKind(weatherFromCode(weatherState.live.code));
-  el.innerHTML = '<button type="button" onclick="openBuddy(\'roomUpgrade\')" class="px-2 py-1 rounded-xl bg-warm-950/80 backdrop-blur-md border border-warm-700/70 text-[10px] font-bold text-warm-100 shadow" title="Anlık hava durumu">' +
+  el.innerHTML = '<button type="button" onclick="roomTab=\'weather\'; openBuddy(\'roomUpgrade\')" class="px-2 py-1 rounded-xl bg-warm-950/80 backdrop-blur-md border border-warm-700/70 text-[10px] font-bold text-warm-100 shadow" title="Anlık hava durumu">' +
     (weatherState.live.isDay === 0 && k.id === 'clear' ? '🌙' : k.icon) + ' ' + weatherState.live.temp + '°</button>';
 }
 
@@ -232,45 +232,38 @@ function drawWeatherOverlay(ctx, r, w, tick) {
   ctx.restore();
 }
 
-// ---------------------------------------------------------------- ATMOSPHERE PANEL (Oda menüsü)
-let atmosOpen = true;
+// ---------------------------------------------------------------- ODA MENÜSÜ: Oda düzeni | Hava
+let roomTab = 'decor';
+function setRoomTab(t) {
+  if (roomTab === t) return;
+  roomTab = t;
+  if (typeof renderRoomEditor === 'function') renderRoomEditor();
+}
+
 function renderAtmosBox() {
-  const box = document.getElementById('roomAtmosBox');
-  if (!box) return;
-  const chip = (on, html, onclick, extra) => '<button type="button" onclick="' + onclick + '" class="atmos-chip ' + (on ? 'is-on' : '') + ' ' + (extra || '') + '">' + html + '</button>';
+  const body = document.getElementById('roomEditorBody');
+  if (!body || roomTab !== 'weather' || body.offsetParent === null) return;
   const m = weatherState.mode;
-  let weatherRow = chip(m === 'live', '📍 Canlı', "setWeatherMode('live')") +
-    WEATHER_KINDS.map(k => chip(m === 'manual' && weatherState.manual === k.id, k.icon + ' ' + k.name, "setWeatherMode('manual','" + k.id + "')")).join('') +
-    chip(m === 'view', '🖼️ Manzaraya göre', "setWeatherMode('view')");
-  let liveLine = '';
+  const tile = (on, icon, name, onclick) => '<button type="button" onclick="' + onclick + '" aria-pressed="' + on + '" class="wx-tile ' + (on ? 'is-on' : '') + '"><b>' + icon + '</b><span>' + name + '</span></button>';
+  const tiles = tile(m === 'view', '🪟', 'Manzaraya göre', "setWeatherMode('view')") + tile(m === 'live', '📍', 'Canlı hava', "setWeatherMode('live')") +
+    WEATHER_KINDS.map(k => tile(m === 'manual' && weatherState.manual === k.id, k.icon, k.name, "setWeatherMode('manual','" + k.id + "')")).join('');
+  let live = '';
   if (m === 'live') {
     const lv = weatherState.live, pl = weatherState.place;
-    liveLine = '<div class="flex flex-col gap-1.5 mt-1.5 p-2 rounded-xl bg-warm-950/70 border border-warm-800">' +
-      (pl && lv ? '<div class="text-[11px] text-warm-100 font-bold">' + weatherKind(weatherFromCode(lv.code)).icon + ' ' + escapeAtmos(pl.name) + ' • ' + lv.temp + '° • ' + weatherKind(weatherFromCode(lv.code)).name + (lv.isDay === 0 ? ' (gece)' : '') + '</div>'
-        : '<div class="text-[11px] text-warm-300">Pencerendeki hava gerçek havayla aynı olsun. Konumunu kullan ya da şehrini yaz:</div>') +
+    live = '<div class="flex flex-col gap-2 p-3 rounded-xl bg-warm-950/70 border border-warm-800">' +
+      (pl && lv ? '<div class="text-xs text-warm-100 font-bold">' + weatherKind(weatherFromCode(lv.code)).icon + ' ' + escapeAtmos(pl.name) + ' • ' + lv.temp + '° • ' + weatherKind(weatherFromCode(lv.code)).name + (lv.isDay === 0 ? ' (gece)' : '') + '</div>'
+        : '<div class="text-xs text-warm-300">Penceren şehrindeki gerçek havayı göstersin:</div>') +
       '<div class="flex gap-1.5">' +
-        '<button type="button" onclick="weatherUseLocation()" class="shrink-0 px-2 py-1.5 rounded-lg bg-sky-600/30 border border-sky-500/40 text-sky-100 text-[11px] font-extrabold">📍 Konumum</button>' +
-        '<input id="weatherCityInput" type="text" maxlength="40" placeholder="Şehir (ör. Ankara)" value="' + (pl && pl.name !== 'Konumun' ? escapeAtmos(pl.name) : '') + '" class="flex-1 min-w-0 bg-warm-900 border border-warm-700 rounded-lg px-2 py-1 text-xs text-white" onkeydown="if(event.key===\'Enter\')weatherSearchCity()" />' +
-        '<button type="button" onclick="weatherSearchCity()" class="shrink-0 px-2 py-1.5 rounded-lg bg-warm-800 text-warm-100 text-[11px] font-extrabold">Ara</button>' +
+        '<input id="weatherCityInput" type="text" maxlength="40" placeholder="Şehir (ör. Ankara)" value="' + (pl && pl.name !== 'Konumun' ? escapeAtmos(pl.name) : '') + '" class="flex-1 min-w-0 bg-warm-900 border border-warm-700 rounded-lg px-2 py-1.5 text-xs text-white" onkeydown="if(event.key===\'Enter\')weatherSearchCity()" />' +
+        '<button type="button" onclick="weatherSearchCity()" class="set-mini">Ara</button>' +
+        '<button type="button" onclick="weatherUseLocation()" class="set-mini">📍 Konumum</button>' +
       '</div>' +
-      '<div class="text-[9px] text-warm-500">Veri: Open-Meteo. Konumun yalnızca hava durumunu almak için kullanılır.</div>' +
+      '<div class="text-[10px] text-warm-400">Veri: Open-Meteo. Konumun yalnızca hava durumunu almak için kullanılır.</div>' +
     '</div>';
   }
-  const snd = (typeof activeSounds !== 'undefined') ? activeSounds : {};
-  const soundRow =
-    chip(!!snd.rain, '🌧️ Yağmur', "toggleBuiltInChannel('rain'); renderAtmosBox()") +
-    chip(!!snd.lofi, '🎹 Lo-fi', "toggleBuiltInChannel('lofi'); renderAtmosBox()") +
-    chip(!!snd.fire, '🔥 Şömine', "toggleBuiltInChannel('fire'); renderAtmosBox()") +
-    chip(!!snd.focus, '🎧 Odak tonu', "toggleBuiltInChannel('focus'); renderAtmosBox()") +
-    chip(false, '⚙️ Tüm ses ayarları', "openModal('music')");
-  box.innerHTML =
-    '<button type="button" onclick="atmosOpen=!atmosOpen; renderAtmosBox()" class="w-full flex items-center justify-between text-left">' +
-      '<span class="text-[11px] font-extrabold text-amber-300">🌦️ Hava & Ses</span><span class="text-warm-400 text-xs">' + (atmosOpen ? '▾' : '▸') + '</span></button>' +
-    (atmosOpen ?
-      '<div class="mt-1.5 text-[10px] font-bold text-warm-400">Hava durumu</div>' +
-      '<div class="atmos-row">' + weatherRow + '</div>' + liveLine +
-      '<div class="mt-2 text-[10px] font-bold text-warm-400">Ortam sesi</div>' +
-      '<div class="atmos-row">' + soundRow + '</div>' : '');
+  body.innerHTML = '<div class="md:w-1/2 shrink-0">' + ROOM_PREVIEW_HTML + '</div>' +
+    '<div class="flex-1 min-h-0 min-w-0 overflow-y-auto flex flex-col gap-2"><div class="grid grid-cols-4 gap-1.5">' + tiles + '</div>' + live + '</div>';
+  mountRoomPreview();
 }
 
 function escapeAtmos(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -278,18 +271,10 @@ function escapeAtmos(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&am
 if (typeof window.renderRoomEditor === 'function') {
   const _renderRoomEditorRaw = window.renderRoomEditor;
   window.renderRoomEditor = function () {
-    const r = _renderRoomEditorRaw.apply(this, arguments);
-    renderAtmosBox();
-    return r;
-  };
-}
-if (typeof window.syncAudioUIButtons === 'function') {
-  const _syncAudioRaw = window.syncAudioUIButtons;
-  window.syncAudioUIButtons = function () {
-    const r = _syncAudioRaw.apply(this, arguments);
-    const box = document.getElementById('roomAtmosBox');
-    if (box && box.offsetParent) renderAtmosBox();
-    return r;
+    document.getElementById('roomTabDecor').classList.toggle('is-on', roomTab === 'decor');
+    document.getElementById('roomTabWeather').classList.toggle('is-on', roomTab === 'weather');
+    if (roomTab === 'weather') { revertRoomTrial(); renderAtmosBox(); return; }
+    return _renderRoomEditorRaw.apply(this, arguments);
   };
 }
 

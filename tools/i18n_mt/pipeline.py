@@ -98,6 +98,8 @@ def struct_issues(src, out, lang):
             iss.append('tags')
     if src.count('\n') == 0 and out.count('\n') > 1:
         iss.append('newlines')
+    if '/' in TAG.sub('', out) and '/' not in TAG.sub('', src):
+        iss.append('slash')
     rx = LANGS[lang][1]
     letters = re.sub(r'[\W\d_]', '', TAG.sub('', src))
     if rx and len(letters) >= 3 and not re.search(rx, out):
@@ -273,6 +275,12 @@ def emit():
                 continue
             o = res.get(k)
             # Structurally broken output is dropped: the app then falls back to English.
+            if o and o.get('t') and '/' not in src[k] and '/' in re.sub(r'<[^>]*>', '', o['t']):
+                # "Geist/Verstand" gibi iki seçenekli çıktı: kısa metinde ilki alınır, uzunda İngilizce kalır.
+                if len(src[k].split()) <= 3 and '<' not in o['t']:
+                    o = dict(o, t=o['t'].split('/')[0].strip(), issues=[x for x in o.get('issues') or [] if x != 'slash'])
+                else:
+                    o = None
             if not o or not o.get('t') or o.get('issues'):
                 skipped += 1
                 continue

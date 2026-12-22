@@ -12,7 +12,8 @@ let achState = {
     sessionsToday: 0, bestDay: 0, todayISO: null, techniques: [],
     roomBuys: 0, roomEdits: 0, avatarEdits: 0,
     petPets: 0, petCare: 0, petSkins: 0, petNames: 0,
-    gamesOpened: 0, gamesWon: 0, wordWins: 0, wordFast: 0, goalsDone: 0
+    gamesOpened: 0, gamesWon: 0, wordWins: 0, wordFast: 0, goalsDone: 0,
+    g: null   // oyun kupaları: { win, best, low, flag, played, day }
   }
 };
 
@@ -21,7 +22,6 @@ const ACH_CATEGORIES = [
   { key: 'streak', label: 'Seri', icon: '🔥' },
   { key: 'room', label: 'Oda & Avatar', icon: '🛋️' },
   { key: 'pet', label: 'Evcil Hayvan', icon: '🐾' },
-  { key: 'games', label: 'Oyunlar', icon: '🎮' },
   { key: 'goals', label: 'Hedefler', icon: '📌' }
 ];
 
@@ -62,15 +62,83 @@ const ACHIEVEMENTS = [
   { id: 'pet_skin', cat: 'pet', icon: '🎀', name: 'Moda Pati', desc: 'Bir evcil hayvan kostümü satın al.', stat: 'petSkins', goal: 1, reward: 150 },
   { id: 'pet_name', cat: 'pet', icon: '🏷️', name: 'İsim Babası', desc: 'Evcil hayvanına yeni bir isim ver.', stat: 'petNames', goal: 1, reward: 50 },
 
-  { id: 'game_first', cat: 'games', icon: '🕹️', name: 'Mola Keyfi', desc: 'Bir mola oyunu aç.', stat: 'gamesOpened', goal: 1, reward: 50 },
-  { id: 'game_wins_10', cat: 'games', icon: '🥇', name: 'Oyun Canavarı', desc: 'Mola oyunlarında 10 kez kazan.', stat: 'gamesWon', goal: 10, reward: 400 },
-  { id: 'word_first', cat: 'games', icon: '🔤', name: 'Kelime Avcısı', desc: 'Günün kelimesini bul.', stat: 'wordWins', goal: 1, reward: 150 },
-  { id: 'word_5', cat: 'games', icon: '📖', name: 'Sözlük Kurdu', desc: 'Günün kelimesini 5 kez bul.', stat: 'wordWins', goal: 5, reward: 400 },
-  { id: 'word_fast', cat: 'games', icon: '⚡', name: 'Keskin Zeka', desc: 'Günün kelimesini en fazla 2 denemede bul.', stat: 'wordFast', goal: 1, reward: 500 },
 
   { id: 'goal_done', cat: 'goals', icon: '✅', name: 'Hedef Avcısı', desc: 'Bir çalışma hedefini tamamla.', stat: 'goalsDone', goal: 1, reward: 50 },
   { id: 'goals_10', cat: 'goals', icon: '📋', name: 'Liste Canavarı', desc: '10 çalışma hedefi tamamla.', stat: 'goalsDone', goal: 10, reward: 300 }
 ];
+
+// ---------------------------------------------------------------- OYUN KUPALARI
+// Oyun Salonu > Kupa Odası. tier: 1 bronz, 2 gümüş, 3 altın.
+const G = () => achState.stats.g || (achState.stats.g = { win: {}, best: {}, low: {}, flag: {}, played: {}, maps: {}, day: null, dayDone: [], trio: 0 });
+const win = id => G().win[id] || 0, best = id => G().best[id] || 0, flag = id => G().flag[id] || 0;
+const low = (id, max) => G().low[id] != null && G().low[id] <= max ? 1 : 0;
+const TROPHIES = [
+  { id: 'game_first', icon: '🕹️', tier: 1, name: 'Mola Keyfi', desc: 'Bir mola oyunu aç.', progress: () => achState.stats.gamesOpened, goal: 1, reward: 100 },
+  { id: 'game_explore', icon: '🧭', tier: 2, name: 'Meraklı Oyuncu', desc: '8 farklı oyun dene.', progress: () => Object.keys(G().played).length, goal: 8, reward: 250 },
+  { id: 'game_wins_10', icon: '🥇', tier: 2, name: 'Oyun Canavarı', desc: 'Mola oyunlarında 10 kez kazan.', progress: () => achState.stats.gamesWon, goal: 10, reward: 250 },
+  { id: 'game_wins_100', icon: '👑', tier: 3, name: 'Salonun Efsanesi', desc: 'Mola oyunlarında 100 kez kazan.', progress: () => achState.stats.gamesWon, goal: 100, reward: 600 },
+  { id: 'word_first', icon: '🔤', tier: 1, name: 'Kelime Avcısı', desc: 'Günün kelimesini bul.', progress: () => achState.stats.wordWins, goal: 1, reward: 100 },
+  { id: 'word_5', icon: '📖', tier: 2, name: 'Sözlük Kurdu', desc: 'Günün kelimesini 5 kez bul.', progress: () => achState.stats.wordWins, goal: 5, reward: 250 },
+  { id: 'word_fast', icon: '⚡', tier: 3, name: 'Keskin Zeka', desc: 'Günün kelimesini en fazla 2 denemede bul.', progress: () => achState.stats.wordFast, goal: 1, reward: 600 },
+  { id: 'daily_trio', icon: '📅', tier: 3, name: 'Günün Üçlüsü', desc: 'Üç günlük oyunu aynı gün bitir.', progress: () => G().trio, goal: 3, reward: 600 },
+  { id: 'snake_10', icon: '🐍', tier: 1, name: 'Acemi Yılancı', desc: 'Piksel Yılan\'da 10 puan yap.', progress: () => best('snake'), goal: 10, reward: 100 },
+  { id: 'snake_30', icon: '🐉', tier: 3, name: 'Dev Yılan', desc: 'Piksel Yılan\'da 30 puan yap.', progress: () => best('snake'), goal: 30, reward: 600 },
+  { id: 'snake_maps', icon: '🗺️', tier: 2, name: 'Harita Gezgini', desc: 'Piksel Yılan\'da 4 farklı harita oyna.', progress: () => Object.keys(G().maps).length, goal: 4, reward: 250 },
+  { id: 'mines_win', icon: '💣', tier: 1, name: 'Mayın Uzmanı', desc: 'Mayın Tarlası\'nı temizle.', progress: () => win('mines'), goal: 1, reward: 100 },
+  { id: 'mines_fast', icon: '⏱️', tier: 3, name: 'Soğukkanlı', desc: 'Mayın Tarlası\'nı 90 saniyede bitir.', progress: () => low('mines', 90), goal: 1, reward: 600 },
+  { id: 'memory_sharp', icon: '🐾', tier: 2, name: 'Fil Hafızası', desc: 'Pati Hafıza\'yı en fazla 16 hamlede bitir.', progress: () => low('memory', 16), goal: 1, reward: 250 },
+  { id: 'xox_win', icon: '❌', tier: 1, name: 'Üçü Bir Arada', desc: 'XOX maçı kazan.', progress: () => win('xox'), goal: 1, reward: 100 },
+  { id: 'xox_master', icon: '🧠', tier: 3, name: 'Ustayı Yenen', desc: 'XOX\'te Usta\'ya karşı 3 maç kazan.', progress: () => flag('xox_hard'), goal: 3, reward: 600 },
+  { id: 'four_win', icon: '🟠', tier: 2, name: 'Dörtte Dört', desc: 'Dört Taş\'ta 3 kez kazan.', progress: () => win('four'), goal: 3, reward: 250 },
+  { id: 'slide_win', icon: '🔢', tier: 2, name: 'Sıraya Dizen', desc: 'Kayan Sayılar\'ı çöz.', progress: () => win('slide'), goal: 1, reward: 250 },
+  { id: 'simon_8', icon: '🎨', tier: 1, name: 'Renk Avcısı', desc: 'Renk Sırası\'nda 8. seviyeye ulaş.', progress: () => best('simon'), goal: 8, reward: 100 },
+  { id: 'simon_15', icon: '🌈', tier: 3, name: 'Gökkuşağı Hafızası', desc: 'Renk Sırası\'nda 15. seviyeye ulaş.', progress: () => best('simon'), goal: 15, reward: 600 },
+  { id: 'sudoku_first', icon: '🧩', tier: 1, name: 'İlk Sudoku', desc: 'Bir sudoku çöz.', progress: () => win('sudoku'), goal: 1, reward: 100 },
+  { id: 'sudoku_clean', icon: '✨', tier: 2, name: 'Hatasız Sudoku', desc: 'Bir sudokuyu hiç hata yapmadan çöz.', progress: () => flag('sudoku_clean'), goal: 1, reward: 250 },
+  { id: 'sudoku_10', icon: '🏯', tier: 3, name: 'Sudoku Ustası', desc: 'Orta zorlukta 10 sudoku çöz.', progress: () => flag('sudoku_medium'), goal: 10, reward: 600 },
+  { id: 'hangman_clean', icon: '🪢', tier: 2, name: 'İpten Dönen', desc: 'Adam Asmaca\'yı hiç yanlış yapmadan bil.', progress: () => flag('hangman_clean'), goal: 1, reward: 250 },
+  { id: 'search_5', icon: '🔍', tier: 1, name: 'Harf Dedektifi', desc: 'Kelime Avı\'nda 5 tablo bitir.', progress: () => win('wordsearch'), goal: 5, reward: 100 },
+  { id: 'wheel_1', icon: '🎡', tier: 1, name: 'Çark Döndü', desc: 'Harf Çarkı\'nı bitir.', progress: () => win('wheel'), goal: 1, reward: 100 },
+  { id: 'wheel_7', icon: '🎠', tier: 3, name: 'Çark Ustası', desc: '7 Harf Çarkı bulmacası bitir.', progress: () => win('wheel'), goal: 7, reward: 600 },
+  { id: 'anagram_3', icon: '🔀', tier: 1, name: 'Harf Cambazı', desc: 'Kelime Karıştırma\'yı 3 kez bitir.', progress: () => win('anagram'), goal: 3, reward: 100 },
+  { id: 'bricks_1000', icon: '🧱', tier: 2, name: 'Yıkım Ekibi', desc: 'Tuğla Kırıcı\'da 1000 puan yap.', progress: () => best('bricks'), goal: 1000, reward: 250 },
+  { id: 'lights_10', icon: '💡', tier: 2, name: 'Elektrikçi', desc: 'Işıkları Söndür\'de 10. bölümü geç.', progress: () => best('lights'), goal: 10, reward: 250 },
+  { id: 'reaction_300', icon: '🚦', tier: 1, name: 'Hızlı Parmak', desc: 'Refleks ortalaman 350 ms altına insin.', progress: () => low('reaction', 350), goal: 1, reward: 100 },
+  { id: 'reaction_230', icon: '🚀', tier: 3, name: 'Işık Hızı', desc: 'Refleks ortalaman 260 ms altına insin.', progress: () => low('reaction', 260), goal: 1, reward: 600 },
+  { id: 'chess_win', icon: '♟️', tier: 2, name: 'Şah Mat', desc: 'Satrançta yapay zekayı yen.', progress: () => flag('chess_game'), goal: 1, reward: 250 },
+  { id: 'chess_hard', icon: '♛', tier: 3, name: 'Büyük Usta', desc: 'Satrançta Zor seviyeyi yen.', progress: () => flag('chess_hard'), goal: 1, reward: 600 },
+  { id: 'chess_puzzles', icon: '🔎', tier: 2, name: 'Taktik Avcısı', desc: '20 satranç bulmacası çöz.', progress: () => flag('chess_puzzle'), goal: 20, reward: 250 },
+  { id: 'checkers_win', icon: '⛀', tier: 1, name: 'Dama Demek', desc: 'Damada yapay zekayı yen.', progress: () => win('checkers'), goal: 1, reward: 100 },
+];
+TROPHIES.forEach(t => { t.trophy = true; ACHIEVEMENTS.push(t); });
+
+function trophyEvent(type, id, extra) {
+  const g = G(), x = extra || {};
+  const bump = k => { g.flag[k] = (g.flag[k] || 0) + 1; };
+  const lower = v => { if (v != null && (g.low[id] == null || v < g.low[id])) g.low[id] = v; };
+  if (type === 'open') g.played[id] = 1;
+  if (type === 'score') {
+    if (x.unit === 'ms') lower(x.score); else g.best[id] = Math.max(g.best[id] || 0, x.score || 0);
+    if (id === 'snake' && x.map) g.maps[x.map] = 1;
+  }
+  if (type === 'win') {
+    if (!x.puzzle) g.win[id] = (g.win[id] || 0) + 1;
+    if (id === 'mines') lower(x.seconds);
+    if (id === 'memory') lower(x.moves);
+    if (id === 'bricks') g.best.bricks = Math.max(g.best.bricks || 0, x.score || 0);
+    if (id === 'lights') g.best.lights = Math.max(g.best.lights || 0, x.level || 0);
+    if (id === 'xox' && x.diff === 'hard') bump('xox_hard');
+    if (id === 'sudoku') { if (!x.mistakes) bump('sudoku_clean'); if (x.diff === 'medium') bump('sudoku_medium'); }
+    if (id === 'hangman' && !x.wrong) bump('hangman_clean');
+    if (id === 'chess') { if (x.puzzle) bump('chess_puzzle'); else { bump('chess_game'); if (x.diff === 'hard') bump('chess_hard'); } }
+  }
+  if ((type === 'win' || (type === 'lose' && id === 'daily_puzzle')) && ['wordle', 'wheel', 'daily_puzzle'].includes(id)) {
+    const today = achTodayISO();
+    if (g.day !== today) { g.day = today; g.dayDone = []; }
+    if (!g.dayDone.includes(id)) g.dayDone.push(id);
+    g.trio = Math.max(g.trio, g.dayDone.length);
+  }
+}
 
 function loadAchievements() {
   try {
@@ -134,42 +202,65 @@ function achCheckAll() {
     if (typeof ecoAddGold === 'function') ecoAddGold(ecoAchievementGold(reward));
   }
   if (document.hidden && typeof nativeNotifyAchievement === 'function') nativeNotifyAchievement(fresh[0].name);
-  const modal = document.getElementById('modalAchievements');
-  if (modal && !modal.classList.contains('hidden')) renderAchievementsModal();
+  const cup = fresh.filter(a => a.trophy).pop();
+  if (cup && typeof appToast === 'function') appToast('🏆 <span>Yeni kupa:</span> <b>' + cup.name + '</b>', 3200);
+  const room = document.getElementById('trophyRoomView');
+  if (room && room.offsetParent) renderTrophyRoom();
 }
 
-let achFilter = 'all';
+const TROPHY_COLORS = { 0: ['#3a322b', '#463c33', '#2e2721'], 1: ['#b9703f', '#dd9a66', '#87492a'], 2: ['#aeb6c2', '#e3e8ee', '#7b8492'], 3: ['#e3ab2e', '#ffdf7e', '#a8741a'] };
+const trophyCache = {};
+function trophyImg(tier) {
+  if (trophyCache[tier]) return trophyCache[tier];
+  const [c, lt, dk] = TROPHY_COLORS[tier];
+  const sp = pxSprite('trophy|' + tier, 18, 19, g => {
+    g.rect(1, 3, 16, 1, c); g.rect(1, 3, 1, 5, c); g.rect(16, 3, 1, 5, c); g.rect(2, 8, 2, 1, c); g.rect(14, 8, 2, 1, c);
+    g.rect(4, 1, 10, 9, c); g.rect(5, 10, 8, 1, c); g.rect(6, 11, 6, 1, dk); g.rect(3, 1, 12, 1, lt);
+    g.rect(5, 3, 1, 5, lt); g.rect(13, 2, 1, 8, dk); g.rect(8, 12, 2, 2, dk);
+    g.rect(6, 14, 6, 1, c); g.rect(4, 15, 10, 3, tier ? '#5a3a24' : dk); g.rect(4, 15, 10, 1, tier ? '#7a5236' : c); g.rect(7, 16, 4, 1, tier ? lt : c);
+  }, []);
+  return (trophyCache[tier] = pxCanvasToDataUrl(sp, 4));
+}
 
-function renderAchievementsModal() {
-  const body = document.getElementById('achievementsBody');
-  if (!body) return;
-  const total = ACHIEVEMENTS.length, done = ACHIEVEMENTS.filter(a => achState.unlocked[a.id]).length;
-  const summary = document.getElementById('achievementsSummary');
-  if (summary) summary.textContent = done + ' / ' + total;
-  const chips = [{ key: 'all', label: 'Tümü', icon: '🏆' }].concat(ACH_CATEGORIES).map(c =>
-    '<button type="button" onclick="achFilter=\'' + c.key + '\'; renderAchievementsModal()" class="' +
-    (achFilter === c.key ? 'bg-terracotta-600 text-white border-terracotta-400' : 'bg-warm-950 text-warm-300 border-warm-700') +
-    ' shrink-0 px-2 py-1 rounded-lg border text-[10px] font-bold">' + c.icon + ' ' + c.label + '</button>').join('');
-  const list = ACHIEVEMENTS.filter(a => achFilter === 'all' || a.cat === achFilter)
-    .sort((x, y) => (achState.unlocked[y.id] ? 1 : 0) - (achState.unlocked[x.id] ? 1 : 0));
-  const cards = list.map(a => {
-    const got = !!achState.unlocked[a.id];
-    const p = Math.min(a.goal, achProgress(a)), pct = Math.round(p / a.goal * 100);
-    return '<div class="rounded-xl border p-2 flex items-center gap-2 ' + (got ? 'border-yellow-500/60 bg-yellow-500/10' : 'border-warm-800 bg-warm-950/70') + '">' +
-      '<div class="w-10 h-10 rounded-lg flex items-center justify-center text-xl shrink-0 ' + (got ? 'bg-yellow-500/20' : 'bg-warm-900 grayscale opacity-60') + '">' + a.icon + '</div>' +
-      '<div class="min-w-0 flex-1">' +
-        '<div class="flex items-center justify-between gap-1"><span class="text-xs font-extrabold truncate ' + (got ? 'text-yellow-200' : 'text-warm-200') + '">' + a.name + '</span>' +
-        '<span class="text-[9px] font-bold shrink-0 ' + (got ? 'text-sage-300' : 'text-yellow-300/80') + '">' + (got ? '✓ Açıldı' : '+' + a.reward + ' 🪙') + '</span></div>' +
-        '<div class="text-[10px] text-warm-400 truncate">' + a.desc + '</div>' +
-        (got ? '' : '<div class="mt-1 h-1.5 rounded-full bg-warm-800 overflow-hidden"><div class="h-full bg-terracotta-500" style="width:' + pct + '%"></div></div><div class="text-[9px] text-warm-500 mt-0.5">' + p + ' / ' + a.goal + '</div>') +
-      '</div></div>';
-  }).join('');
-  body.innerHTML = '<div class="flex gap-1 overflow-x-auto pb-1 shrink-0">' + chips + '</div>' +
-    '<div class="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 content-start">' + cards + '</div>';
+function trophyTap(id) {
+  const a = TROPHIES.find(t => t.id === id), got = achState.unlocked[id];
+  appToast('<b>' + a.icon + ' ' + a.name + '</b><br><span>' + a.desc + '</span><br><span>' + (got ? '✓ Kazanıldı' : Math.min(a.goal, achProgress(a)) + ' / ' + a.goal) + '</span>', 3200);
+}
+
+function achCardHtml(a) {
+  const got = !!achState.unlocked[a.id];
+  const p = Math.min(a.goal, achProgress(a));
+  return '<div class="set-row" style="cursor:default"><span class="set-ico"' + (got ? '' : ' style="filter:grayscale(1);opacity:.5"') + '>' + a.icon + '</span>' +
+    '<span class="flex-1 min-w-0"><span class="set-lbl block">' + a.name + '</span><span class="set-sub block">' + a.desc + '</span></span>' +
+    '<span class="set-val">' + (got ? '✓' : p + ' / ' + a.goal) + '</span></div>';
+}
+
+function renderTrophyRoom() {
+  const box = document.getElementById('trophyRoomView');
+  if (!box) return;
+  const done = TROPHIES.filter(a => achState.unlocked[a.id]).length;
+  const per = window.innerWidth >= 640 ? 6 : 4;
+  let shelves = '';
+  for (let i = 0; i < TROPHIES.length; i += per) {
+    shelves += '<div class="shelf">' + TROPHIES.slice(i, i + per).map(a => {
+      const got = !!achState.unlocked[a.id];
+      return '<button type="button" class="trophy ' + (got ? 'is-won' : '') + '" onclick="trophyTap(\'' + a.id + '\')"><span>' + a.name + '</span><img src="' + trophyImg(got ? a.tier : 0) + '" alt="" class="pixelated" /></button>';
+    }).join('') + '</div>';
+  }
+  const open = box.querySelector('details') && box.querySelector('details').open;
+  const rest = ACHIEVEMENTS.filter(a => !a.trophy), restDone = rest.filter(a => achState.unlocked[a.id]).length;
+  box.innerHTML =
+    '<div class="flex items-center gap-3 mb-4"><span class="text-xs font-extrabold text-amber-300 whitespace-nowrap">🏆 ' + done + ' / ' + TROPHIES.length + '</span>' +
+      '<div class="flex-1 h-2 rounded-full bg-warm-800 overflow-hidden"><div class="h-full bg-amber-500" style="width:' + Math.round(done / TROPHIES.length * 100) + '%"></div></div></div>' +
+    shelves +
+    '<div class="set-group"><details class="set-details"' + (open ? ' open' : '') + '><summary class="set-row"><span class="set-ico">📚</span><span class="set-lbl flex-1">Çalışma başarımları</span><span class="set-val">' + restDone + ' / ' + rest.length + '</span><span class="set-chev">›</span></summary>' +
+      rest.map(achCardHtml).join('') + '</details></div>';
 }
 
 // Mini-game events from js/break_games.js
 window.onBreakGameEvent = function (type, gameId, extra) {
+  trophyEvent(type, gameId, extra);
+  if (type === 'score' || type === 'lose') { saveAchievements(); achCheckAll(); return; }
   if (type === 'open') achTrack('gamesOpened');
   else if (type === 'win') achTrack('gamesWon');
   else if (type === 'daily_word_win') {

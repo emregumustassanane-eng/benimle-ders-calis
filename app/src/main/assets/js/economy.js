@@ -1,11 +1,9 @@
 // =========================================================================
 // EKONOMİ: altın + elmas, 7 enderlikte sandık, saatlik sandık düşmesi,
 // 7 günlük giriş ödülü, mağaza, reklamsızlık süresi, pet pasifleri ve
-// kodla açılan geliştirici modu.
+//
 // =========================================================================
 const ECO_KEY = 'studyWithMe_economy_v2';
-const ECO_DEV_CODE = '1111';
-const ECO_DEV_BALANCE = 999999999;
 const CHEST_INTERVAL_MIN = 60;
 const CHEST_FRAMES = 4;
 
@@ -134,10 +132,7 @@ const ecoState = {
   daily: { streak: 0, lastClaim: null },
   studyDay: null,
   studyMinToday: 0,
-  firstSessionDay: null,
-  dev: false,
-  realGold: 0,
-  realGems: 0
+  firstSessionDay: null
 };
 
 function ecoLoad() {
@@ -167,7 +162,6 @@ function ecoYesterdayISO() {
 
 function ecoRand(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
 function ecoFmt(n) { return Number(n).toLocaleString('tr-TR'); }
-function ecoDevActive() { return !!ecoState.dev; }
 function chestTier(id) { return CHEST_TIERS.find(t => t.id === id) || CHEST_TIERS[0]; }
 function chestFrameUrl(id, frame) { return 'chests/' + id + '_' + frame + '.png'; }
 
@@ -178,9 +172,8 @@ function ecoActivePetMeta() {
 
 // ---------------------------------------------------------------- BALANCES
 function updateCoinDisplays() {
-  if (ecoState.dev) { userCoins = ECO_DEV_BALANCE; userGems = ECO_DEV_BALANCE; }
-  const gold = ecoState.dev ? '∞' : ecoFmt(userCoins);
-  const gems = ecoState.dev ? '∞' : ecoFmt(userGems);
+  const gold = ecoFmt(userCoins);
+  const gems = ecoFmt(userGems);
   document.querySelectorAll('[data-eco="gold"]').forEach(el => { el.textContent = gold; });
   document.querySelectorAll('[data-eco="gems"]').forEach(el => { el.textContent = gems; });
   const count = Object.values(ecoState.chests).reduce((a, b) => a + b, 0);
@@ -193,12 +186,12 @@ function updateCoinDisplays() {
 }
 
 function ecoAddGold(n) {
-  if (!ecoState.dev) userCoins += Math.round(n);
+  userCoins += Math.round(n);
   updateCoinDisplays();
 }
 
 function ecoAddGems(n) {
-  if (!ecoState.dev) userGems += n;
+  userGems += n;
   updateCoinDisplays();
 }
 
@@ -342,7 +335,7 @@ function rollChestContents(tier) {
     ecoAddGems(gems);
     items.push({ icon: '💎', label: gems + ' elmas' });
   }
-  if (Math.random() < tier.special || ecoState.devForceSpecial) {
+  if (Math.random() < tier.special) {
     const sp = ecoGrantSpecial(tier);
     if (sp) items.push({ ...sp, special: true });
   }
@@ -528,7 +521,7 @@ function adFreeActive() {
 function buyChest(id) {
   const tier = chestTier(id);
   if (tier.price === null || userGems < tier.price) return;
-  if (!ecoState.dev) userGems -= tier.price;
+  userGems -= tier.price;
   updateCoinDisplays();
   renderChestScene(tier);
 }
@@ -536,7 +529,7 @@ function buyChest(id) {
 function buyAdFree(hours) {
   const offer = AD_FREE_OFFERS.find(o => o.hours === hours);
   if (!offer || userGems < offer.price) return;
-  if (!ecoState.dev) userGems -= offer.price;
+  userGems -= offer.price;
   ecoState.adFreeUntil = Math.max(Date.now(), ecoState.adFreeUntil) + hours * 3600000;
   updateCoinDisplays();
   renderStoreModal();
@@ -590,13 +583,13 @@ function renderStoreModal() {
 
 // ---------------------------------------------------------------- PETS
 function isPetOwned(id) {
-  return ecoState.dev || (typeof petState !== 'undefined' && petState.ownedPets.includes(id));
+  return typeof petState !== 'undefined' && petState.ownedPets.includes(id);
 }
 
 function buyPet(id) {
   const meta = PET_META[id];
   if (!meta || isPetOwned(id) || userCoins < meta.price) return;
-  if (!ecoState.dev) userCoins -= meta.price;
+  userCoins -= meta.price;
   petState.ownedPets.push(id);
   petState.activeSpecies = id;
   savePetState();
@@ -610,7 +603,7 @@ function buyOrEquipBreed(breedId) {
   const d = petState.petsData[sp];
   const br = (PET_BREEDS[sp] || []).find(b => b.id === breedId);
   if (!br) return;
-  if (!d.ownedBreeds.includes(breedId) && !ecoState.dev) {
+  if (!d.ownedBreeds.includes(breedId)) {
     if (userCoins < br.price) return;
     userCoins -= br.price;
     d.ownedBreeds.push(breedId);
@@ -624,112 +617,15 @@ function buyOrEquipBreed(breedId) {
   renderPetsModal();
 }
 
-// ---------------------------------------------------------------- DEVELOPER MODE
-function submitDevCode() {
-  const inp = document.getElementById('devCodeInput');
-  const msg = document.getElementById('devCodeMsg');
-  if (!inp) return;
-  if (inp.value.trim() !== ECO_DEV_CODE) {
-    inp.value = '';
-    if (msg) msg.textContent = 'Kod hatalı.';
-    return;
-  }
-  inp.value = '';
-  if (msg) msg.textContent = '';
-  ecoState.realGold = userCoins;
-  ecoState.realGems = userGems;
-  ecoState.dev = true;
-  updateCoinDisplays();
-  renderDevPanel();
-}
-
-function exitDevMode() {
-  if (ecoState.testerAuto) { ecoState.testerOptOut = true; ecoState.testerAuto = false; }
-  ecoState.dev = false;
-  ecoState.devForceSpecial = false;
-  userCoins = ecoState.realGold;
-  userGems = ecoState.realGems;
-  if (typeof petState !== 'undefined' && !petState.ownedPets.includes(petState.activeSpecies)) {
-    petState.activeSpecies = petState.ownedPets[0];
-    savePetState();
-    if (typeof syncPetToWidget === 'function') syncPetToWidget();
-  }
-  ecoSave();
-  updateCoinDisplays();
-  renderDevPanel();
-}
-
-function devResetDaily() {
-  ecoState.daily = { streak: ecoState.daily.streak, lastClaim: ecoYesterdayISO() };
-  ecoSave();
-  showDailyDialog();
-}
-
-function devResetWordle() {
-  try { localStorage.removeItem('bg_wordle_day_v2'); localStorage.removeItem('bg_wordle_day_v2_en'); } catch (e) {}
-  renderDevPanel();
-}
-
-function devAddStudyHour() {
-  ecoRollDay();
-  ecoState.studyMinToday += 59;
-  ecoState.focusSinceChest = Math.max(ecoState.focusSinceChest, 59);
-  ecoOnFocusMinute();
-  renderDevPanel();
-}
-
-function renderDevPanel() {
-  const el = document.getElementById('devPanelBody');
-  if (!el) return;
-  if (!ecoState.dev) {
-    el.innerHTML =
-      '<div class="flex items-center gap-1.5">' +
-        '<input id="devCodeInput" type="password" inputmode="numeric" maxlength="8" placeholder="Kod" class="w-24 bg-warm-900 border border-warm-700 rounded-lg px-2 py-1 text-xs text-white" />' +
-        '<button type="button" onclick="submitDevCode()" class="px-3 py-1 rounded-lg bg-warm-800 hover:bg-warm-700 text-warm-200 text-xs font-bold border border-warm-700">Aç</button>' +
-        '<span id="devCodeMsg" class="text-[10px] font-bold text-rose-300"></span>' +
-      '</div>';
-    return;
-  }
-  el.innerHTML =
-    '<div class="text-[11px] font-bold text-sage-300 mb-1.5">Açık: altın ve elmas sınırsız, kilitler kapalı.</div>' +
-    '<div class="text-[10px] font-bold text-warm-300 mb-1">Sandık aç:</div>' +
-    '<div class="grid grid-cols-4 gap-1.5 mb-2">' + CHEST_TIERS.map(t =>
-      '<button type="button" onclick="renderChestScene(chestTier(\'' + t.id + '\'))" class="store-chest" style="--chest-glow:' + t.color + '">' +
-      '<img src="' + chestFrameUrl(t.id, 0) + '" alt="" class="pixelated" /><span class="text-[9px] font-bold text-white leading-tight">' + t.rarity + '</span></button>').join('') + '</div>' +
-    '<div class="grid grid-cols-2 gap-1.5">' +
-      '<button type="button" onclick="ecoDropChest(); switchMobileTab(\'room\')" class="dev-btn">Odaya sandık düşür</button>' +
-      '<button type="button" onclick="devAddStudyHour()" class="dev-btn">+1 saat çalışma</button>' +
-      '<button type="button" onclick="devResetDaily()" class="dev-btn">Günlük ödülü yenile</button>' +
-      '<button type="button" onclick="devResetWordle()" class="dev-btn">Kelime oyununu sıfırla</button>' +
-      '<button type="button" onclick="ecoState.devForceSpecial = !ecoState.devForceSpecial; renderDevPanel()" class="dev-btn col-span-2">Sandıktan pet/skin çıkar: ' + (ecoState.devForceSpecial ? 'Açık' : 'Kapalı') + '</button>' +
-      '<button type="button" onclick="exitDevMode()" class="dev-btn col-span-2">Geliştirici modundan çık</button>' +
-    '</div>';
-}
-
 ecoLoad();
 
-// ---------------------------------------------------------------- TESTÇİ SÜRÜMÜ
-// Kapalı test (Play Alpha) süresince Android uygulamasında her şey açık:
-// sınırsız altın/elmas/bilet, tüm kilitler kapalı (geliştirici modunun aynısı).
-// Web sürümü etkilenmez. ÜRETİME (Production) ÇIKMADAN ÖNCE false YAPILMALI.
-const BDC_TESTER_BUILD = true;
-(function applyTesterBuild() {
-  const android = typeof window.AndroidStreakBridge !== 'undefined';
-  if (!BDC_TESTER_BUILD || !android) {
-    // Testçi sürümünden normal sürüme geçen cihaz gerçek bakiyesine döner.
-    if (ecoState.testerAuto) {
-      ecoState.testerAuto = false;
-      ecoState.dev = false;
-      userCoins = ecoState.realGold || 0;
-      userGems = ecoState.realGems || 0;
-      ecoSave();
-    }
-    return;
-  }
-  if (ecoState.dev || ecoState.testerOptOut) return;
-  ecoState.realGold = userCoins;
-  ecoState.realGems = userGems;
-  ecoState.dev = true;
-  ecoState.testerAuto = true;
+// ---------------------------------------------------------------- ESKİ SINIRSIZ MOD
+// v7.1 ve öncesinde testçilerde her şey sınırsızdı. Güncellemeden sonra herkes
+// gerçek bakiyesine döner.
+(function dropUnlimitedMode() {
+  if (!ecoState.dev && !ecoState.testerAuto) return;
+  userCoins = ecoState.realGold || 0;
+  userGems = ecoState.realGems || 0;
+  ['dev', 'testerAuto', 'testerOptOut', 'devForceSpecial', 'realGold', 'realGems'].forEach(k => { delete ecoState[k]; });
   ecoSave();
 })();

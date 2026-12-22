@@ -32,10 +32,12 @@ const onlineState = {
   myRooms: [],
   activeRoom: null,      // room code while studying "together"
   duels: [],             // { id, game, opp, mine, theirs, result, at }
-  incomingDuels: [{ id: 'd_in1', game: 'snake', opp: 'u2', theirs: 340 }, { id: 'd_in2', game: 'math', opp: 'u5', theirs: 27 }],
+  incomingDuels: [{ id: 'd_in1', game: 'snake', opp: 'u2', theirs: 18 }, { id: 'd_in2', game: 'bricks', opp: 'u5', theirs: 1400 }],
   frame: 'none'
 };
 try { Object.assign(onlineState, JSON.parse(localStorage.getItem(ONLINE_KEY) || '{}')); } catch (e) {}
+// Kaldırılan oyunların eski düelloları listede kalmasın.
+['duels', 'incomingDuels'].forEach(k => { onlineState[k] = (onlineState[k] || []).filter(d => d.game !== 'math' && d.game !== 'bubbles'); });
 
 function saveOnline() {
   try { localStorage.setItem(ONLINE_KEY, JSON.stringify(onlineState)); } catch (e) {}
@@ -76,7 +78,7 @@ ONLINE_USERS.forEach(u => {
 });
 
 function gameSampleScore(id, r) {
-  const ranges = { snake: [40, 520], bricks: [200, 3200], math: [8, 42], simon: [4, 22], reaction: [190, 420], anagram: [2, 14], mines: [30, 240], sudoku: [180, 1400], slide: [40, 300], memory: [12, 40] };
+  const ranges = { snake: [6, 60], bricks: [200, 3200], simon: [4, 22], reaction: [190, 420], anagram: [2, 14], mines: [30, 240], sudoku: [180, 1400], slide: [40, 300], memory: [12, 40] };
   const [a, b] = ranges[id] || [1, 20];
   return Math.round(a + r() * (b - a));
 }
@@ -138,7 +140,6 @@ const AVATAR_FRAMES = [
 ];
 
 function frameUnlocked(f, st) {
-  if (typeof ecoDevActive === 'function' && ecoDevActive()) return true;
   st = st || myStats();
   if (f.month) return st.monthMin >= f.month;
   return st.streak >= (f.need || 0);
@@ -266,10 +267,8 @@ function showLaunchMenu() {
         launchCard('offline', '🏠', 'Çevrimdışı', 'Kendi pixel odanda, sanal çalışma arkadaşınla sessizce çalış. İnternet gerekmez.',
           ['10 odak tekniği', 'Kayıtlar ve istatistik', 'Mola oyunları ve sandıklar'], 'bg-warm-900 border-warm-700 hover:border-terracotta-400') +
         launchCard('online', '🌐', 'Çevrimiçi', 'Arkadaşlarınla aynı odada çalış, sıralamada yarış, oyunlarda düello yap.',
-          ['Oda kodu ve davet linki', 'Haftalık liderlik tablosu', '17 oyunda düello'], 'bg-gradient-to-br from-sky-950/60 via-warm-900 to-warm-900 border-sky-500/40 hover:border-sky-300') +
+          ['Oda kodu ve davet linki', 'Haftalık liderlik tablosu', 'Oyunlarda düello'], 'bg-gradient-to-br from-sky-950/60 via-warm-900 to-warm-900 border-sky-500/40 hover:border-sky-300') +
       '</div>' +
-      '<label class="flex items-center justify-center gap-2 text-[11px] text-warm-300 cursor-pointer"><input id="launchRemember" type="checkbox" ' + (onlineState.remember ? 'checked' : '') + ' class="w-4 h-4 accent-sage-500" /> Seçimimi hatırla, bu menüyü her açılışta gösterme</label>' +
-      '<div class="text-center text-[10px] text-warm-500">Çevrimiçine istediğin zaman odandaki 🌐 Çevrimiçi tuşundan geçebilirsin.</div>' +
     '</div></div>';
 }
 
@@ -284,8 +283,6 @@ function launchCard(mode, icon, title, desc, bullets, cls, extra) {
 }
 
 function launchChoose(mode, quick) {
-  const rem = document.getElementById('launchRemember');
-  onlineState.remember = !!(rem && rem.checked);
   onlineState.mode = mode;
   saveOnline();
   const el = document.getElementById('launchMenu');
@@ -293,6 +290,33 @@ function launchChoose(mode, quick) {
   if (mode === 'online') openOnlineHub('home');
   else closeOnlineHub();
   if (quick && typeof quickStartNow === 'function') quickStartNow();
+  else askRememberLaunch(mode);
+}
+
+// Her mod ilk kez seçildiğinde bir kez sorulur; sonra Ayarlar'dan değiştirilir.
+function askRememberLaunch(mode) {
+  const asked = onlineState.rememberAsked || (onlineState.rememberAsked = {});
+  if (onlineState.remember || asked[mode]) return;
+  asked[mode] = 1;
+  saveOnline();
+  const el = document.createElement('div');
+  el.id = 'rememberAsk';
+  el.className = 'app-sheet fixed inset-0 z-[96] bg-warm-950/80 flex items-center justify-center p-4';
+  el.innerHTML = '<div class="ask-card" role="dialog" aria-modal="true">' +
+    '<div class="text-base font-extrabold text-white mb-3">' + (mode === 'online' ? 'Hep çevrimiçi mi başlayalım?' : 'Hep çevrimdışı mı başlayalım?') + '</div>' +
+    '<div class="set-group"><label class="set-row"><span class="set-lbl flex-1">Seçimimi hatırla, açılış menüsünü gösterme</span><input type="checkbox" id="rememberAskChk" class="sw" /></label></div>' +
+    '<div id="rememberAskNote" class="hidden text-xs text-sage-300 leading-relaxed mt-2">Bu seçeneği Ayarlar kısmından dilediğin zaman değiştirebilirsin.</div>' +
+    '<button type="button" class="w-full mt-4 py-3 rounded-xl bg-terracotta-600 text-white text-sm font-extrabold">Tamam</button></div>';
+  document.body.appendChild(el);
+  const chk = el.querySelector('#rememberAskChk');
+  chk.onchange = () => { onlineState.remember = chk.checked; saveOnline(); el.querySelector('#rememberAskNote').classList.toggle('hidden', !chk.checked); };
+  el.querySelector('button').onclick = () => el.remove();
+}
+
+function setLaunchMenuShown(show) {
+  onlineState.remember = !show;
+  if (!onlineState.mode) onlineState.mode = 'offline';
+  saveOnline();
 }
 
 // ---------------------------------------------------------------- HUB SHELL

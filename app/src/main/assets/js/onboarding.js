@@ -207,7 +207,7 @@ if (typeof window.drawRoomScene === 'function') {
   window.drawRoomScene = function () {
     _drawRoomSceneRaw.apply(this, arguments);
     const sc = typeof roomScene !== 'undefined' ? roomScene : null;
-    if (sc && sc.ctx && sc.layers && (onboardState.fresh || onboardState.dusty)) {
+    if (sc && sc.ctx && sc.layers && (onboardState.fresh || onboardState.dusty || onboardState.replay)) {
       drawOnboardDirt(sc.ctx, sc.layers.L);
       updateDirtLift(sc.layers.L);
     }
@@ -215,7 +215,7 @@ if (typeof window.drawRoomScene === 'function') {
 }
 
 function onboardTap(e) {
-  if ((!onboardState.fresh && !onboardState.dusty) || typeof roomScene === 'undefined' || !roomScene.layers) return;
+  if ((!onboardState.fresh && !onboardState.dusty && !onboardState.replay) || typeof roomScene === 'undefined' || !roomScene.layers) return;
   const L = roomScene.layers.L;
   const rect = roomScene.canvas.getBoundingClientRect();
   const x = (e.clientX - rect.left) / rect.width * ROOM_W;
@@ -224,15 +224,16 @@ function onboardTap(e) {
   if (!hit) return;
   e.stopImmediatePropagation();
   const dustMode = onboardState.dusty && !onboardActive();
-  const reward = dustMode ? DUST_CLEAN_GOLD : ONBOARD_DIRT_GOLD;
+  // Rehberden tekrar oynanan turda temizlik altın kazandırmaz.
+  const reward = onboardState.replay ? 0 : dustMode ? DUST_CLEAN_GOLD : ONBOARD_DIRT_GOLD;
   onboardState.cleaned.push(hit.id);
-  if (!dustMode) onboardState.gold += ONBOARD_DIRT_GOLD;
+  if (!dustMode) onboardState.gold += reward;
   saveOnboard();
-  if (typeof ecoAddGold === 'function') ecoAddGold(reward);
+  if (reward && typeof ecoAddGold === 'function') ecoAddGold(reward);
   onboardFx.push({ x: hit.x + hit.w / 2, y: hit.y + hit.h / 2, life: 12 });
   if (typeof playSoftChime === 'function') playSoftChime(880, 0.08);
   const left = onboardDirtLeft(L).length;
-  appToast((hit.kind === 'box' ? '📦 Koli kaldırıldı' : hit.kind === 'web' ? '🕸️ Örümcek ağı temizlendi' : '🧽 Temizlendi') + ' • +' + reward + ' 🪙' + (left ? ' • ' + left + ' kaldı' : ''), 1600);
+  appToast((hit.kind === 'box' ? '📦 Koli kaldırıldı' : hit.kind === 'web' ? '🕸️ Örümcek ağı temizlendi' : '🧽 Temizlendi') + (reward ? ' • +' + reward + ' 🪙' : '') + (left ? ' • ' + left + ' kaldı' : ''), 1600);
   if (dustMode && !left) {
     onboardState.dusty = false;
     saveOnboard();
@@ -289,7 +290,7 @@ const ONBOARD_STEPS = {
     const total = onboardDirtSpots(L).length, left = onboardDirtLeft(L).length;
     return {
       anim: 'talk',
-      text: 'Önce şu tozdan kurtulalım. Odada parıldayan yerlere <b>dokun</b>: örümcek ağları, leke, toz, koli… Her temizlik sana biraz altın 🪙 kazandırır!',
+      text: 'Önce şu tozdan kurtulalım. Odada parıldayan yerlere <b>dokun</b>: örümcek ağları, leke, toz, koli…' + (onboardState.replay ? '' : ' Her temizlik sana biraz altın 🪙 kazandırır!'),
       progress: (total - left) + ' / ' + total + ' temizlendi',
       onShow: () => { if (typeof switchMobileTab === 'function' && window.innerWidth < 1024) switchMobileTab('room'); else openModal('none'); },
       buttons: []
@@ -297,7 +298,7 @@ const ONBOARD_STEPS = {
   },
   cleaned: () => ({
     anim: 'celebrate',
-    text: 'Pırıl pırıl oldu! ✨ Bak, temizlik sana <b>' + onboardState.gold + ' altın</b> kazandırdı. Asıl altın çalışınca gelir ama: her odak dakikası cebine altın koyar.',
+    text: onboardState.replay ? 'Pırıl pırıl oldu! ✨ Altını çalışarak kazanırsın: her odak dakikası cebine altın koyar.' : 'Pırıl pırıl oldu! ✨ Bak, temizlik sana <b>' + onboardState.gold + ' altın</b> kazandırdı. Asıl altın çalışınca gelir ama: her odak dakikası cebine altın koyar.',
     buttons: [{ label: 'Süper!', go: 'dress', primary: true }]
   }),
   dress: () => ({
@@ -312,18 +313,23 @@ const ONBOARD_STEPS = {
     text: 'Oklarla değiştir, 🎲 ile şansını dene. Beğenince "Tamam" de!',
     buttons: [{ label: '✓ Tamam, çok yakıştı', act: () => { if (window.innerWidth < 1024) switchMobileTab('room'); else openModal('none'); onboardGo('decor'); }, primary: true }]
   }),
-  decor: () => ({
+  decor: () => onboardState.replay ? ONBOARD_STEPS.decor_more() : ({
     anim: 'celebrate',
     text: 'Ayy çok yakıştı! 😍 Şimdi odayı canlandıralım. Sana ilk eşyamızı <b>hediye</b> ediyorum: bir masa lambası. Karanlıkta ders çalışılmaz! 💡',
     buttons: [{ label: '💡 Lambayı yak', act: () => { onboardGiftLamp(); onboardGo('decor_more'); }, primary: true }]
   }),
   decor_more: () => ({
     anim: 'talk',
-    text: 'İşte böyle! Duvar, perde, bitki, raf… gerisini <b>Çalışma Arkadaşım › Oda</b> menüsünden altınla alırsın. Hava durumunu ve yağmur sesini de oradan açabilirsin 🌧️',
+    text: 'İşte böyle! Duvar, perde, bitki, raf… gerisini <b>Arkadaşım › Oda</b> menüsünden altınla alırsın. Pencerendeki havayı da oradan değiştirirsin 🌧️',
     target: window.innerWidth < 1024 ? '#mtab-avatarpet' : null,
     buttons: [{ label: 'Anladım', go: 'pet', primary: true }]
   }),
-  pet: () => ({
+  pet: () => onboardState.replay && !onboardState.noPet ? ({
+    anim: 'talk',
+    text: 'Dostumuz <b>' + petNameNow() + '</b> için de aynı yerde bir sekme var. Orada onu besler, sever ve büyütürsün 🐾',
+    target: window.innerWidth < 1024 ? '#mtab-avatarpet' : null,
+    buttons: [{ label: 'Anladım', go: 'start', primary: true }]
+  }) : ({
     anim: 'talk',
     text: 'Masamız biraz yalnız kaldı sanki… Bir dost edinelim mi? 🐾 İlki benden hediye: kedi, köpek, tavşan ya da hamster!',
     buttons: [{ label: '🐾 Dostumu seç', act: () => openBuddy('pets'), primary: true }]
@@ -350,7 +356,25 @@ function onboardGo(stage) {
   renderCoach(true);
 }
 
+// "?" rehberindeki "Uygulama içinde tarif et": ilk kullanıcı turunu baştan oynatır.
+function onboardReplay() {
+  if (typeof sessionInProgress === 'function' && sessionInProgress()) { appToast('Önce seansını bitir, sonra birlikte gezelim 🙂'); return; }
+  if (onlineHubShown() && typeof closeOnlineHub === 'function') closeOnlineHub();
+  if (!onboardActive()) {
+    onboardState.replay = true;
+    onboardState.cleanedBefore = onboardState.cleaned;
+    onboardState.cleaned = [];
+  }
+  if (window.innerWidth < 1024) switchMobileTab('room'); else openModal('none');
+  onboardGo('hello');
+  drawRoomScene();
+}
+
 function onboardFinish() {
+  if (onboardState.replay) {
+    onboardState.cleaned = onboardState.cleanedBefore || [];
+    delete onboardState.replay; delete onboardState.cleanedBefore;
+  }
   onboardState.stage = 'done';
   saveOnboard();
   renderCoach();
@@ -362,7 +386,7 @@ function onboardFinish() {
 
 function onboardSkip() {
   if (onboardState.noPet) { /* the pet screen still offers the free first pet */ }
-  if (!roomState.owned.includes('deskItem:lamp')) onboardGiftLamp();
+  if (!onboardState.replay && !roomState.owned.includes('deskItem:lamp')) onboardGiftLamp();
   onboardFinish();
 }
 

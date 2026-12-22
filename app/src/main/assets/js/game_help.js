@@ -42,6 +42,7 @@
 .gh-btn{height:44px;border-radius:14px;font-weight:800;font-size:14px;border:0;color:${C.text};background:${C.cell}}
 .gh-btn.pri{background:#a85f30;color:#fff}
 .gh-btn:disabled{opacity:.35}
+.gh-top{display:block;width:100%;height:40px;margin-bottom:10px;border-radius:14px;border:1px solid #7f9a6c;background:#4f6342;color:#fff;font-size:13px;font-weight:800}
 .gh-a{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-weight:800;color:${C.text};transition:all .25s ease;font-family:inherit}
 .gh-hand{position:absolute;left:0;top:0;font-size:30px;line-height:1;z-index:30;pointer-events:none;transition:transform .5s cubic-bezier(.4,0,.2,1),opacity .2s;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
 .gh-hand>span{display:block;transition:transform .12s}
@@ -205,6 +206,7 @@
     K.wait(900);
   }
 
+
   function sceneChessMate(K, daily) {
     const S = 18, ox = 58, oy = 13;
     const g = K.grid(8, 8, S, 0, ox, oy, 'border-radius:0;font-size:15px;line-height:1;');
@@ -271,7 +273,7 @@
     ],
     snake: [
       ['Ekranı bir yöne <b>kaydır</b> (ya da ok tuşlarını kullan): yılan o yöne döner.', K => sceneSnake(K, { snake: [[5, 6], [4, 6], [3, 6]], dir: 'r', ticks: 16, turns: { 4: 'u', 8: 'r', 11: 'd' } })],
-      ['<b>🍎</b> yedikçe uzarsın. Duvara ya da kendine çarparsan oyun biter.', K => sceneSnake(K, { snake: [[3, 5], [2, 5], [1, 5]], dir: 'r', food: [8, 5], ticks: 21, turns: { 7: 'd' } })]
+      ['<b>🍎</b> yedikçe uzarsın. Duvara ya da kendine çarparsan oyun biter. Alttan <b>harita</b> seçebilirsin.', K => sceneSnake(K, { snake: [[3, 5], [2, 5], [1, 5]], dir: 'r', food: [8, 5], ticks: 21, turns: { 7: 'd' } })]
     ],
     mines: [
       ['Bir kareye <b>dokun</b>, açılsın. Sayı, çevresindeki 8 karede kaç mayın olduğunu gösterir.', K => minesScene(K, 0)],
@@ -284,7 +286,7 @@
     ],
     xox: [
       ['Boş bir kareye <b>dokun</b> ve X koy. Yapay zeka O ile karşılık verir.', K => xoxScene(K, false)],
-      ['Üç X\'i <b>yatay, dikey ya da çapraz</b> dizen kazanır!', K => xoxScene(K, true)]
+      ['Üç X\'i <b>yatay, dikey ya da çapraz</b> dizen turu alır. <b>3 turu</b> ilk alan maçı kazanır!', K => xoxScene(K, true)]
     ],
     four: [
       ['Bir sütuna <b>dokun</b>: taşın en alttaki boş yere düşer.', K => fourScene(K, false)],
@@ -297,10 +299,6 @@
     simon: [
       ['<b>▶ Başla</b>\'ya bas ve izle: renkler sırayla yanar.', K => simonScene(K, false)],
       ['Aynı sırayla renklere <b>dokun</b>. Her turda sıra bir renk uzar.', K => simonScene(K, true)]
-    ],
-    bubbles: [
-      ['Süzülen baloncuklara <b>dokun</b> ve patlat. Acele yok, rekor yok.', K => bubblesScene(K)],
-      ['Halkayı izle: büyürken <b>4 saniye nefes al</b>, küçülürken <b>4 saniye ver</b> 🌿', K => breathScene(K)]
     ],
     sudoku: [
       ['Boş bir kareye <b>dokun</b>, sonra alttan bir rakam seç.', K => sudokuScene(K, 1)],
@@ -318,10 +316,6 @@
       ['Parmağını sağa sola <b>sürükle</b>: raket parmağını takip eder.', K => bricksScene(K, false)],
       ['Topu raketle sektir, <b>bütün tuğlaları</b> kır. Topu aşağı düşürme!', K => bricksScene(K, true)]
     ],
-    math: [
-      ['İşlemi çöz ve doğru cevaba <b>dokun</b>.', K => mathScene(K, false)],
-      ['İlk cevabınla <b>60 saniye</b> başlar. Yanlış cevap <b>3 saniye</b> götürür.', K => mathScene(K, true)]
-    ],
     lights: [
       ['Bir lambaya <b>dokun</b>: kendisi ve 4 komşusu birlikte değişir.', K => lightsScene(K, false)],
       ['Bütün lambaları <b>söndür</b>!', K => lightsScene(K, true)]
@@ -334,9 +328,9 @@
       ['Başlamak için <b>dokun</b>. Ekran kırmızıyken bekle: erken dokunursan sayılmaz.', K => reactionScene(K, false)],
       ['Ekran <b>yeşile</b> döner dönmez dokun! 5 denemenin ortalaması alınır.', K => reactionScene(K, true)]
     ],
-    chess: [
+    chess_puzzle: [
       ['Taşına <b>dokun</b>: gidebileceği kareler noktayla görünür. Sonra hedef kareye dokun.', K => chessMoveScene(K)],
-      ['Rakip şahı <b>mat</b> et! Zorluk seç: Kolay, Orta, Zor.', K => sceneChessMate(K, false)]
+      ['Konumda tek bir <b>en iyi hamle</b> var. Onu bul, takılırsan <b>💡 İpucu</b> al.', K => sceneChessMate(K, true)]
     ],
     daily_puzzle: [
       ['Günün bulmacası: <b>en iyi hamleyi</b> bul. Taşına dokun, sonra hedef kareye dokun.', K => sceneChessMate(K, true)],
@@ -347,14 +341,27 @@
       ['Rakip taşın üstünden <b>atlayarak</b> alırsın. Alabiliyorsan almak <b>zorunlu</b>!', K => checkersScene(K, 2)],
       ['Son sıraya ulaşan taş <b>👑 dama</b> olur; dama boş karelerde uçarak ilerler.', K => checkersScene(K, 3)]
     ],
-    daily_wordsearch: [
-      ['Parmağını kelimenin ilk harfinden son harfine <b>sürükle</b>.', K => sceneWordSearch(K, 'one')],
-      ['Kelimeler yatay, dikey ya da <b>çapraz</b> olabilir. Listedeki bütün kelimeleri bul.', K => sceneWordSearch(K)],
-      ['Herkese <b>aynı tablo</b>, günde bir kez. Günlük oyunlar biletsiz; bugün bir çalışma seansı bitirince açılır.', K => dailyLockScene(K)]
+    wheel: [
+      ['Parmağını harflerin üstünde <b>kaydır</b>, kelimeyi kur ve bırak. Harflere tek tek dokunabilirsin de.', K => wheelScene(K)],
+      ['Doğru kelime <b>bulmacaya</b> yerleşir. Tabloda olmayan kelimeler <b>⭐ bonus</b> sayılır.', K => wheelScene(K, true)],
+      ['Her gün yeni bulmaca. Günlük oyunlar biletsiz; bugün bir çalışma seansı bitirince açılır.', K => dailyLockScene(K)]
     ]
   };
 
   // ------------------------------------------------------------ scene bodies
+  function wheelScene(K, bonus) {
+    const w = [...T('KALEM')].slice(0, 5);
+    const slots = w.map((ch, i) => K.box(130 - w.length * 15 + i * 30, 8, 27, 27, 'border-radius:6px;font-size:14px;background:' + C.cell, ''));
+    K.box(78, 46, 104, 104, 'border-radius:50%;background:' + C.panel);
+    const pos = w.map((ch, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / w.length; return [130 + Math.cos(a) * 36, 98 + Math.sin(a) * 36]; });
+    const L = w.map((ch, i) => K.box(pos[i][0] - 13, pos[i][1] - 13, 26, 26, 'border-radius:50%;font-size:14px', ch));
+    const hand = K.hand(235, 165);
+    K.wait(200);
+    w.forEach((ch, i) => K.tap(hand, pos[i][0], pos[i][1], () => { L[i].style.background = '#a85f30'; }));
+    K.q(300, () => { w.forEach((ch, i) => { slots[i].textContent = ch; slots[i].style.background = '#657a56'; K.pop(slots[i]); }); if (bonus) K.floatText(210, 40, '⭐ +1'); });
+    K.wait(1200);
+  }
+
   function minesScene(K, mode) {
     const COLS = 6, ROWS = 4, S = 28, G = 3, ox = 37, oy = 14;
     const mines = [[4, 0], [5, 2], [1, 3]];
@@ -502,29 +509,6 @@
     K.wait(1000);
   }
 
-  function bubblesScene(K) {
-    const bs = [[50, 0], [130, 300], [200, 650], [90, 1000]].map(([x, d]) => {
-      const b = K.box(x, 175, 40, 40, `border-radius:50%;border:2px solid rgba(186,230,253,.8);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),rgba(125,211,252,.15) 60%);transition:top 3.6s linear,transform .2s,opacity .2s`);
-      K.at(d, () => { b.style.top = '-50px'; });
-      return b;
-    });
-    const hand = K.hand(230, 160);
-    K.wait(1500);
-    // bubble 1 started at t=300 → at t≈2000 it is around y≈80
-    K.tap(hand, 150, 72, () => { const b = bs[1]; b.style.transform = 'scale(1.5)'; b.style.opacity = '0'; K.floatText(150, 72, '✨'); });
-    K.wait(1500);
-  }
-
-  function breathScene(K) {
-    const ring = K.box(W / 2 - 30, H / 2 - 38, 60, 60, `border-radius:50%;border:4px solid #86efac;background:rgba(74,222,128,.12);transition:transform 4s ease-in-out`);
-    const lab = K.label(0, 146, W, '', `color:#bbf7d0`);
-    let n = 4;
-    const count = (txt) => { n = 4; lab.textContent = txt + ' • 4'; const h = setInterval(() => { n--; if (n <= 0) clearInterval(h); else lab.textContent = txt + ' • ' + n; }, 1000); st.timers.push(setTimeout(() => clearInterval(h), 4100)); };
-    K.q(100, () => { ring.style.transform = 'scale(1.8)'; count(T('Nefes al')); });
-    K.q(4100, () => { ring.style.transform = 'scale(1)'; count(T('Nefes ver')); });
-    K.wait(4200);
-  }
-
   function sudokuScene(K, mode) {
     if (mode === 1) {
       const vals = [5, 3, 0, 6, 0, 2, 0, 9, 8];
@@ -597,27 +581,6 @@
     K.q(700, () => { ball.style.left = '120px'; ball.style.top = '40px'; });
     K.q(700, () => { const b = bricks[2 * 7 + 3]; b.style.transform = 'scale(1.4)'; b.style.opacity = '0'; K.floatText(130, 40, '+10'); });
     K.wait(900);
-  }
-
-  function mathScene(K, timer) {
-    const q = K.box(30, 10, 200, 40, 'font-size:26px;color:' + C.amber, '7 + 5');
-    const opts = [10, 12, 13, 11];
-    const bs = opts.map((v, i) => K.box(40 + (i % 2) * 94, 64 + Math.floor(i / 2) * 46, 86, 38, `border-radius:12px;background:#5c4c36;font-size:18px`, v));
-    const hand = K.hand(230, 165);
-    if (!timer) {
-      K.tap(hand, 40 + 94 + 43, 64 + 19, () => { bs[1].style.background = C.greenD; K.floatText(177, 70, '✅ +1', C.green); });
-      K.q(700, () => { q.textContent = '6 × 3'; K.pop(q); [17, 21, 18, 16].forEach((v, i) => { bs[i].textContent = v; bs[i].style.background = '#5c4c36'; }); });
-      K.wait(400);
-      K.tap(hand, 40 + 94 + 43, 64 + 46 + 19, () => { bs[3].style.background = '#5c4c36'; bs[2].style.background = C.greenD; K.floatText(177, 120, '✅ +1', C.green); });
-      K.wait(900);
-      return;
-    }
-    const bar = K.box(20, 154, 220, 8, `border-radius:4px;background:${C.amber};justify-content:flex-start;transition:width 3s linear`);
-    const time = K.box(200, 10, 50, 20, `font-size:12px;color:${C.amber}`, '⏱️ 60');
-    K.q(200, () => { bar.style.width = '180px'; });
-    K.wait(300);
-    K.tap(hand, 40 + 43, 64 + 19, () => { bs[0].style.background = '#9f1239'; K.cls(bs[0], 'gh-shake'); bar.style.transition = 'width .3s'; bar.style.width = '150px'; time.textContent = '⏱️ 52'; K.floatText(83, 60, '−3 ' + T('sn'), C.red); });
-    K.wait(1300);
   }
 
   function lightsScene(K, solve) {
@@ -768,6 +731,7 @@
 
   // ------------------------------------------------------------ overlay UI
   function meta(id) {
+    if (id === 'chess_puzzle') return { icon: '🧩', name: 'Satranç Bulmacası' };
     const all = [].concat(typeof BREAK_GAMES !== 'undefined' ? BREAK_GAMES : [], typeof BREAK_GAMES_DAILY !== 'undefined' ? BREAK_GAMES_DAILY : []);
     return all.find(g => g.id === id) || { icon: '🎮', name: '' };
   }
@@ -782,7 +746,7 @@
     ov.querySelectorAll('.gh-dot').forEach((d, i) => d.classList.toggle('on', i === st.step));
     const last = st.step === st.steps.length - 1;
     ov.querySelector('[data-gh=prev]').disabled = st.step === 0;
-    ov.querySelector('[data-gh=next]').textContent = last ? (st.midGame ? '▶ ' + T('Oyuna Dön') : '▶ ' + T('Oynamaya Başla')) : T('İleri') + ' ▶';
+    ov.querySelector('[data-gh=next]').textContent = last ? (st.guide ? '✓ ' + T('Anladım') : st.midGame ? '▶ ' + T('Oyuna Dön') : '▶ ' + T('Oynamaya Başla')) : T('İleri') + ' ▶';
     const loop = () => {
       stage.innerHTML = '';
       const K = kit(stage);
@@ -792,18 +756,19 @@
     loop();
   }
 
-  function show(id, midGame, onDone) {
-    const steps = GAMES[id];
+  function show(id, midGame, onDone, guide) {
+    const steps = guide ? guide.steps : GAMES[id];
     if (!steps) { if (onDone) onDone(); return false; }
     injectCss();
     closeGameHelp(true);
-    Object.assign(st, { id, steps, step: 0, onDone, midGame });
-    const m = meta(id);
+    Object.assign(st, { id, steps, step: 0, onDone, midGame, guide });
+    const m = guide || meta(id);
     const ov = document.createElement('div');
     ov.id = 'ghOverlay';
     ov.innerHTML = `<div class="gh-card" role="dialog" aria-modal="true">
-      <div class="gh-head"><span class="gh-ico">${m.icon}</span><div style="min-width:0"><div class="gh-sub">${T('Nasıl Oynanır?')}</div><div class="gh-title">${m.name}</div></div>
+      <div class="gh-head"><span class="gh-ico">${m.icon}</span><div style="min-width:0"><div class="gh-sub">${T(guide ? guide.sub : 'Nasıl Oynanır?')}</div><div class="gh-title">${m.name}</div></div>
         <button type="button" class="gh-x" data-gh="close" aria-label="${T('Kapat')}">✕</button></div>
+      ${guide ? `<button type="button" class="gh-top" data-gh="top">${T(guide.top)}</button>` : ''}
       <div id="ghStage"></div>
       <p class="gh-cap"></p>
       <div class="gh-dots">${steps.map((_, i) => `<button type="button" class="gh-dot" data-i="${i}" aria-label="${i + 1}"></button>`).join('')}</div>
@@ -814,6 +779,7 @@
       const b = e.target.closest('button');
       if (!b) return;
       if (b.dataset.gh === 'close') closeGameHelp();
+      else if (b.dataset.gh === 'top') { closeGameHelp(); guide.onTop(); }
       else if (b.dataset.gh === 'prev' && st.step > 0) { st.step--; runStep(); }
       else if (b.dataset.gh === 'next') { if (st.step < st.steps.length - 1) { st.step++; runStep(); } else closeGameHelp(); }
       else if (b.dataset.i != null) { st.step = +b.dataset.i; runStep(); }
@@ -845,7 +811,7 @@
   };
 
   window.openGameHelp = function (id) {
-    id = id || (typeof _bg !== 'undefined' ? _bg.id : null);
+    id = id || (typeof _bg !== 'undefined' ? _bg.helpId || _bg.id : null);
     if (!id) return;
     markSeen(id);
     show(id, true, null);
@@ -859,5 +825,8 @@
     return show(id, false, onDone);
   };
 
+  // js/app_guide.js aynı sahne takımını kullanır.
+  window.openGuideSheet = guide => show(null, false, null, guide);
+  window.GUIDE_KIT = { C, T, W, H };
   window.GAME_HELP_STEPS = GAMES;
 })();

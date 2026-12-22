@@ -21,6 +21,8 @@ if (APP_LANG !== 'tr' && APP_LANG !== 'en') {
   document.write('<script src="js/i18n/' + APP_LANG + '.js"><\/script>');
   document.write('<script src="js/words/' + APP_LANG + '.js"><\/script>');
 }
+// Harf Çarkı bulmacaları (js/wheel_game.js), her dilin kendi kelimeleriyle.
+document.write('<script src="js/wheel/' + APP_LANG + '.js"><\/script>');
 if (APP_LANGS[APP_LANG][2]) {
   // RTL scripts: keep the layout, let every text run pick its own direction.
   document.write('<style>html[lang="' + APP_LANG + '"] body *{unicode-bidi:plaintext}</style>');

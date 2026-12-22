@@ -194,6 +194,14 @@ const DESK_ITEMS = [
   { id: 'globe_lamp', name: 'Ay Lambası', price: 400, glow: true }
 ];
 
+const COMPUTERS = [
+  { id: 'none', name: 'Boş', price: 0 },
+  { id: 'laptop', name: 'Dizüstü Bilgisayar', price: 0, c: '#b9bec8', s: '#8fd3f4' },
+  { id: 'laptop_pink', name: 'Pembe Dizüstü', price: 200, c: '#f0a9bf', s: '#ffe3ec' },
+  { id: 'retro', name: 'Retro Bilgisayar', price: 300, c: '#d9cba8', s: '#6fe08a' },
+  { id: 'gamer', name: 'Oyuncu Bilgisayarı', price: 450, c: '#33303f', s: '#c58aff' }
+];
+
 const CEILING_ITEMS = [
   { id: 'none', name: 'Boş Tavan', price: 0 },
   { id: 'pendant', name: 'Sarkıt Lamba', price: 0, glow: true },
@@ -220,6 +228,7 @@ const ROOM_CATEGORIES = [
   { key: 'chair', label: 'Sandalye', icon: '💺', items: () => CHAIRS },
   { key: 'clock', label: 'Masa Saati', icon: '⏰', items: deskClockCatalog },
   { key: 'deskItem', label: 'Masa Objesi', icon: '💡', items: () => DESK_ITEMS },
+  { key: 'computer', label: 'Bilgisayar', icon: '💻', items: () => COMPUTERS },
   { key: 'window', label: 'Pencere Manzarası', icon: '🪟', items: () => WINDOW_VIEWS },
   { key: 'curtain', label: 'Perde', icon: '🎀', items: () => CURTAINS },
   { key: 'wallDecor', label: 'Duvar Süsü', icon: '🖼️', items: () => WALL_DECORS },
@@ -232,7 +241,7 @@ const ROOM_CATEGORIES = [
 
 let roomState = {
   wallPaint: 'plum', wallpaper: 'plain', floor: 'oak', rug: 'round_beige', window: 'rain_night',
-  curtain: 'cream', desk: 'oak', chair: 'wood', clock: null, deskItem: 'lamp', wallDecor: 'mountain',
+  curtain: 'cream', desk: 'oak', chair: 'wood', clock: null, deskItem: 'lamp', computer: 'laptop', wallDecor: 'mountain',
   shelf: 'books', lights: 'warm', ceiling: 'pendant', floorLeft: 'monstera', floorRight: 'paper_bin', owned: []
 };
 
@@ -290,7 +299,7 @@ function roomLayout(H) {
     ceilingLen: Math.max(4, winTop - 6 - ceil),
     avatar: { x: 56, y: deskY - AV_DESK_ROW },
     pet: { x: 30, y: deskY - 28 },
-    clock: { cx: 121, baseY: deskY + 3 }
+    clock: { cx: 128, baseY: deskY + 3 }
   };
 }
 
@@ -912,6 +921,28 @@ function deskItemSprite(id) {
   }, []);
 }
 
+// Bilgisayar avatarın yanında, ekranı hafifçe ona dönük durur.
+function computerSprite(item) {
+  return pxSprite('computer|' + item.id, 22, 22, g => {
+    const c = item.c, dk = pxShade(c, -0.28), lt = pxShade(c, 0.25), s = item.s, B = 21;
+    if (item.id === 'retro') {
+      g.rect(3, 2, 17, 13, c); g.rect(3, 2, 17, 1, lt); g.rect(19, 3, 1, 12, dk); g.rect(5, 4, 12, 8, '#1d2b22');
+      g.rect(6, 5, 6, 1, s); g.rect(6, 7, 9, 1, s); g.rect(6, 9, 4, 1, s); g.rect(16, 13, 2, 1, '#c45a5a');
+      g.rect(8, 15, 7, 2, dk); g.rect(1, 18, 19, 3, c); g.rect(1, 20, 19, 1, dk);
+      for (let x = 3; x < 18; x += 2) g.set(x, 18, dk);
+      return;
+    }
+    g.poly([[5, 3], [20, 1], [20, 15], [5, 17]], dk);
+    g.poly([[6, 4], [19, 2], [19, 14], [6, 16]], '#1b2230');
+    g.poly([[7, 5], [18, 4], [18, 13], [7, 14]], pxShade(s, -0.45));
+    g.rect(8, 6, 6, 1, s); g.rect(8, 8, 9, 1, s); g.rect(8, 10, 4, 1, s); g.rect(13, 10, 3, 1, lt); g.rect(8, 12, 7, 1, s);
+    g.poly([[1, B - 1], [5, 17], [20, 15], [19, B - 2]], c);
+    g.poly([[4, B - 2], [7, 17], [18, 16], [17, B - 3]], dk);
+    g.rect(1, B - 1, 18, 1, pxShade(c, -0.4));
+    if (item.id === 'gamer') { g.rect(2, B - 1, 5, 1, '#ff5d8f'); g.rect(7, B - 1, 5, 1, '#5dd6ff'); g.rect(12, B - 1, 5, 1, '#8dff7a'); }
+  }, []);
+}
+
 // Hanging ceiling item: cord length adapts to the room height.
 function ceilingSprite(id, len) {
   return pxSprite('ceil|' + id + '|' + len, 30, len + 22, g => {
@@ -1047,6 +1078,9 @@ function buildRoomLayers(H) {
   // FRONT: desk + desk item
   put(f, 'desk', deskSprites(roomItem('desk', roomState.desk)), 18, L.deskY);
   if (roomState.deskItem !== 'none') put(f, 'deskItem', deskItemSprite(roomState.deskItem), 20, L.deskY + 3 - 34);
+  const pc = roomItem('computer', roomState.computer);
+  const pcAt = { x: 95, y: L.deskY + 5 - 22 };
+  if (pc && pc.c) hits.push({ cat: 'computer', sprite: computerSprite(pc), x: pcAt.x, y: pcAt.y });
   // Broad surfaces are only fallbacks, checked after every item
   const fallback = [];
   if (L.ceil) fallback.push({ cat: 'ceiling', rect: [0, 0, ROOM_W, L.ceil] });
@@ -1057,7 +1091,7 @@ function buildRoomLayers(H) {
   const glow = di && di.glow ? glowCanvas(28, 0, 34, roomState.deskItem === 'lava_lamp' ? '#ff9ac0' : '#ffcf7a') : null;
   const ci = roomItem('ceiling', roomState.ceiling);
   const ceilGlow = ci && ci.glow ? glowCanvas(80, 1, 40, '#ffd890') : null;
-  roomScene.layers = { L, back, mid, front, inner, glow, ceilGlow, hits: hits.reverse().concat(fallback) };
+  roomScene.layers = { pc: pc && pc.c ? computerSprite(pc) : null, pcAt, L, back, mid, front, inner, glow, ceilGlow, hits: hits.reverse().concat(fallback) };
 }
 
 // Pose + offsets for this instant: js/avatar_anims.js player when loaded,
@@ -1090,6 +1124,13 @@ function drawRoomScene() {
   ctx.drawImage(layers.body, L.avatar.x, avY + (anim.by || 0));
   ctx.drawImage(front, 0, 0);
   ctx.drawImage(layers.front, L.avatar.x, avY);
+
+  // Bilgisayar: avatarın kolunun önünde; imleç yanıp söner
+  if (sc.layers.pc) {
+    const { x, y } = sc.layers.pcAt;
+    ctx.drawImage(sc.layers.pc, x, y);
+    if (t % 6 < 3) rr(ctx, x + 15, y + 12, 1, 1, '#fff');
+  }
 
   // Desk pet (none yet for a brand-new user until the tutorial gifts one)
   if (typeof renderPetPixelCanvas === 'function' && !(typeof roomHasNoPet === 'function' && roomHasNoPet())) {
@@ -1174,7 +1215,7 @@ function spriteHit(sp, x, y) {
   return sp.getContext('2d').getImageData(px, py, 1, 1).data[3] > 0;
 }
 
-const ROOM_CAT_LABELS = { wallPaint: 'Duvar', floor: 'Zemin', rug: 'Halı', window: 'Pencere', curtain: 'Perde', wallDecor: 'Duvar Süsü', shelf: 'Raf', lights: 'Işıklar', ceiling: 'Tavan', floorLeft: 'Sol Köşe', floorRight: 'Sağ Köşe', chair: 'Sandalye', desk: 'Masa', deskItem: 'Masa Objesi', clock: 'Masa Saati' };
+const ROOM_CAT_LABELS = { wallPaint: 'Duvar', floor: 'Zemin', rug: 'Halı', window: 'Pencere', curtain: 'Perde', wallDecor: 'Duvar Süsü', shelf: 'Raf', lights: 'Işıklar', ceiling: 'Tavan', floorLeft: 'Sol Köşe', floorRight: 'Sağ Köşe', chair: 'Sandalye', desk: 'Masa', deskItem: 'Masa Objesi', computer: 'Bilgisayar', clock: 'Masa Saati' };
 
 // The canvas already matches the host's aspect, so CSS px -> art px is a plain ratio.
 function onRoomSceneTap(e) {
@@ -1264,6 +1305,9 @@ function roomItemThumb(catKey, item) {
       case 'deskItem':
         if (item.id !== 'none') { const sp = deskItemSprite(item.id); square(sp.width, sp.height); ctx.drawImage(sp, 0, 0); }
         break;
+      case 'computer':
+        if (item.c) { const sp = computerSprite(item); square(sp.width, sp.height); ctx.drawImage(sp, 0, 0); }
+        break;
       case 'ceiling':
         if (item.id !== 'none') { const sp = ceilingSprite(item.id, 6); square(sp.width, sp.height); ctx.drawImage(sp, 0, 0); }
         break;
@@ -1297,6 +1341,7 @@ let roomEditorTrial = null; // { cat, prevId, item } while previewing an unowned
 const roomPreviewScene = { canvas: null, ctx: null, H: 112, layers: null, dirty: true };
 
 function openRoomEditor(cat) {
+  if (typeof roomTab !== 'undefined') roomTab = 'decor';
   if (cat) roomEditorCat = cat;
   if (typeof openBuddy === 'function') openBuddy('roomUpgrade');
   else openModal('roomUpgrade');
@@ -1327,6 +1372,16 @@ function roomEditorPreviewDraw() {
   Object.assign(roomScene, saved);
 }
 
+const ROOM_PREVIEW_HTML = '<div class="room-prev"><canvas id="roomEditorPreview" width="160" height="112" class="pixelated"></canvas></div>';
+function mountRoomPreview() {
+  const cv = document.getElementById('roomEditorPreview');
+  roomPreviewScene.canvas = cv;
+  roomPreviewScene.ctx = cv.getContext('2d');
+  roomPreviewScene.ctx.imageSmoothingEnabled = false;
+  roomPreviewScene.dirty = true;
+  roomEditorPreviewDraw();
+}
+
 function renderRoomEditor() {
   revertRoomTrial();
   const body = document.getElementById('roomEditorBody');
@@ -1338,9 +1393,7 @@ function renderRoomEditor() {
   const items = cat.items();
   const chips = ROOM_CATEGORIES.map(c => {
     const active = c.key === cat.key;
-    return '<button type="button" onclick="selectRoomEditorCat(\'' + c.key + '\')" data-active="' + active + '" class="' +
-      (active ? 'bg-terracotta-600 text-white border-terracotta-400' : 'bg-warm-950 text-warm-300 border-warm-700') +
-      ' shrink-0 px-2 py-1 rounded-lg border text-[10px] font-bold flex items-center gap-1"><span>' + c.icon + '</span><span>' + c.label + '</span></button>';
+    return '<button type="button" onclick="selectRoomEditorCat(\'' + c.key + '\')" data-active="' + active + '" class="room-cat"><b>' + c.icon + '</b><span>' + (ROOM_CAT_LABELS[c.key] || c.label) + '</span></button>';
   }).join('');
 
   const cards = items.map(it => {
@@ -1352,7 +1405,7 @@ function renderRoomEditor() {
       : (thumb ? '<img src="' + thumb + '" alt="" class="max-w-full max-h-full pixelated" />' : '<span class="text-warm-500 text-lg">∅</span>');
     const tag = equipped
       ? '<span class="text-[9px] font-extrabold text-sage-300">✓ Yerleşik</span>'
-      : (owned ? '<span class="text-[9px] font-bold text-warm-400">Sahipsin</span>' : '<span class="text-[9px] font-extrabold text-yellow-300">🪙 ' + it.price + '</span>');
+      : (owned ? '' : '<span class="text-[9px] font-extrabold text-yellow-300">🪙 ' + it.price + '</span>');
     return '<button type="button" onclick="pickRoomItem(\'' + cat.key + '\',\'' + it.id + '\')" class="' +
       (equipped ? 'border-sage-400 bg-sage-950/40' : 'border-warm-800 bg-warm-950/70') +
       ' rounded-xl border p-1.5 flex flex-col items-center gap-1 text-center">' +
@@ -1362,9 +1415,7 @@ function renderRoomEditor() {
 
   body.innerHTML =
     '<div class="md:w-1/2 shrink-0 flex flex-col gap-1.5">' +
-      '<div class="rounded-xl overflow-hidden border border-warm-700 bg-warm-950 aspect-[160/112]">' +
-        '<canvas id="roomEditorPreview" width="160" height="112" class="w-full h-full pixelated block"></canvas>' +
-      '</div>' +
+      ROOM_PREVIEW_HTML +
       '<div id="roomEditorTrialBar" class="hidden rounded-xl border border-yellow-500/50 bg-yellow-500/10 px-2 py-1.5 flex items-center justify-between gap-2"></div>' +
     '</div>' +
     '<div class="flex-1 min-h-0 min-w-0 flex flex-col gap-1.5">' +
@@ -1372,12 +1423,7 @@ function renderRoomEditor() {
       '<div class="flex-1 min-h-0 overflow-y-auto grid grid-cols-3 sm:grid-cols-4 gap-1.5 content-start pr-0.5">' + cards + '</div>' +
     '</div>';
 
-  const cv = document.getElementById('roomEditorPreview');
-  roomPreviewScene.canvas = cv;
-  roomPreviewScene.ctx = cv.getContext('2d');
-  roomPreviewScene.ctx.imageSmoothingEnabled = false;
-  roomPreviewScene.dirty = true;
-  roomEditorPreviewDraw();
+  mountRoomPreview();
   const activeChip = body.querySelector('[data-active="true"]');
   const strip = document.getElementById('roomEditorChips');
   if (activeChip && strip) strip.scrollLeft = activeChip.offsetLeft - strip.clientWidth / 2 + activeChip.clientWidth / 2;

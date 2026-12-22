@@ -15,7 +15,7 @@ const TICKET_KEY = 'studyWithMe_tickets_v1';
 const TICKET_CAP = 5;
 const TICKET_GEM_PRICE = 2;     // 1 bilet = 2 elmas
 const TICKET_ADS_PER_DAY = 3;   // reklamla günde en fazla 3 bilet
-const TICKET_FREE_GAMES = ['wordle', 'daily_wordsearch', 'daily_puzzle']; // daily games: free, gated by a study session today
+const TICKET_FREE_GAMES = ['wordle', 'wheel', 'daily_puzzle']; // daily games: free, gated by a study session today
 
 const ticketState = { tickets: 1, earned: 0, spent: 0, best: {} };
 try { Object.assign(ticketState, JSON.parse(localStorage.getItem(TICKET_KEY) || '{}')); } catch (e) {}
@@ -27,11 +27,7 @@ function saveTickets() {
   renderTicketPills();
 }
 
-function ticketsUnlimited() {
-  return typeof ecoDevActive === 'function' && ecoDevActive();
-}
-
-function ticketCount() { return ticketsUnlimited() ? Infinity : ticketState.tickets; }
+function ticketCount() { return ticketState.tickets; }
 
 function ticketsForSession(workMin) {
   return Math.max(1, Math.ceil((workMin - 2) / 25));
@@ -47,7 +43,6 @@ function ticketEarn(n) {
 }
 
 function ticketSpend() {
-  if (ticketsUnlimited()) return true;
   if (ticketState.tickets <= 0) return false;
   ticketState.tickets--;
   ticketState.spent++;
@@ -60,12 +55,11 @@ function focusRunning() {
 }
 
 function renderTicketPills() {
-  const n = ticketsUnlimited() ? '∞' : ticketState.tickets + '/' + TICKET_CAP;
+  const n = ticketState.tickets + '/' + TICKET_CAP;
   document.querySelectorAll('[data-tickets]').forEach(el => { el.textContent = n; });
 }
 
 function ticketDotsHtml() {
-  if (ticketsUnlimited()) return '<span class="text-amber-300 font-extrabold">∞</span>';
   let s = '';
   for (let i = 0; i < TICKET_CAP; i++) s += '<span class="inline-block text-base leading-none ' + (i < ticketState.tickets ? '' : 'opacity-25 grayscale') + '">🎟️</span>';
   return s;
@@ -73,10 +67,18 @@ function ticketDotsHtml() {
 
 // ---------------------------------------------------------------- GAME HALL
 // Replaces the old "only techniques with < 15 min breaks" rule.
+let hallTab = 'games';   // 'games' | 'trophies'
+function setHallTab(t) { hallTab = t; renderGamesModal(); }
+function openTrophyRoom() { hallTab = 'trophies'; openGameHall(); }
+
 function renderGamesModal() {
   const lock = document.getElementById('longBreakLockView');
   const hall = document.getElementById('unlockedArcadeView');
-  const badge = document.getElementById('gameModalRuleBadge');
+  const trophies = document.getElementById('trophyRoomView');
+  document.getElementById('hallTabGames').classList.toggle('is-on', hallTab === 'games');
+  document.getElementById('hallTabTrophies').classList.toggle('is-on', hallTab === 'trophies');
+  trophies.classList.toggle('hidden', hallTab !== 'trophies');
+  if (hallTab === 'trophies') { lock.classList.add('hidden'); hall.classList.add('hidden'); renderTrophyRoom(); return; }
   if (focusRunning()) {
     hall.classList.add('hidden');
     lock.classList.remove('hidden');
@@ -85,18 +87,16 @@ function renderGamesModal() {
       '<h3 class="text-lg font-extrabold text-terracotta-200">Odak sürerken oyun salonu kapalı</h3>' +
       '<p class="text-xs sm:text-sm text-warm-300 leading-relaxed">Seansın bitince bilet kazanacaksın. Kalan süre: <b class="font-mono-timer text-white">' + formatTimerSeconds(timerState.remainingSec) + '</b></p>' +
       '<button type="button" onclick="openModal(\'none\')" class="' + UI_BTN_PRIMARY + '">📚 Çalışmaya Dön</button>';
-    if (badge) { badge.textContent = '🔒 Odak modu'; badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-terracotta-500/20 text-terracotta-300 border border-terracotta-500/40'; }
     return;
   }
   lock.classList.add('hidden');
   hall.classList.remove('hidden');
-  if (badge) { badge.innerHTML = '🎟️ <span data-tickets></span> bilet'; badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-500/40'; }
   const intro = hall.querySelector('p');
   if (intro) {
     const hasTicket = ticketCount() > 0;
     intro.classList.toggle('hidden', hasTicket);
     intro.innerHTML = hasTicket ? ''
-      : '<span class="inline-flex items-center gap-1 align-middle">' + ticketDotsHtml() + '</span> Biletin kalmadı. Bir odak seansı bitir ya da bilet al! <button type="button" onclick="closeGameAndReturn(); requestStartMenu();" class="ml-1 px-2 py-0.5 rounded-lg bg-sage-600 text-white text-[10px] font-extrabold">▶ Seans Başlat</button> <button type="button" onclick="openTicketShop()" class="ml-1 px-2 py-0.5 rounded-lg bg-sky-600 text-white text-[10px] font-extrabold">💎 / 📺 Bilet Al</button>';
+      : 'Biletin kalmadı. Bir odak seansı bitir ya da bilet al! <button type="button" onclick="closeGameAndReturn(); requestStartMenu();" class="ml-1 px-2 py-0.5 rounded-lg bg-sage-600 text-white text-[10px] font-extrabold">▶ Seans Başlat</button> <button type="button" onclick="openTicketShop()" class="ml-1 px-2 py-0.5 rounded-lg bg-sky-600 text-white text-[10px] font-extrabold">💎 / 📺 Bilet Al</button>';
   }
   if (typeof renderBreakGameList === 'function') renderBreakGameList(document.getElementById('breakGamesListContainer'));
   decorateGameListWithTickets();
@@ -127,7 +127,7 @@ window.openBreakGame = function (id, opts) {
   if (!free && !ticketSpend()) { showNoTicketCard(id); return; }
   ticketRound = { gameId: id, active: true, ended: false, lastScore: null, free, duel: opts.duel || null };
   _openBreakGameRaw(id);
-  if (!free) appToast('🎟️ 1 bilet kullanıldı • Kalan: ' + (ticketsUnlimited() ? '∞' : ticketState.tickets));
+  if (!free) appToast('🎟️ 1 bilet kullanıldı • Kalan: ' + ticketState.tickets);
 };
 
 function showNoTicketCard(id) {
@@ -258,13 +258,12 @@ function ticketAdsLeft() {
   return Math.max(0, TICKET_ADS_PER_DAY - (ticketState.adsToday || 0));
 }
 
-function ticketFull() { return !ticketsUnlimited() && ticketState.tickets >= TICKET_CAP; }
+function ticketFull() { return ticketState.tickets >= TICKET_CAP; }
 
 function buyTicketWithGems(sheetId) {
   if (ticketFull()) { appToast('Bilet cüzdanın dolu (' + TICKET_CAP + '/' + TICKET_CAP + ')'); return; }
-  const dev = typeof ecoState !== 'undefined' && ecoState.dev;
-  if (!dev && userGems < TICKET_GEM_PRICE) { appToast('Yeterli elmasın yok 💎'); return; }
-  if (!dev) userGems -= TICKET_GEM_PRICE;
+  if (userGems < TICKET_GEM_PRICE) { appToast('Yeterli elmasın yok 💎'); return; }
+  userGems -= TICKET_GEM_PRICE;
   updateCoinDisplays();
   ticketEarn(1);
   ticketState.boughtGems = (ticketState.boughtGems || 0) + 1;
@@ -311,10 +310,10 @@ function ticketBuyRowHtml(sheetId) {
 
 function openTicketShop() {
   const body = appSheet('sheetTicketShop', '🎟️ Oyun Biletleri');
-  const gems = typeof ecoState !== 'undefined' && ecoState.dev ? '∞' : ecoFmt(userGems);
+  const gems = ecoFmt(userGems);
   body.innerHTML = '<div class="flex flex-col items-center gap-3 py-2 text-center">' +
     '<div class="flex gap-1">' + ticketDotsHtml() + '</div>' +
-    '<div class="text-sm font-extrabold text-white">' + (ticketsUnlimited() ? 'Sınırsız bilet (geliştirici modu)' : ticketState.tickets + ' / ' + TICKET_CAP + ' bilet') + '</div>' +
+    '<div class="text-sm font-extrabold text-white">' + ticketState.tickets + ' / ' + TICKET_CAP + ' bilet' + '</div>' +
     '<p class="text-xs text-warm-300 max-w-xs leading-relaxed">Bir bilet bir oyun turu. Başlayan tur asla yarıda kesilmez.</p>' +
     '<div class="w-full max-w-xs rounded-xl bg-warm-950 border border-warm-800 p-2.5 text-left text-[11px] text-warm-200 flex flex-col gap-1">' +
       '<div>⏱️ <b>Çalışarak:</b> her 25 dk odak = 1 bilet</div>' +

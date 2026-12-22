@@ -67,4 +67,41 @@ Legendary|Legendär|Légendaire|Legendario|Leggendario|Lendário|Legendarisch|Le
 Streak|Serie|Série|Racha|Serie|Sequência|Reeks|Seria|Série|Серия|Серія|连续天数|連続記録|السلسلة|زنجیره
 🔊 Try sound|🔊 Ton testen|🔊 Tester le son|🔊 Probar sonido|🔊 Prova il suono|🔊 Testar som|🔊 Geluid testen|🔊 Wypróbuj dźwięk|🔊 Vyzkoušet zvuk|🔊 Проверить звук|🔊 Перевірити звук|🔊 试听声音|🔊 音を試す|🔊 تجربة الصوت|🔊 آزمایش صدا
 Goal & Reminders|Ziel & Erinnerungen|Objectif et rappels|Objetivo y recordatorios|Obiettivo e promemoria|Objetivo e lembretes|Doel en herinneringen|Cel i przypomnienia|Cíl a připomínky|Цель и напоминания|Ціль і нагадування|目标与提醒|目標とリマインダー|الهدف والتذكيرات|هدف و یادآورها
+Trophy Room|Pokalzimmer|Salle des trophées|Sala de trofeos|Sala dei trofei|Sala de troféus|Trofeeënkamer|Sala trofeów|Síň trofejí|Зал трофеев|Зала трофеїв|奖杯室|トロフィールーム|غرفة الكؤوس|تالار جام‌ها
+New trophy:|Neuer Pokal:|Nouveau trophée :|Nuevo trofeo:|Nuovo trofeo:|Novo troféu:|Nieuwe trofee:|Nowe trofeum:|Nová trofej:|Новый трофей:|Новий трофей:|新奖杯：|新しいトロフィー：|كأس جديدة:|جام جدید:
+✓ Earned|✓ Verdient|✓ Obtenu|✓ Conseguido|✓ Ottenuto|✓ Conquistado|✓ Behaald|✓ Zdobyte|✓ Získáno|✓ Получено|✓ Отримано|✓ 已获得|✓ 獲得済み|✓ تم الحصول عليه|✓ به دست آمد
+Letter Wheel|Buchstabenrad|Roue des lettres|Rueda de letras|Ruota delle lettere|Roda das letras|Letterwiel|Koło liter|Kolo písmen|Колесо букв|Колесо літер|字母转盘|文字ホイール|عجلة الحروف|چرخ حروف
+⭐ Bonus|⭐ Bonus|⭐ Bonus|⭐ Extra|⭐ Bonus|⭐ Bónus|⭐ Bonus|⭐ Bonus|⭐ Bonus|⭐ Бонус|⭐ Бонус|⭐ 奖励|⭐ ボーナス|⭐ إضافي|⭐ جایزه
+✓ Submit|✓ Prüfen|✓ Valider|✓ Comprobar|✓ Conferma|✓ Confirmar|✓ Bevestig|✓ Zatwierdź|✓ Potvrdit|✓ Готово|✓ Готово|✓ 确认|✓ 決定|✓ تأكيد|✓ تأیید
+🔀 Shuffle|🔀 Mischen|🔀 Mélanger|🔀 Mezclar|🔀 Mescola|🔀 Baralhar|🔀 Husselen|🔀 Tasuj|🔀 Zamíchat|🔀 Мешать|🔀 Змішати|🔀 打乱|🔀 シャッフル|🔀 خلط|🔀 درهم کن
+💡 Hint|💡 Tipp|💡 Indice|💡 Pista|💡 Aiuto|💡 Dica|💡 Hint|💡 Wskazówka|💡 Nápověda|💡 Подсказка|💡 Підказка|💡 提示|💡 ヒント|💡 تلميح|💡 راهنما
+Classic|Klassisch|Classique|Clásico|Classica|Clássico|Klassiek|Klasyka|Klasika|Классика|Класика|经典|クラシック|كلاسيكي|کلاسیک
+Boxes|Kisten|Caisses|Cajas|Casse|Caixas|Kisten|Skrzynki|Bedny|Ящики|Ящики|方块|ブロック|صناديق|جعبه‌ها
+Walls|Mauern|Murs|Muros|Muri|Muros|Muren|Mury|Zdi|Стены|Стіни|墙壁|壁|جدران|دیوارها
+Maze|Labyrinth|Labyrinthe|Laberinto|Labirinto|Labirinto|Doolhof|Labirynt|Bludiště|Лабиринт|Лабіринт|迷宫|迷路|متاهة|هزارتو
+Endless|Endlos|Infini|Infinito|Infinito|Infinito|Eindeloos|Bez końca|Nekonečno|Бесконечно|Без меж|无尽|エンドレス|بلا نهاية|بی‌پایان
+Mixed|Gemischt|Mélange|Variado|Misto|Misto|Gemengd|Mieszane|Směs|Разное|Різне|混合|ミックス|منوّع|ترکیبی
+Volume|Lautstärke|Volume|Volumen|Volume|Volume|Volume|Głośność|Hlasitost|Громкость|Гучність|音量|音量|مستوى الصوت|بلندی صدا
+Rain|Regen|Pluie|Lluvia|Pioggia|Chuva|Regen|Deszcz|Déšť|Дождь|Дощ|雨声|雨|مطر|باران
+Fireplace|Kamin|Cheminée|Chimenea|Camino|Lareira|Haard|Kominek|Krb|Камин|Камін|壁炉|暖炉|مدفأة|شومینه
+Focus tone|Fokuston|Son de concentration|Tono de enfoque|Tono di concentrazione|Tom de foco|Focustoon|Dźwięk skupienia|Tón soustředění|Тон фокуса|Тон фокусу|专注音|集中トーン|نغمة التركيز|آوای تمرکز
+Weather|Wetter|Météo|Clima|Meteo|Tempo|Weer|Pogoda|Počasí|Погода|Погода|天气|天気|الطقس|آب‌وهوا
+Room layout|Einrichtung|Aménagement|Decoración|Arredamento|Decoração|Inrichting|Wystrój|Zařízení|Обстановка|Обстановка|房间布置|部屋づくり|ترتيب الغرفة|چیدمان اتاق
+General|Allgemein|Général|General|Generale|Geral|Algemeen|Ogólne|Obecné|Общие|Загальні|通用|一般|عام|عمومی
+Notifications|Benachrichtigungen|Notifications|Notificaciones|Notifiche|Notificações|Meldingen|Powiadomienia|Oznámení|Уведомления|Сповіщення|通知|通知|الإشعارات|اعلان‌ها
+Ask|Fragen|Demander|Preguntar|Chiedi|Perguntar|Vragen|Pytaj|Ptát se|Спрашивать|Питати|询问|確認する|اسأل|بپرس
+Always|Immer|Toujours|Siempre|Sempre|Sempre|Altijd|Zawsze|Vždy|Всегда|Завжди|始终|常に|دائمًا|همیشه
+Test|Testen|Tester|Probar|Prova|Testar|Testen|Testuj|Vyzkoušet|Проверить|Тест|测试|試す|تجربة|آزمایش
+Game|Partie|Partie|Partida|Partita|Partida|Partij|Partia|Partie|Партия|Партія|对局|対局|مباراة|بازی
+Puzzle|Rätsel|Problème|Problema|Problema|Problema|Puzzel|Zadanie|Úloha|Задача|Задача|残局题|詰め問題|لغز|معما
+Difficulty|Schwierigkeit|Difficulté|Dificultad|Difficoltà|Dificuldade|Moeilijkheid|Poziom|Obtížnost|Сложность|Складність|难度|難易度|الصعوبة|سختی
+Time|Zeit|Temps|Tiempo|Tempo|Tempo|Tijd|Czas|Čas|Время|Час|时间|時間|الوقت|زمان
+Your pieces|Deine Figuren|Tes pièces|Tus piezas|I tuoi pezzi|As tuas peças|Jouw stukken|Twoje bierki|Tvé figury|Твои фигуры|Твої фігури|你的棋子|あなたの駒|قطعك|مهره‌های تو
+Computer|Computer|Ordinateur|Ordenador|Computer|Computador|Computer|Komputer|Počítač|Компьютер|Комп’ютер|电脑|パソコン|حاسوب|رایانه
+Laptop|Laptop|Ordinateur portable|Portátil|Portatile|Portátil|Laptop|Laptop|Notebook|Ноутбук|Ноутбук|笔记本电脑|ノートパソコン|حاسوب محمول|لپ‌تاپ
+Focus|Fokus|Concentration|Enfoque|Focus|Foco|Focus|Skupienie|Soustředění|Фокус|Фокус|专注|集中|تركيز|تمرکز
+Checkmate|Schachmatt|Échec et mat|Jaque mate|Scacco matto|Xeque-mate|Schaakmat|Szach-mat|Šach mat|Шах и мат|Шах і мат|将死|チェックメイト|كش مات|کیش و مات
+King Me|Damenmacher|Dame !|¡Dama!|Dama!|Dama!|Dam!|Damka!|Dáma!|В дамки!|У дамки!|升王|キング昇格|ملك الداما|شاهِ چکرز
+Close Call|Knapp entkommen|De justesse|Por los pelos|Per un pelo|Por um triz|Op het nippertje|O włos|O vlásek|На волоске|На волосині|死里逃生|間一髪|نجاة بأعجوبة|جان سالم
+PLANT|BLUME|FLEUR|LIBRO|LIBRO|LIVRO|BLOEM|KWIAT|KNIHA|КНИГА|КНИГА|学而不厌|さくらもち|كتابي|کتابی
 ''')

@@ -584,8 +584,9 @@ function startChessGame(area, opts) {
   let humanSide = bgLoad('bg_chess_side_v1', 0);
   let tcId = bgLoad('bg_chess_tc_v1', 'none');
   if (!BG_CHESS_TCS.some(t => t.id === tcId)) tcId = 'none';
-  let mode = daily ? 'puzzle' : bgLoad('bg_chess_mode_v1', 'game');
-  if (!hasPuzzles) mode = 'game';
+  let mode = daily ? 'puzzle' : 'game';
+  // 'home': Oyun mu Bulmaca mı • 'setup': oyun ayarları • 'play': tahta
+  let screen = daily ? 'play' : (hasPuzzles ? 'home' : 'setup');
   const score = bgLoad('bg_chess_score_v1', { w: 0, l: 0, d: 0 });
   const pz = bgLoad('bg_chess_puzzle_v1', { rating: 1000, streak: 0, best: 0, solved: 0, seen: [] });
   let pos, legal = [], sel = -1, last = null, over = false, thinking = false, promoAsk = null, status = '', token = 0;
@@ -648,7 +649,7 @@ function startChessGame(area, opts) {
   // ------------------------------------------------------------ game mode
   function newGame() {
     token++;
-    mode = 'game';
+    mode = 'game'; screen = 'play';
     pos = new C.Pos().setStart();
     puz = null;
     sel = -1; last = null; over = false; thinking = false; promoAsk = null; status = '';
@@ -761,7 +762,7 @@ function startChessGame(area, opts) {
 
   function loadPuzzle(p, solvedAlready) {
     token++;
-    mode = 'puzzle'; clock = null;
+    mode = 'puzzle'; screen = 'play'; clock = null;
     pos = new C.Pos().setFEN(p.fen);
     puz = { p, step: 0, side: pos.side ^ 1, failed: false, hinted: false, hint: -1, done: false, rated: false, reported: false };
     sel = -1; last = null; over = false; thinking = false; promoAsk = null; status = ''; legal = [];
@@ -877,10 +878,42 @@ function startChessGame(area, opts) {
     render();
   }
 
-  function setMode(m) {
-    if (thinking || m === mode) return;
-    if (!daily) bgSave('bg_chess_mode_v1', m);
-    if (m === 'puzzle') loadPuzzle(pickPuzzle()); else newGame();
+  function goMenu(s) {
+    token++; thinking = false; clock = null; promoAsk = null;
+    screen = s;
+    bgSetHelp(null);
+    render();
+  }
+
+  function renderMenu() {
+    ui.info.innerHTML = ''; ui.ctrl.innerHTML = '';
+    if (screen === 'home') {
+      const card = (go, piece, title, sub) => `<button type="button" data-go="${go}" class="w-full flex items-center gap-4 p-4 rounded-2xl bg-warm-900 border border-warm-700 active:scale-[0.98] transition text-left">
+        <span class="w-16 h-16 shrink-0 rounded-xl flex items-center justify-center" style="background:#A8714A">${bgPieceSvg(piece, true, 50)}</span>
+        <span class="min-w-0"><span class="block text-lg font-extrabold text-white">${title}</span><span class="block text-xs text-warm-300">${sub}</span></span></button>`;
+      ui.board.innerHTML = `<div class="w-full max-w-sm flex flex-col gap-3 p-3">
+        ${card('setup', 6, 'Oyun', 'Yapay zekaya karşı oyna')}${card('puzzle', 2, 'Bulmaca', 'En iyi hamleyi bul')}</div>`;
+      ui.board.querySelector('[data-go="setup"]').onclick = () => goMenu('setup');
+      ui.board.querySelector('[data-go="puzzle"]').onclick = () => {
+        const go = () => loadPuzzle(pickPuzzle());
+        bgSetHelp('chess_puzzle');
+        if (!(typeof gameHelpFirstRun === 'function' && gameHelpFirstRun('chess_puzzle', go))) go();
+      };
+      return;
+    }
+    const opt = (attr, k, label, on) => `<button type="button" data-${attr}="${k}" class="h-11 rounded-xl text-[13px] font-extrabold flex items-center justify-center gap-1 border ${on ? 'bg-terracotta-600 border-terracotta-400 text-white' : 'bg-warm-900 border-warm-700 text-warm-200'}">${label}</button>`;
+    const h = t => `<div class="text-xs font-bold text-warm-300 mb-1.5">${t}</div>`;
+    ui.board.innerHTML = `<div class="w-full max-w-sm flex flex-col gap-4 p-3">
+      <div>${h('Zorluk')}<div class="grid grid-cols-3 gap-2">${opt('diff', 'easy', 'Kolay', diff === 'easy')}${opt('diff', 'normal', 'Orta', diff === 'normal')}${opt('diff', 'hard', 'Zor', diff === 'hard')}</div></div>
+      <div>${h('Taşın')}<div class="grid grid-cols-2 gap-2">${opt('side', 0, bgPieceSvg(6, true, 20) + 'Beyaz', humanSide === 0)}${opt('side', 1, bgPieceSvg(6, false, 20) + 'Siyah', humanSide === 1)}</div></div>
+      <div>${h('Süre')}<div class="grid grid-cols-4 gap-2">${BG_CHESS_TCS.map(t => opt('tc', t.id, t.label, tcId === t.id)).join('')}</div></div>
+      <button type="button" data-act="start" class="h-12 rounded-xl text-base font-extrabold bg-sage-600 text-white">▶ Başla</button>
+      ${hasPuzzles ? '<button type="button" data-act="home" class="text-xs font-bold text-warm-400 py-1">◀ Geri</button>' : ''}</div>`;
+    ui.board.querySelectorAll('[data-diff]').forEach(b => { b.onclick = () => { diff = b.dataset.diff; bgSave('bg_chess_diff_v1', diff); render(); }; });
+    ui.board.querySelectorAll('[data-side]').forEach(b => { b.onclick = () => { humanSide = +b.dataset.side; bgSave('bg_chess_side_v1', humanSide); render(); }; });
+    ui.board.querySelectorAll('[data-tc]').forEach(b => { b.onclick = () => { tcId = b.dataset.tc; bgSave('bg_chess_tc_v1', tcId); render(); }; });
+    ui.board.querySelector('[data-act="start"]').onclick = newGame;
+    const back = ui.board.querySelector('[data-act="home"]'); if (back) back.onclick = () => goMenu('home');
   }
 
   // ------------------------------------------------------------ input
@@ -901,11 +934,6 @@ function startChessGame(area, opts) {
     render();
   }
 
-  function setSide(s) {
-    if (thinking) return;
-    humanSide = s; bgSave('bg_chess_side_v1', s); newGame();
-  }
-
   // ------------------------------------------------------------ render
   function clockBar(s) {
     const mine = s === humanSide;
@@ -915,6 +943,7 @@ function startChessGame(area, opts) {
   }
 
   function render() {
+    if (screen !== 'play') { renderMenu(); return; }
     const view = meSide();
     const bw = ui.board.clientWidth, bh = ui.board.clientHeight;
     const extraH = mode === 'game' ? (clock ? 68 : 0) : 44;
@@ -997,54 +1026,33 @@ function startChessGame(area, opts) {
     }
 
     // controls
-    const modeRow = daily || !hasPuzzles ? '' : `
-      <div class="grid grid-cols-2 gap-1 mb-2 p-1 rounded-xl bg-warm-900 border border-warm-800">
-        <button type="button" data-mode="game" class="h-8 rounded-lg text-[12px] font-extrabold ${mode === 'game' ? 'bg-warm-700 text-white' : 'text-warm-400'}">♟️ Oyun</button>
-        <button type="button" data-mode="puzzle" class="h-8 rounded-lg text-[12px] font-extrabold ${mode === 'puzzle' ? 'bg-warm-700 text-white' : 'text-warm-400'}">🧩 Bulmaca</button>
-      </div>`;
+    const MENU_BTN = '<button type="button" data-act="menu" class="h-10 rounded-xl text-[13px] font-extrabold bg-warm-800 text-warm-100">☰ Menü</button>';
     if (mode === 'puzzle') {
-      ui.ctrl.innerHTML = modeRow + `
-        <div class="grid ${daily ? 'grid-cols-1' : 'grid-cols-2'} gap-2">
+      ui.ctrl.innerHTML = `
+        <div class="grid ${daily ? 'grid-cols-1' : 'grid-cols-3'} gap-2">
+          ${daily ? '' : MENU_BTN}
           <button type="button" data-act="hint" class="h-10 rounded-xl text-[13px] font-extrabold bg-amber-600 text-white ${!puz || puz.done ? 'opacity-50' : ''}">💡 İpucu</button>
           ${daily ? '' : '<button type="button" data-act="next" class="h-10 rounded-xl text-[13px] font-extrabold bg-terracotta-600 text-white">⏭ Sonraki</button>'}
         </div>`;
       ui.ctrl.querySelector('[data-act="hint"]').onclick = hint;
       const nx = ui.ctrl.querySelector('[data-act="next"]'); if (nx) nx.onclick = nextPuzzle;
     } else {
-      const dBtn = (k, label, on) => `<button type="button" data-diff="${k}" class="h-9 rounded-xl text-[13px] font-extrabold ${diff === k ? on + ' text-white' : 'bg-warm-800 text-warm-200'}">${label}</button>`;
-      const sBtn = (s, label) => `<button type="button" data-side="${s}" class="h-10 rounded-xl text-[12px] font-extrabold flex items-center justify-center gap-1 ${humanSide === s ? 'bg-amber-600 text-white' : 'bg-warm-800 text-warm-200'}">${bgPieceSvg(6, s === 0, 18)}${label}</button>`;
-      ui.ctrl.innerHTML = modeRow + `
-        <div class="grid grid-cols-3 gap-2 mb-2">
-          ${dBtn('easy', '😊 Kolay', 'bg-sage-600')}${dBtn('normal', '🙂 Orta', 'bg-amber-600')}${dBtn('hard', '🧠 Zor', 'bg-terracotta-600')}
-        </div>
-        <div class="flex flex-wrap justify-center gap-1 mb-2">${BG_CHESS_TCS.map(t =>
-          `<button type="button" data-tc="${t.id}" class="px-2 h-7 rounded-lg text-[11px] font-extrabold ${tcId === t.id ? 'bg-sage-600 text-white' : 'bg-warm-800 text-warm-300'}">${t.id === 'none' ? '∞ ' : '⏱ '}${t.label}</button>`).join('')}</div>
-        <div class="grid grid-cols-4 gap-2">
-          ${sBtn(0, 'Beyaz')}${sBtn(1, 'Siyah')}
-          <button type="button" data-act="undo" class="h-10 rounded-xl text-[12px] font-extrabold bg-warm-800 text-warm-100 ${thinking || over || clock ? 'opacity-50' : ''}">↶ Geri al</button>
-          <button type="button" data-act="new" class="h-10 rounded-xl text-[12px] font-extrabold bg-terracotta-600 text-white">Yeni oyun</button>
+      ui.ctrl.innerHTML = `
+        <div class="grid grid-cols-3 gap-2">
+          ${MENU_BTN}
+          <button type="button" data-act="undo" class="h-10 rounded-xl text-[13px] font-extrabold bg-warm-800 text-warm-100 ${thinking || over || clock ? 'opacity-50' : ''}">↶ Geri al</button>
+          <button type="button" data-act="new" class="h-10 rounded-xl text-[13px] font-extrabold bg-terracotta-600 text-white">Yeni oyun</button>
         </div>`;
-      ui.ctrl.querySelectorAll('[data-diff]').forEach(b => { b.onclick = () => { diff = b.dataset.diff; bgSave('bg_chess_diff_v1', diff); render(); }; });
-      ui.ctrl.querySelectorAll('[data-side]').forEach(b => { b.onclick = () => setSide(+b.dataset.side); });
-      ui.ctrl.querySelectorAll('[data-tc]').forEach(b => {
-        b.onclick = () => {
-          if (thinking) return;
-          tcId = b.dataset.tc; bgSave('bg_chess_tc_v1', tcId);
-          bgToast(area, 'Süre: ' + tcOf(tcId).label + ' • yeni oyun');
-          newGame();
-        };
-      });
       ui.ctrl.querySelector('[data-act="undo"]').onclick = undo;
       ui.ctrl.querySelector('[data-act="new"]').onclick = () => { if (!thinking) newGame(); };
     }
-    ui.ctrl.querySelectorAll('[data-mode]').forEach(b => { b.onclick = () => setMode(b.dataset.mode); });
+    const mb = ui.ctrl.querySelector('[data-act="menu"]'); if (mb) mb.onclick = () => goMenu(hasPuzzles ? 'home' : 'setup');
   }
 
   if (daily) {
     const p = bgDailyPuzzle(), st = bgDailyPuzzleState();
     loadPuzzle(p, st.day === bgDayKey());
-  } else if (mode === 'puzzle') loadPuzzle(pickPuzzle());
-  else newGame();
+  } else render();
 
   return {
     resize: render,
@@ -1071,7 +1079,6 @@ function bgDeepFocusDoneToday() {
 }
 
 function bgDailyUnlocked() {
-  if (typeof ecoDevActive === 'function' && ecoDevActive()) return true;
   return bgDeepFocusDoneToday();
 }
 
@@ -1088,10 +1095,6 @@ function bgDailyPuzzle() {
   const list = pool.length ? pool : CHESS_PUZZLES;
   const n = bgTodayNum();
   return list[(((n + 17) * 2654435761) >>> 0) % list.length];
-}
-
-function bgDailySearchDone() {
-  return bgLoad('bg_daily_wordsearch_v1', { day: null }).day === bgTodayNum();
 }
 
 function bgDailyStartFocus() {
@@ -1125,19 +1128,6 @@ function startDailyPuzzleGame(area) {
   return startChessGame(area, { daily: true });
 }
 
-function startDailyWordSearchGame(area) {
-  if (!bgDailyUnlocked()) return bgDailyLockScreen(area);
-  const n = bgTodayNum();
-  // Same seed for everyone today -> same grid.
-  let s = ((n * 2654435761) ^ 0x5bd1e995) >>> 0 || 1;
-  const rng = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
-  return startWordSearchGame(area, {
-    rng, daily: true,
-    alreadyDone: bgDailySearchDone(),
-    onWin: () => bgSave('bg_daily_wordsearch_v1', { day: n })
-  });
-}
-
 function bgDailySectionHtml() {
   const unlocked = bgDailyUnlocked();
   const pst = hasDailyPuzzles() ? bgDailyPuzzleState() : null;
@@ -1164,10 +1154,12 @@ function bgDailySectionHtml() {
         <span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-warm-800 text-amber-300 shrink-0">${wordle.badge}</span></div>
       <div class="text-xs font-extrabold text-warm-50 truncate">${wordle.name}</div></button>`;
   }
-  const wsDone = bgDailySearchDone();
-  html += card('daily_wordsearch', '🔎', 'Günlük Kelime Avı', 'Herkese aynı tablo, günde bir kez.',
-    `<div class="text-[10px] font-extrabold ${wsDone ? 'text-sage-300' : 'text-amber-300'}">${wsDone ? '✅ Bugün tamamlandı' : '⭐ Bugünkü tablo hazır'}</div>`,
-    !unlocked, "openDailyGame('daily_wordsearch')");
+  if (hasWheel()) {
+    const w = bgWheelState();
+    html += card('wheel', '🎡', 'Harf Çarkı', '',
+      `<div class="text-[10px] font-extrabold ${w.done ? 'text-sage-300' : 'text-amber-300'}">${w.done ? '✅ Bugün tamamlandı' : (w.found.length ? `⏳ ${w.found.length} / ${bgWheelPuzzle()[1].length} kelime` : '⭐ Bugünkü bulmaca hazır')}</div>`,
+      !unlocked, "openDailyGame('wheel')");
+  }
   if (pst) {
     const solved = pst.day === today;
     html += card('daily_puzzle', '🧩', 'Günlük Satranç Bulmacası', `Günün bulmacası • ★ ${bgDailyPuzzle().rating}`,
@@ -1593,7 +1585,7 @@ function startCheckersGame(area) {
       if (!BREAK_GAMES_DAILY.some(g => g.id === meta.id)) BREAK_GAMES_DAILY.push(meta);
       BREAK_GAME_STARTERS[meta.id] = fn;
     };
-    addDaily({ id: 'daily_wordsearch', name: 'Günlük Kelime Avı', icon: '🔎', desc: 'Herkese aynı tablo, günde bir kez.', badge: 'Günlük' }, startDailyWordSearchGame);
+    if (hasWheel()) addDaily({ id: 'wheel', name: 'Harf Çarkı', icon: '🎡', desc: 'Çarktaki harfleri birleştir, çapraz bulmacayı doldur.', badge: 'Günlük' }, startWheelGame);
     if (hasDailyPuzzles()) addDaily({ id: 'daily_puzzle', name: 'Günlük Satranç Bulmacası', icon: '🧩', desc: 'Lichess bulmacası, günde bir tane.', badge: 'Günlük' }, startDailyPuzzleGame);
   }
 })();

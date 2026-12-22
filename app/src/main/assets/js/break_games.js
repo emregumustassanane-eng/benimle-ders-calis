@@ -18,12 +18,10 @@ const BREAK_GAMES = [
   { id: 'four', name: 'Dört Taş', icon: '🟠', desc: 'Sütunlara taş bırak, 4 tanesini hizala.', badge: 'vs AI' },
   { id: 'slide', name: 'Kayan Sayılar', icon: '🔢', desc: '1–15 arası karoları kaydırıp sıraya diz.', badge: 'Bulmaca' },
   { id: 'simon', name: 'Renk Sırası', icon: '🎨', desc: 'Yanan renklerin sırasını aklında tut ve tekrarla.', badge: 'Hafıza' },
-  { id: 'bubbles', name: 'Zen Baloncuklar', icon: '🫧', desc: 'Süzülen baloncukları patlat, nefeslen.', badge: 'Rahatla' },
   { id: 'sudoku', name: 'Sudoku', icon: '🧩', desc: '9x9 tabloyu 1–9 rakamlarıyla tamamla.', badge: 'Bulmaca' },
   { id: 'hangman', name: 'Adam Asmaca', icon: '🪢', desc: 'Kategori ipucuyla gizli kelimeyi harf harf bul.', badge: 'Kelime' },
   { id: 'wordsearch', name: 'Kelime Avı', icon: '🔍', desc: 'Harf tablosunda saklı kelimeleri sürükleyerek bul.', badge: 'Kelime' },
   { id: 'bricks', name: 'Tuğla Kırıcı', icon: '🧱', desc: 'Topu sektir, bütün tuğlaları kır.', badge: 'Arcade' },
-  { id: 'math', name: 'Hızlı Matematik', icon: '➗', desc: '60 saniyede çözebildiğin kadar işlem çöz.', badge: 'Zihin' },
   { id: 'lights', name: 'Işıkları Söndür', icon: '💡', desc: 'Lambaya dokun, komşularıyla birlikte değişsin.', badge: 'Bulmaca' },
   { id: 'anagram', name: 'Kelime Karıştırma', icon: '🔀', desc: 'Karışık harflerden doğru kelimeyi kur.', badge: 'Kelime' },
   { id: 'reaction', name: 'Refleks Testi', icon: '⚡', desc: 'Ekran yeşile dönünce en hızlı sen dokun.', badge: 'Refleks' }
@@ -112,9 +110,8 @@ function bgOfferRevive(boardEl, onRevive, onGiveUp) {
   const giveUp = () => { _bg.revived = false; onGiveUp(); };
   if (_bg.revived) { giveUp(); return; }
   const old = boardEl.querySelector('.bg-banner'); if (old) old.remove();
-  const dev = typeof ecoState !== 'undefined' && ecoState.dev;
-  const gems = typeof userGems !== 'undefined' ? userGems : 0;
-  const canGems = dev || gems >= BG_REVIVE_GEMS;
+    const gems = typeof userGems !== 'undefined' ? userGems : 0;
+  const canGems = gems >= BG_REVIVE_GEMS;
   const d = document.createElement('div');
   d.className = 'bg-banner absolute inset-0 z-10 flex items-center justify-center p-4 bg-warm-950/60';
   const R = 26, CIRC = 2 * Math.PI * R;
@@ -235,12 +232,29 @@ const bgUpperTR = s => s.toLocaleUpperCase('tr-TR');
 // (WordNet) and the A–Z keyboard. Turkish mode is unchanged.
 const bgIsEn = () => typeof APP_LANG !== 'undefined' && APP_LANG !== 'tr';
 // Other languages: Günün Kelimesi uses that language's own pack
-// (js/words/<kod>.js → window.BG_WORDPACK, loaded by js/i18n.js). The other
-// word games keep the English lists.
+// (js/words/<kod>.js → window.BG_WORDPACK, loaded by js/i18n.js). Hangman, Word
+// Search and Scramble use the pack's themed word sets; Chinese has idioms
+// instead (no letters), so its Hangman stays English.
 const bgPack = () => {
   const p = window.BG_WORDPACK;
   return p && typeof APP_LANG !== 'undefined' && p.lang === APP_LANG ? p : null;
 };
+const bgPackSets = () => { const p = bgPack(); return p && p.sets ? p.sets : null; };
+const bgPackRtl = () => !!(bgPack() && bgPack().rtl);
+// On-screen keyboard rows of the pack without ENTER/DEL. Japanese adds the
+// voiced and small kana as their own keys (Hangman has no typing cursor).
+function bgPackLetterRows() {
+  const p = bgPack();
+  if (!p || !p.keys) return null;
+  const rows = p.keys.map(r => r.filter(k => [...k].length === 1));
+  if (p.mod) {
+    const extra = [...new Set(Object.values(p.mod).join(''))];
+    for (let i = 0; i < extra.length; i += 10) rows.push(extra.slice(i, i + 10));
+  }
+  return rows;
+}
+// Idioms for the Chinese boards: common ones, no shared layout needed.
+const bgPackIdioms = () => { const p = bgPack(); return p && !p.sets && p.words && p.words[4] ? p.words[4].slice(0, 400).map(w => w[0]) : null; };
 const bgWordEn = () => !bgPack() && bgIsEn() && typeof EN_WORDS !== 'undefined';
 const bgUpperW = s => bgPack() ? s.toLocaleUpperCase(bgPack().locale) : (bgWordEn() ? s.toUpperCase() : bgUpperTR(s));
 const bgWords5 = () => bgWordEn() ? EN_WORDS : TDK_WORDS;
@@ -357,9 +371,9 @@ function bgWordleGameCard(gameIdx, st) {
   const g = st.games[gameIdx];
   const [word, meaning] = bgWordForDay(st.day, gameIdx, g.len || 5);
   const answer = bgUpperW(word);
-  const src = bgPack() ? (bgPack().lang === 'zh' ? '释义' : (bgPack().lang === 'ja' ? '漢字' : '')) : (bgWordEn() ? 'WordNet' : 'TDK');
+  const src = bgPack() ? '📖' : (bgWordEn() ? 'WordNet' : 'TDK');
   return `<div class="text-sm font-extrabold ${g.won ? 'text-sage-300' : 'text-rose-300'}">${g.won ? `🎉 ${g.guesses.length}/6 denemede buldun: ` : 'Kelime: '}<span class="text-amber-300">${answer}</span></div>
-    <div id="bgWordleMeaning" class="mt-1 text-[11px] text-warm-200">${meaning ? `<b>${src}:</b> ${meaning}` : ''}</div>`;
+    <div id="bgWordleMeaning" class="mt-1 text-[11px] text-warm-200">${meaning ? `<b>${src}${bgPack() ? '' : ':'}</b> <span${bgPack() ? ' data-no-i18n dir="auto"' : ''}>${meaning}</span>` : ''}</div>`;
 }
 
 // Listede anlamı olmayan kelimeyi internet varsa TDK'dan alır, bir kez alınanı saklar.
@@ -407,7 +421,6 @@ function startWordleGame(area) {
   }
 
   function isUnlocked(idx) {
-    if (typeof ecoDevActive === 'function' && ecoDevActive()) return true;
     if (st.games[idx]) return true;
     return (typeof ecoStudyMinutesToday === 'function' ? ecoStudyMinutesToday() : 0) >= studyNeeded(idx);
   }
@@ -501,8 +514,7 @@ function startWordleGame(area) {
     if (!g || g.done) return;
     if ((g.hints || []).length >= BG_WORDLE_HINTS) { bgToast(area, 'Bu kelime için ipucu hakkın bitti'); return; }
     if (!hintCandidates(g, answerFor(idx)).length) { bgToast(area, 'Bütün harflerin yerini zaten biliyorsun'); return; }
-    const dev = typeof ecoState !== 'undefined' && ecoState.dev;
-    const gems = dev ? '∞' : (typeof userGems !== 'undefined' ? userGems : 0);
+        const gems = typeof userGems !== 'undefined' ? userGems : 0;
     const body = appSheet('sheetWordleHint', '💡 İpucu Al');
     body.innerHTML = `<div class="flex flex-col gap-3 py-2 text-center">
       <div class="text-4xl">💡</div>
@@ -686,7 +698,19 @@ function startSnakeGame(area) {
   const COLS = 15;
   let rows = 20, cell = 16;
   let snake, dir, queue, food, score, alive, started, speed, tickH = null;
-  let best = bgLoad('bg_snake_best_v1', 0);
+  const MAPS = [
+    { id: 'classic', name: 'Klasik', wall: () => false },
+    { id: 'blocks', name: 'Kutular', wall: (x, y) => (x === 3 || x === 4 || x === 10 || x === 11) && (y === 3 || y === 4 || y === rows - 4 || y === rows - 5) },
+    { id: 'walls', name: 'Duvarlar', wall: (x, y) => x > 2 && x < 12 && (y === Math.floor(rows / 4) || y === rows - 1 - Math.floor(rows / 4)) },
+    { id: 'maze', name: 'Labirent', wall: (x, y) => {
+      const my = Math.floor(rows / 2), cx = Math.min(x, COLS - 1 - x), cy = Math.min(y, rows - 1 - y);
+      return (x === 7 && Math.abs(y - my) > 2 && cy > 1) || (cy === 2 && cx >= 2 && cx <= 4) || (cx === 2 && cy >= 2 && cy <= 4);
+    } },
+    { id: 'endless', name: 'Sonsuz', wrap: true, wall: () => false }
+  ];
+  let map = MAPS.find(m => m.id === bgLoad('bg_snake_map_v1', 'classic')) || MAPS[0];
+  const bestKey = () => map.id === 'classic' ? 'bg_snake_best_v1' : 'bg_snake_best_' + map.id + '_v1';
+  let best = bgLoad(bestKey(), 0);
   const canvas = document.createElement('canvas');
   canvas.className = 'rounded-xl border-2 border-warm-700';
   canvas.style.touchAction = 'none';
@@ -694,6 +718,7 @@ function startSnakeGame(area) {
   let ctx;
 
   ui.ctrl.innerHTML = `
+    <div data-r="maps" class="grid gap-1 mb-2" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
     <div class="grid grid-cols-4 gap-2">
       <button type="button" data-d="left" class="h-12 rounded-xl bg-warm-800 active:bg-terracotta-600 text-xl font-extrabold text-warm-50">◀</button>
       <button type="button" data-d="up" class="h-12 rounded-xl bg-warm-800 active:bg-terracotta-600 text-xl font-extrabold text-warm-50">▲</button>
@@ -705,6 +730,21 @@ function startSnakeGame(area) {
   });
 
   const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+
+  // Harita yalnızca tur başlamadan değişir.
+  function renderMaps() {
+    const box = ui.ctrl.querySelector('[data-r="maps"]');
+    const locked = started || !alive || score > 0;
+    box.style.opacity = locked ? '.4' : '';
+    box.innerHTML = MAPS.map(m => `<button type="button" data-map="${m.id}" class="h-8 rounded-lg text-[11px] font-extrabold truncate ${m === map ? 'bg-sage-600 text-white' : 'bg-warm-800 text-warm-300'}">${m.name}</button>`).join('');
+    box.querySelectorAll('[data-map]').forEach(b => { b.onclick = () => {
+      if (started || !alive || score > 0) return;
+      map = MAPS.find(m => m.id === b.dataset.map);
+      bgSave('bg_snake_map_v1', map.id);
+      best = bgLoad(bestKey(), 0);
+      reset();
+    }; });
+  }
 
   function layout() {
     const bw = ui.board.clientWidth - 4, bh = ui.board.clientHeight - 4;
@@ -726,12 +766,13 @@ function startSnakeGame(area) {
     score = 0; alive = true; started = false; speed = 160;
     placeFood();
     updateInfo();
+    renderMaps();
     draw();
   }
 
   function placeFood() {
     do { food = [Math.floor(Math.random() * COLS), Math.floor(Math.random() * rows)]; }
-    while (snake.some(s => s[0] === food[0] && s[1] === food[1]));
+    while (map.wall(food[0], food[1]) || snake.some(s => s[0] === food[0] && s[1] === food[1]));
   }
 
   function updateInfo() {
@@ -750,6 +791,7 @@ function startSnakeGame(area) {
 
   function start() {
     started = true;
+    renderMaps();
     schedule();
   }
 
@@ -763,14 +805,15 @@ function startSnakeGame(area) {
     if (queue.length) dir = queue.shift();
     const [dx, dy] = DIRS[dir];
     const head = [snake[0][0] + dx, snake[0][1] + dy];
-    if (head[0] < 0 || head[1] < 0 || head[0] >= COLS || head[1] >= rows || snake.some(s => s[0] === head[0] && s[1] === head[1])) {
+    if (map.wrap) { head[0] = (head[0] + COLS) % COLS; head[1] = (head[1] + rows) % rows; }
+    if (map.wall(head[0], head[1]) || head[0] < 0 || head[1] < 0 || head[0] >= COLS || head[1] >= rows || snake.some(s => s[0] === head[0] && s[1] === head[1])) {
       alive = false;
       bgBeep(160, 0.35, 'sawtooth', 0.06);
       draw();
       // Revive: the snake stays where it was; a swipe in a safe direction resumes.
       bgOfferRevive(ui.board, () => { alive = true; started = false; queue = []; draw(); }, () => {
-        if (score > best) { best = score; bgSave('bg_snake_best_v1', best); }
-        bgReport('score', 'snake', { score });
+        if (score > best) { best = score; bgSave(bestKey(), best); }
+        bgReport('score', 'snake', { score, map: map.id });
         updateInfo(); draw();
         bgBanner(ui.board, '💥 Oyun Bitti', `Skorun: <b class="text-amber-300">${score}</b> • Rekor: ${best}`, '🔄 Tekrar Oyna', reset);
       });
@@ -792,6 +835,11 @@ function startSnakeGame(area) {
     for (let y = 0; y < rows; y++) for (let x = 0; x < COLS; x++) {
       ctx.fillStyle = (x + y) % 2 ? '#241d18' : '#2A2420';
       ctx.fillRect(x * cell, y * cell, cell, cell);
+      if (map.wall(x, y)) {
+        ctx.fillStyle = '#7a5236'; ctx.fillRect(x * cell, y * cell, cell, cell);
+        ctx.fillStyle = '#a8714a'; ctx.fillRect(x * cell + 1, y * cell + 1, cell - 2, Math.max(2, Math.round(cell / 4)));
+        ctx.fillStyle = '#4d301a'; ctx.fillRect(x * cell, (y + 1) * cell - 2, cell, 2);
+      }
     }
     // Pixel apple
     const fx = food[0] * cell, fy = food[1] * cell, p = cell / 8;
@@ -855,6 +903,41 @@ function startMinesGame(area) {
     for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) grid[y][x].n = neighbors(x, y).filter(([a, b]) => grid[b][a].mine).length;
   }
 
+  // Tahta yalnızca mantıkla (tahminsiz) bitirilebiliyor mu? Tek hücre ve iki sayıyı
+  // karşılaştırma kuralları + kalan mayın sayısı; insanın kullandığı çıkarımlar.
+  function solvable(sx, sy) {
+    const st = Array(C * R).fill(0), id = (x, y) => y * C + x; // 0 kapalı, 1 açık, 2 mayın
+    let closed = C * R;
+    const reveal = (x, y) => {
+      if (st[id(x, y)]) return;
+      st[id(x, y)] = 1; closed--;
+      if (!grid[y][x].n) neighbors(x, y).forEach(([a, b]) => reveal(a, b));
+    };
+    reveal(sx, sy);
+    for (;;) {
+      if (closed === M) return true;
+      let moved = false;
+      const cons = [];
+      for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) {
+        if (st[id(x, y)] !== 1 || !grid[y][x].n) continue;
+        const nb = neighbors(x, y), un = nb.filter(([a, b]) => !st[id(a, b)]).map(([a, b]) => id(a, b));
+        if (un.length) cons.push({ s: new Set(un), n: grid[y][x].n - nb.filter(([a, b]) => st[id(a, b)] === 2).length });
+      }
+      const mines = st.filter(v => v === 2).length, un = [];
+      st.forEach((v, i) => { if (!v) un.push(i); });
+      cons.push({ s: new Set(un), n: M - mines });
+      const extra = [];
+      for (const p of cons) for (const q of cons) {
+        if (p !== q && p.s.size < q.s.size && [...p.s].every(i => q.s.has(i))) extra.push({ s: new Set([...q.s].filter(i => !p.s.has(i))), n: q.n - p.n });
+      }
+      for (const k of cons.concat(extra)) {
+        if (k.n === 0) k.s.forEach(i => { if (!st[i]) { reveal(i % C, Math.floor(i / C)); moved = true; } });
+        else if (k.n === k.s.size) k.s.forEach(i => { if (!st[i]) { st[i] = 2; moved = true; } });
+      }
+      if (!moved) return false;
+    }
+  }
+
   function neighbors(x, y) {
     const out = [];
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
@@ -881,7 +964,13 @@ function startMinesGame(area) {
     }
     if (c.flag || c.open) return;
     if (firstTap) {
-      plant(x, y); firstTap = false;
+      // Tahmin gerektirmeyen bir tarla çıkana kadar yeniden diz.
+      for (let k = 0; k < 400; k++) {
+        grid.forEach(row => row.forEach(c2 => { c2.mine = false; }));
+        plant(x, y);
+        if (solvable(x, y)) break;
+      }
+      firstTap = false;
       timerH = bgEvery(() => { if (!over) { seconds++; const el = document.getElementById('bgMineTime'); if (el) el.textContent = seconds + ' sn'; } }, 1000);
     }
     if (c.mine) {
@@ -1035,7 +1124,8 @@ function startXoxGame(area) {
   const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
   let board, turn, over, winLine, playerStarts = false;
   let diff = bgLoad('bg_xox_diff_v1', 'hard');
-  const score = bgLoad('bg_xox_score_v1', { w: 0, l: 0, d: 0 });
+  const NEED = 3;                    // 1 bilet = 1 maç: 3 turu ilk alan kazanır
+  let match = { w: 0, l: 0 }, matchOver = false, note = '';
 
   const winner = b => {
     for (const L of LINES) if (b[L[0]] && b[L[0]] === b[L[1]] && b[L[1]] === b[L[2]]) return { p: b[L[0]], line: L };
@@ -1060,8 +1150,16 @@ function startXoxGame(area) {
   function aiMove() {
     const empty = board.map((v, i) => v ? -1 : i).filter(i => i >= 0);
     let i;
-    if (diff === 'easy' && Math.random() < 0.55) i = empty[Math.floor(Math.random() * empty.length)];
-    else i = minimax(board.slice(), 'O').i;
+    const rnd = () => empty[Math.floor(Math.random() * empty.length)];
+    const fin = p => empty.find(k => { board[k] = p; const w = winner(board); board[k] = null; return w && w.p === p; });
+    if (empty.length === 9) i = rnd(); // boş tahtada tam arama telefonu yorar
+    else if (diff === 'easy') i = Math.random() < 0.55 ? rnd() : minimax(board.slice(), 'O').i;
+    else {
+      // Usta: kazanan hamleyi kaçırmaz, ama bazen gözden kaçırdığı olur; yoksa hiç yenilmezdi.
+      i = fin('O');
+      if (i === undefined && Math.random() < 0.9) i = fin('X');
+      if (i === undefined) i = Math.random() < 0.6 ? minimax(board.slice(), 'O').i : rnd();
+    }
     board[i] = 'O'; bgBeep(440, 0.06, 'triangle', 0.04);
     check();
     if (!over) turn = 'X';
@@ -1072,33 +1170,39 @@ function startXoxGame(area) {
     const w = winner(board);
     if (!w) return;
     over = true; winLine = w.line;
-    if (w.p === 'X') { score.w++; bgBeep(780, 0.15); bgReport('win', 'xox', { diff }); }
-    else if (w.p === 'O') { score.l++; bgBeep(200, 0.3, 'sawtooth', 0.05); bgReport('lose', 'xox'); }
-    else { score.d++; bgReport('lose', 'xox', { draw: true }); }
-    bgSave('bg_xox_score_v1', score);
-    const title = w.p === 'X' ? '🎉 Kazandın!' : (w.p === 'O' ? '🤖 Yapay zeka kazandı' : '🤝 Berabere');
-    bgLater(() => bgBanner(ui.board, title, `Sen ${score.w} – ${score.l} AI • ${score.d} beraberlik`, '▶ Yeni Tur', reset), 450);
+    if (w.p === 'X') { match.w++; bgBeep(780, 0.15); note = 'Bu tur senin!'; }
+    else if (w.p === 'O') { match.l++; bgBeep(200, 0.3, 'sawtooth', 0.05); note = 'Bu tur AI aldı'; }
+    else note = 'Berabere, tur tekrar';
+    if (match.w < NEED && match.l < NEED) { bgLater(reset, 1300); return; }
+    matchOver = true;
+    const won = match.w === NEED;
+    bgReport(won ? 'win' : 'lose', 'xox', { diff });
+    bgLater(() => bgBanner(ui.board, won ? '🏆 Maçı kazandın!' : '🤖 Yapay zeka kazandı', `${match.w} – ${match.l}`, '▶ Yeni Maç', newMatch), 700);
   }
 
+  function newMatch() { match = { w: 0, l: 0 }; matchOver = false; reset(); }
+
   function reset() {
-    board = Array(9).fill(null); over = false; winLine = [];
+    const b = ui.board.querySelector('.bg-banner'); if (b) b.remove();
+    board = Array(9).fill(null); over = false; winLine = []; note = '';
     playerStarts = !playerStarts;
     turn = playerStarts ? 'X' : 'O';
     render();
-    if (turn === 'O') bgLater(aiMove, 450);
+    if (turn === 'O') { const at = board; bgLater(() => at === board && aiMove(), 450); }
   }
 
   function play(i) {
     if (over || turn !== 'X' || board[i]) return;
     board[i] = 'X'; bgBeep(620, 0.06, 'triangle', 0.04);
     check();
-    if (!over) { turn = 'O'; bgLater(aiMove, 380); }
+    if (!over) { turn = 'O'; const at = board; bgLater(() => at === board && aiMove(), 380); }
     render();
   }
 
   function render() {
-    ui.info.innerHTML = bgPill('Sen (X)', score.w) + bgPill('AI (O)', score.l) + bgPill('🤝', score.d) +
-      `<span class="text-warm-300">${over ? '' : (turn === 'X' ? 'Sıra sende' : 'AI düşünüyor…')}</span>`;
+    const pips = n => '<span data-no-i18n>' + '●'.repeat(n) + '○'.repeat(NEED - n) + '</span>';
+    ui.info.innerHTML = bgPill('Sen (X)', pips(match.w)) + bgPill('AI (O)', pips(match.l)) +
+      `<span class="text-warm-300">${over ? note : (turn === 'X' ? 'Sıra sende' : 'AI düşünüyor…')}</span>`;
     const bw = ui.board.clientWidth, bh = ui.board.clientHeight;
     const size = Math.floor(Math.min(bw, bh, 360)), gap = 8, s = Math.floor((size - gap * 2) / 3);
     const banner = ui.board.querySelector('.bg-banner');
@@ -1114,7 +1218,7 @@ function startXoxGame(area) {
         <button type="button" data-diff="easy" class="h-11 rounded-xl text-sm font-extrabold ${diff === 'easy' ? 'bg-sage-600 text-white' : 'bg-warm-800 text-warm-200'}">😊 Kolay</button>
         <button type="button" data-diff="hard" class="h-11 rounded-xl text-sm font-extrabold ${diff === 'hard' ? 'bg-terracotta-600 text-white' : 'bg-warm-800 text-warm-200'}">🧠 Usta</button>
       </div>`;
-    ui.ctrl.querySelectorAll('[data-diff]').forEach(b => { b.onclick = () => { diff = b.dataset.diff; bgSave('bg_xox_diff_v1', diff); render(); }; });
+    ui.ctrl.querySelectorAll('[data-diff]').forEach(b => { b.onclick = () => { diff = b.dataset.diff; bgSave('bg_xox_diff_v1', diff); if (match.w || match.l || board.some(Boolean)) newMatch(); else render(); }; });
   }
 
   reset();
@@ -1425,86 +1529,6 @@ function startSimonGame(area) {
 }
 
 // =========================================================================
-// 9. ZEN BALONCUKLAR
-// =========================================================================
-function startBubblesGame(area) {
-  const ui = bgFrame(area);
-  const canvas = document.createElement('canvas');
-  canvas.className = 'rounded-2xl border-2 border-warm-800';
-  canvas.style.touchAction = 'none';
-  ui.board.appendChild(canvas);
-  const COLORS = ['#DDA986', '#BFD0AC', '#E0BEB8', '#7CCBF2', '#FCD34D', '#D29D94'];
-  let ctx, W = 300, H = 400, bubbles = [], parts = [], popped = bgLoad('bg_bubbles_total_v1', 0), session = 0, spawnT = 0;
-
-  function layout() {
-    W = Math.max(200, ui.board.clientWidth - 4);
-    H = Math.max(200, ui.board.clientHeight - 4);
-    ctx = bgFitCanvas(canvas, W, H);
-    ctx.imageSmoothingEnabled = true;
-  }
-
-  function info() {
-    ui.info.innerHTML = bgPill('🫧 Bu mola', session) + bgPill('✨ Toplam', popped) + `<span class="text-warm-400">Acele yok, nefes al…</span>`;
-  }
-
-  function spawn() {
-    const r = 14 + Math.random() * 22;
-    bubbles.push({ x: r + Math.random() * (W - 2 * r), y: H + r, r, vy: 0.25 + Math.random() * 0.35, ph: Math.random() * 6.28, col: COLORS[Math.floor(Math.random() * COLORS.length)] });
-  }
-
-  function pop(px, py) {
-    for (let i = bubbles.length - 1; i >= 0; i--) {
-      const b = bubbles[i];
-      if ((px - b.x) ** 2 + (py - b.y) ** 2 <= (b.r + 6) ** 2) {
-        bubbles.splice(i, 1);
-        for (let k = 0; k < 10; k++) {
-          const a = k / 10 * Math.PI * 2;
-          parts.push({ x: b.x, y: b.y, vx: Math.cos(a) * 1.6, vy: Math.sin(a) * 1.6, life: 1, col: b.col });
-        }
-        session++; popped++;
-        bgSave('bg_bubbles_total_v1', popped);
-        bgBeep(500 + (40 - b.r) * 18, 0.09, 'sine', 0.07);
-        info();
-        return;
-      }
-    }
-  }
-
-  bgOn(canvas, 'pointerdown', e => {
-    const rc = canvas.getBoundingClientRect();
-    pop(e.clientX - rc.left, e.clientY - rc.top);
-  });
-
-  bgLoop((dt, t) => {
-    spawnT += dt;
-    if (spawnT > 650 && bubbles.length < 18) { spawnT = 0; spawn(); }
-    const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#1C2416'); g.addColorStop(1, '#2A2420');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    bubbles.forEach(b => { b.y -= b.vy * dt * 0.06; b.ph += dt * 0.002; });
-    bubbles = bubbles.filter(b => b.y > -b.r);
-    bubbles.forEach(b => {
-      const x = b.x + Math.sin(b.ph) * 6;
-      ctx.globalAlpha = 0.28; ctx.fillStyle = b.col;
-      ctx.beginPath(); ctx.arc(x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 0.9; ctx.strokeStyle = b.col; ctx.lineWidth = 2; ctx.stroke();
-      ctx.globalAlpha = 0.8; ctx.fillStyle = '#F7F3EC';
-      ctx.beginPath(); ctx.arc(x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.18, 0, Math.PI * 2); ctx.fill();
-      b.drawX = x;
-    });
-    parts.forEach(p => { p.x += p.vx * dt * 0.06; p.y += p.vy * dt * 0.06; p.life -= dt * 0.002; });
-    parts = parts.filter(p => p.life > 0);
-    parts.forEach(p => { ctx.globalAlpha = p.life; ctx.fillStyle = p.col; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); });
-    ctx.globalAlpha = 1;
-  });
-
-  ui.ctrl.innerHTML = `<div class="text-center text-[11px] text-warm-400 py-1">Baloncuklara dokun • 4 saniye nefes al, 4 saniye ver 🌿</div>`;
-  layout(); info();
-  for (let i = 0; i < 6; i++) { spawn(); bubbles[i].y = H * (0.3 + Math.random() * 0.7); }
-  return { resize: layout };
-}
-
-// =========================================================================
 // 10. SUDOKU (9x9, unique-solution generator)
 // =========================================================================
 function bgSudokuSolve(g, limit) {
@@ -1675,10 +1699,23 @@ const BG_HANGMAN_WORDS_EN = [
   ['HOME', ['KITCHEN', 'WINDOW', 'PILLOW', 'BLANKET', 'CARPET', 'MIRROR', 'STAIRS', 'CURTAIN', 'SOFA', 'LAMP']]
 ];
 
+// Çince: kelimenin pinyin yazılışı tahmin edilir, tur bitince karakterleri gösterilir.
+const BG_HANGMAN_WORDS_ZH = [
+  ['动物', { XIONGMAO: '熊猫', LAOHU: '老虎', DAXIANG: '大象', HOUZI: '猴子', TUZI: '兔子', QIE: '企鹅', HUDIE: '蝴蝶', WUGUI: '乌龟', SHIZI: '狮子', HAITUN: '海豚' }],
+  ['水果', { XIGUA: '西瓜', CAOMEI: '草莓', PINGGUO: '苹果', XIANGJIAO: '香蕉', PUTAO: '葡萄', BOLUO: '菠萝', NINGMENG: '柠檬', YINGTAO: '樱桃', MANGGUO: '芒果', JUZI: '橘子' }],
+  ['学校', { LAOSHI: '老师', XUESHENG: '学生', JIAOSHI: '教室', QIANBI: '铅笔', XIANGPI: '橡皮', ZUOYE: '作业', KAOSHI: '考试', SHUBAO: '书包', ZIDIAN: '字典', TUSHUGUAN: '图书馆' }],
+  ['职业', { YISHENG: '医生', HUSHI: '护士', LVSHI: '律师', CHUSHI: '厨师', JINGCHA: '警察', SIJI: '司机', HUAJIA: '画家', JIZHE: '记者', GONGCHENGSHI: '工程师', NONGMIN: '农民' }],
+  ['自然', { TAIYANG: '太阳', YUELIANG: '月亮', XINGXING: '星星', CAIHONG: '彩虹', SENLIN: '森林', SHAMO: '沙漠', PUBU: '瀑布', HUOSHAN: '火山', HAIYANG: '海洋', HELIU: '河流' }],
+  ['食物', { JIAOZI: '饺子', MIANTIAO: '面条', MIFAN: '米饭', MIANBAO: '面包', DANGAO: '蛋糕', DOUFU: '豆腐', JIDAN: '鸡蛋', BINGQILIN: '冰淇淋', QIAOKELI: '巧克力', BAOZI: '包子' }]
+];
+
 function startHangmanGame(area) {
-  const EN = bgIsEn();
-  const WORDS = EN ? BG_HANGMAN_WORDS_EN : BG_HANGMAN_WORDS;
-  const KEYS = EN ? BG_EN_KEYS : BG_TR_KEYS;
+  const ZH = !!(window.BG_WORDPACK && window.BG_WORDPACK.lang === 'zh');
+  const EN = bgIsEn() || ZH;
+  const SETS = ZH ? null : bgPackSets();
+  const WORDS = SETS || (ZH ? BG_HANGMAN_WORDS_ZH.map(([c, m]) => [c, Object.keys(m)]) : EN ? BG_HANGMAN_WORDS_EN : BG_HANGMAN_WORDS);
+  const shown = w => ZH ? w + ' • ' + BG_HANGMAN_WORDS_ZH.reduce((r, [, m]) => r || m[w], '') : w;
+  const KEYS = SETS ? bgPackLetterRows() : (EN ? BG_EN_KEYS : BG_TR_KEYS);
   const ui = bgFrame(area);
   const MAX = 7;
   let word, cat, guessed, wrong, over;
@@ -1705,7 +1742,7 @@ function startHangmanGame(area) {
       bgOfferRevive(ui.board, () => { wrong = Math.max(0, MAX - 2); over = false; render(); }, () => {
         score.l++; bgReport('lose', 'hangman'); bgSave('bg_hangman_score_v1', score);
         render();
-        bgBanner(ui.board, '😵 Asıldı!', `Kelime: <b class="text-amber-300">${word}</b>`, '▶ Yeni Kelime', reset);
+        bgBanner(ui.board, '😵 Asıldı!', `Kelime: <b class="text-amber-300" data-no-i18n>${shown(word)}</b>`, '▶ Yeni Kelime', reset);
       });
       return;
     }
@@ -1716,7 +1753,7 @@ function startHangmanGame(area) {
       else { score.l++; bgReport('lose', 'hangman'); }
       bgSave('bg_hangman_score_v1', score);
       render();
-      bgLater(() => bgBanner(ui.board, won ? '🎉 Bildin!' : '😵 Asıldı!', `Kelime: <b class="text-amber-300">${word}</b>`, '▶ Yeni Kelime', reset), 400);
+      bgLater(() => bgBanner(ui.board, won ? '🎉 Bildin!' : '😵 Asıldı!', `Kelime: <b class="text-amber-300" data-no-i18n>${shown(word)}</b>`, '▶ Yeni Kelime', reset), 400);
       return;
     }
     render();
@@ -1746,7 +1783,7 @@ function startHangmanGame(area) {
     const banner = ui.board.querySelector('.bg-banner');
     ui.board.innerHTML = `<div class="flex flex-col items-center gap-3">
       ${gallows(gh, gh)}
-      <div class="flex gap-1">${letters.map(ch => {
+      <div class="flex gap-1" data-no-i18n${SETS && bgPackRtl() ? ' style="direction:rtl"' : ''}>${letters.map(ch => {
         const show = guessed.has(ch) || over;
         const missed = over && !guessed.has(ch);
         return `<div class="flex items-end justify-center border-b-4 border-warm-400 font-extrabold ${missed ? 'text-rose-300' : 'text-warm-50'}" style="width:${slot}px;height:${slot + 6}px;font-size:${Math.round(slot * 0.7)}px">${show ? ch : ''}</div>`;
@@ -1760,6 +1797,7 @@ function startHangmanGame(area) {
   }
 
   bgOn(window, 'keydown', e => {
+    if (SETS) { const k = bgUpperW(e.key); if (KEYS.some(row => row.includes(k))) press(k); return; }
     if (EN) { if (/^[a-zA-Z]$/.test(e.key)) press(e.key.toUpperCase()); return; }
     if (/^[a-zA-ZçğıöşüÇĞİÖŞÜ]$/.test(e.key)) press(bgUpperTR(e.key));
   });
@@ -1788,15 +1826,30 @@ const BG_SEARCH_SETS_EN = [
   ['WEATHER', ['SNOW', 'STORM', 'FOG', 'SUNNY', 'THUNDER', 'WINDY', 'FROST', 'CLOUDY']]
 ];
 
-// opts (daily mode): { rng, daily, alreadyDone, onWin }
-function startWordSearchGame(area, opts) {
+// Kategoriler 40 kelimeyle sınırlı; tabloların yarısı dilin yaygın kelime
+// listesinden gelir (Günün Kelimesi ile aynı kaynak), böylece hep yeni kelime çıkar.
+function bgMixedSearchSet() {
+  const p = bgPack();
+  let pool = [];
+  if (p && p.words) Object.values(p.words).forEach(l => { pool = pool.concat(l.slice(0, 700).map(w => w[0])); });
+  else if (bgIsEn()) { if (typeof EN_WORDS !== 'undefined') pool = EN_WORDS.map(w => w[0]); }
+  else [typeof TDK_WORDS !== 'undefined' ? TDK_WORDS : [], typeof TDK_WORDS6 !== 'undefined' ? TDK_WORDS6 : []].forEach(l => { pool = pool.concat(l.map(w => w[0])); });
+  pool = [...new Set(pool.map(w => bgUpperW(String(w))))].filter(w => [...w].length >= 3 && [...w].length <= 8);
+  if (pool.length < 60) return null;
+  const pick = [];
+  while (pick.length < 10) { const w = pool[Math.floor(Math.random() * pool.length)]; if (!pick.some(x => x.includes(w) || w.includes(x))) pick.push(w); }
+  return ['Karışık', pick];
+}
+
+function startWordSearchGame(area) {
   const EN = bgIsEn();
-  const SETS = EN ? BG_SEARCH_SETS_EN : BG_SEARCH_SETS;
-  opts = opts || {};
-  const rnd = opts.rng || Math.random;
+  const idioms = bgPackIdioms();
+  const SETS = bgPackSets() || (idioms ? [['成语', idioms]] : (EN ? BG_SEARCH_SETS_EN : BG_SEARCH_SETS));
+  const rnd = Math.random;
   const ui = bgFrame(area);
   const N = 9;
-  const ALPHA = EN ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' : 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ';
+  const ALPHA = bgPackSets() ? [...new Set(SETS.map(x => x[1].join('')).join(''))]
+    : (idioms ? [...idioms.join('')] : (EN ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' : 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ'));
   const COLORS = ['bg-sage-600', 'bg-terracotta-600', 'bg-sky-700', 'bg-amber-600', 'bg-dusty-500', 'bg-rose-700'];
   let grid, words, found, foundCells, anchor, drag, cat, seconds, done;
 
@@ -1819,7 +1872,7 @@ function startWordSearchGame(area, opts) {
   }
 
   function reset() {
-    const set = SETS[Math.floor(rnd() * SETS.length)];
+    const set = (!idioms && rnd() < 0.5 && bgMixedSearchSet()) || SETS[Math.floor(rnd() * SETS.length)];
     cat = set[0];
     const pool = set[1].filter(w => [...w].length <= N);
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
@@ -1843,23 +1896,18 @@ function startWordSearchGame(area, opts) {
 
   function tryLine(cells) {
     if (!cells || cells.length < 2) return false;
-    const fwd = cells.join(','), rev = cells.slice().reverse().join(',');
-    const hit = words.find(w => !found.includes(w.w) && (w.cells.join(',') === fwd || w.cells.join(',') === rev));
+    // Rastgele harfler kelimeyi başka yerde de oluşturabilir: harfler tutuyorsa sayılır.
+    const text = cells.map(i => grid[i]).join(''), back = cells.slice().reverse().map(i => grid[i]).join('');
+    const hit = words.find(w => !found.includes(w.w) && (w.w === text || w.w === back));
     if (!hit) { bgBeep(220, 0.08, 'triangle', 0.04); return false; }
     found.push(hit.w);
-    hit.cells.forEach(i => { foundCells[i] = COLORS[(found.length - 1) % COLORS.length]; });
+    cells.forEach(i => { foundCells[i] = COLORS[(found.length - 1) % COLORS.length]; });
     bgBeep(660, 0.08); bgLater(() => bgBeep(880, 0.1), 90);
     if (found.length === words.length) {
       done = true;
       render();
-      if (opts.daily) {
-        if (opts.onWin) opts.onWin();
-        bgReport('win', 'daily_wordsearch', { seconds });
-        bgBanner(ui.board, '🎉 Günün tablosu tamam!', `${words.length} kelime • ${seconds} sn<br>Yarın yeni tablo seni bekliyor.`, null, null);
-      } else {
-        bgReport('win', 'wordsearch', { seconds });
-        bgBanner(ui.board, '🎉 Hepsini buldun!', `${words.length} kelime • ${seconds} sn`, '🔄 Yeni Tablo', reset);
-      }
+      bgReport('win', 'wordsearch', { seconds });
+      bgBanner(ui.board, '🎉 Hepsini buldun!', `${words.length} kelime • ${seconds} sn`, '🔄 Yeni Tablo', reset);
       return true;
     }
     return true;
@@ -1885,7 +1933,7 @@ function startWordSearchGame(area, opts) {
     const bw = ui.board.clientWidth, bh = ui.board.clientHeight;
     const s = Math.max(28, Math.floor(Math.min(bw - 8, bh - 8, 460) / N) - 2);
     const banner = ui.board.querySelector('.bg-banner');
-    ui.board.innerHTML = `<div id="bgWsGrid" class="grid gap-0.5 p-1 rounded-xl bg-warm-900 border-2 border-warm-700" style="grid-template-columns:repeat(${N},${s}px);touch-action:none">${grid.map((ch, i) => {
+    ui.board.innerHTML = `<div id="bgWsGrid" data-no-i18n class="grid gap-0.5 p-1 rounded-xl bg-warm-900 border-2 border-warm-700" style="grid-template-columns:repeat(${N},${s}px);touch-action:none">${grid.map((ch, i) => {
       const fc = foundCells[i];
       const cls = fc ? fc + ' text-white' : (i === anchor ? 'bg-amber-600 text-white' : 'bg-warm-800 text-warm-100');
       return `<div data-c="${i}" class="${cls} rounded-md flex items-center justify-center font-extrabold select-none" style="width:${s}px;height:${s}px;font-size:${Math.round(s * 0.5)}px">${ch}</div>`;
@@ -1912,20 +1960,13 @@ function startWordSearchGame(area, opts) {
       if (a !== start) tryLine(lineCells(a, start));
       if (!done) render();
     };
-    ui.ctrl.innerHTML = `<div class="flex flex-wrap gap-1 justify-center">${words.map(w => {
+    ui.ctrl.innerHTML = `<div data-no-i18n class="flex flex-wrap gap-1 justify-center">${words.map(w => {
       const f = found.includes(w.w);
       return `<span class="px-2 py-1 rounded-lg text-xs font-extrabold ${f ? 'bg-sage-700 text-sage-200 line-through' : 'bg-warm-800 text-warm-100'}">${w.w}</span>`;
     }).join('')}</div>`;
   }
 
   reset();
-  if (opts.daily && opts.alreadyDone) {
-    // Today's grid is already solved: show it solved, no replay.
-    words.forEach((w, k) => { found.push(w.w); w.cells.forEach(i => { foundCells[i] = COLORS[k % COLORS.length]; }); });
-    done = true;
-    render();
-    bgBanner(ui.board, '✅ Bugünün Kelime Avı tamamlandı', 'Yarın yeni tablo!', null, null);
-  }
   return { resize: render, _debug: () => ({ words, tryLine }) };
 }
 
@@ -2064,81 +2105,15 @@ function startBricksGame(area) {
 }
 
 // =========================================================================
-// 14. HIZLI MATEMATİK (60-second arithmetic sprint)
-// =========================================================================
-function startMathGame(area) {
-  const ui = bgFrame(area);
-  let score, timeLeft, q, state, streak, best = bgLoad('bg_math_best_v1', 0);
-
-  function makeQ() {
-    const lvl = Math.min(4, Math.floor(score / 5));
-    const ops = lvl < 1 ? ['+', '-'] : ['+', '-', '×', '÷'];
-    const op = ops[Math.floor(Math.random() * ops.length)];
-    const R = n => 1 + Math.floor(Math.random() * n);
-    let a, b, ans;
-    if (op === '+') { a = R(10 + lvl * 15); b = R(10 + lvl * 15); ans = a + b; }
-    else if (op === '-') { a = R(10 + lvl * 15); b = R(a); ans = a - b; }
-    else if (op === '×') { a = R(5 + lvl * 2); b = R(9); ans = a * b; }
-    else { b = R(9); ans = R(5 + lvl * 2); a = b * ans; }
-    const opts = new Set([ans]);
-    while (opts.size < 4) { const d = ans + (Math.floor(Math.random() * 11) - 5); if (d >= 0 && d !== ans) opts.add(d); }
-    q = { text: `${a} ${op} ${b}`, ans, opts: [...opts].sort(() => Math.random() - 0.5) };
-  }
-
-  function reset() {
-    score = 0; timeLeft = 60; streak = 0; state = 'ready';
-    const b = ui.board.querySelector('.bg-banner'); if (b) b.remove();
-    makeQ(); render();
-  }
-
-  function answer(v) {
-    if (state === 'ready') state = 'play';
-    if (state !== 'play') return;
-    if (v === q.ans) { score++; streak++; bgBeep(600 + Math.min(streak, 10) * 30, 0.06, 'triangle', 0.05); }
-    else { streak = 0; timeLeft = Math.max(0, timeLeft - 3); bgBeep(180, 0.15, 'triangle', 0.05); }
-    makeQ(); render();
-  }
-
-  bgEvery(() => {
-    if (state !== 'play') return;
-    timeLeft--;
-    if (timeLeft <= 0) {
-      state = 'over';
-      if (score > best) { best = score; bgSave('bg_math_best_v1', best); }
-      bgReport('score', 'math', { score });
-      render();
-      bgBanner(ui.board, '⏰ Süre doldu!', `Doğru: <b class="text-amber-300">${score}</b> • Rekor: ${best}`, '🔄 Tekrar', reset);
-      return;
-    }
-    const el = document.getElementById('bgMathTime'); if (el) el.textContent = timeLeft + ' sn';
-  }, 1000);
-
-  function render() {
-    ui.info.innerHTML = bgPill('✅', score) + bgPill('⏱️', timeLeft + ' sn', 'bgMathTime') + bgPill('🔥', streak) + bgPill('🏆', best);
-    const banner = ui.board.querySelector('.bg-banner');
-    ui.board.innerHTML = `<div class="flex flex-col items-center gap-3 text-center">
-      <div class="text-[11px] text-warm-400">${state === 'ready' ? 'İlk cevabınla 60 saniye başlar • Yanlış: −3 sn' : 'Hızlı ol!'}</div>
-      <div class="font-pixel text-amber-300 text-3xl sm:text-4xl">${q.text}</div>
-      <div class="font-pixel text-warm-500 text-xl">= ?</div></div>`;
-    if (banner) ui.board.appendChild(banner);
-    ui.ctrl.innerHTML = `<div class="grid grid-cols-2 gap-2">${q.opts.map(v => `<button type="button" data-v="${v}" class="h-14 rounded-xl bg-warm-700 hover:bg-warm-600 text-warm-50 text-xl font-extrabold active:scale-95 transition">${v}</button>`).join('')}</div>`;
-    ui.ctrl.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => answer(+b.dataset.v); });
-  }
-
-  bgOn(window, 'keydown', e => { if (/^[1-4]$/.test(e.key) && q) answer(q.opts[+e.key - 1]); });
-  reset();
-  return { resize: render };
-}
-
-// =========================================================================
 // 15. IŞIKLARI SÖNDÜR (5x5 lights-out)
 // =========================================================================
 function startLightsGame(area) {
   const ui = bgFrame(area);
   const N = 5;
-  let on, moves, done, level = 1;
+  let on, moves, done, level = 1, sol = new Set(), hintAt = -1;
 
   function toggle(i) {
+    if (!sol.delete(i)) sol.add(i); // kalan çözüm: bu lambalara birer kez dokunmak
     const x = i % N, y = Math.floor(i / N);
     [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
       const nx = x + dx, ny = y + dy;
@@ -2149,9 +2124,10 @@ function startLightsGame(area) {
   function reset() {
     on = Array(N * N).fill(false);
     // Random presses from the dark board -> always solvable
-    const presses = 4 + level * 2;
-    for (let k = 0; k < presses; k++) toggle(Math.floor(Math.random() * N * N));
-    if (on.every(v => !v)) toggle(12);
+    sol = new Set(); hintAt = -1;
+    const presses = Math.min(14, 2 + level);
+    const all = [...Array(N * N).keys()];
+    do { while (sol.size < presses) { const i = all[Math.floor(Math.random() * all.length)]; if (!sol.has(i)) toggle(i); } } while (on.every(v => !v) && (toggle(12), true) && on.every(v => !v));
     moves = 0; done = false;
     const b = ui.board.querySelector('.bg-banner'); if (b) b.remove();
     render();
@@ -2159,7 +2135,7 @@ function startLightsGame(area) {
 
   function tap(i) {
     if (done) return;
-    toggle(i); moves++;
+    toggle(i); moves++; hintAt = -1;
     bgBeep(on[i] ? 700 : 450, 0.05, 'triangle', 0.04);
     if (on.every(v => !v)) {
       done = true;
@@ -2181,7 +2157,10 @@ function startLightsGame(area) {
       `<button type="button" data-i="${i}" class="rounded-xl border-b-4 active:scale-95 transition ${v ? 'bg-amber-300 border-amber-500 shadow-lg' : 'bg-warm-800 border-warm-950'}" style="width:${s}px;height:${s}px"></button>`).join('')}</div>`;
     if (banner) ui.board.appendChild(banner);
     ui.board.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => tap(+b.dataset.i); });
-    ui.ctrl.innerHTML = '<div class="text-center text-[11px] text-warm-400">Bir lambaya dokunmak onu ve 4 komşusunu değiştirir. Hepsini söndür!</div>';
+    if (hintAt >= 0) { const h = ui.board.querySelector(`[data-i="${hintAt}"]`); if (h) h.style.boxShadow = '0 0 0 3px #38bdf8'; }
+    ui.ctrl.innerHTML = `<div class="text-center text-[11px] text-warm-400 mb-2">Bir lambaya dokunmak onu ve 4 komşusunu değiştirir. Hepsini söndür!</div>
+      <button type="button" data-r="hint" class="w-full h-11 rounded-xl bg-warm-800 text-warm-100 text-sm font-extrabold">💡 İpucu</button>`;
+    ui.ctrl.querySelector('[data-r="hint"]').onclick = () => { if (!done && sol.size) { hintAt = [...sol][0]; render(); } };
   }
 
   reset();
@@ -2200,8 +2179,25 @@ const BG_ANAGRAM_WORDS_EN = ['BOOKSHELF', 'SUNSHINE', 'WINDOW', 'CHOCOLATE', 'SA
   'TREASURE', 'CALENDAR', 'CHAIR', 'WHISTLE', 'LANTERN', 'CARPET', 'PILLOW', 'TEAPOT', 'PLANET', 'RAINBOW',
   'HOLIDAY', 'KETTLE', 'BLANKET', 'PENGUIN'];
 
+// Scramble needs 4-9 letters; Chinese scrambles the four characters of an idiom.
+function bgAnagramWords() {
+  if (bgPackSets()) return bgPackSets().flatMap(x => x[1]).filter(w => { const n = [...w].length; return n >= 4 && n <= 9; });
+  return bgPackIdioms() || (bgIsEn() ? BG_ANAGRAM_WORDS_EN : BG_ANAGRAM_WORDS);
+}
+
+// Dilin geçerli kelime listelerinde var mı? (5-6 harf; diğer uzunluklarda yalnızca hedef kelime sayılır)
+function bgIsRealWord(w) {
+  const p = bgPack(), up = x => bgUpperW(x);
+  const has = l => l && l.some && l.some(x => up(x) === w);
+  const n = [...w].length;
+  if (p) return !!(p.valid && p.valid[n] && has(p.valid[n].split(' ')));
+  const s = bgIsEn() ? (n === 5 ? typeof EN_VALID !== 'undefined' && EN_VALID : n === 6 && typeof EN_VALID6 !== 'undefined' && EN_VALID6)
+    : (n === 5 ? typeof TDK_VALID !== 'undefined' && TDK_VALID : n === 6 && typeof TDK_VALID6 !== 'undefined' && TDK_VALID6);
+  return !!(s && has([...s]));
+}
+
 function startAnagramGame(area) {
-  const EN = bgIsEn();
+  const RTL = bgPackRtl() ? 'direction:rtl' : '';
   const ui = bgFrame(area);
   const ROUND = 5;
   let list, idx, word, tiles, picked, score, hints, done;
@@ -2223,7 +2219,7 @@ function startAnagramGame(area) {
   }
 
   function reset() {
-    list = (EN ? BG_ANAGRAM_WORDS_EN : BG_ANAGRAM_WORDS).slice().sort(() => Math.random() - 0.5).slice(0, ROUND);
+    list = bgAnagramWords().slice().sort(() => Math.random() - 0.5).slice(0, ROUND);
     idx = 0; score = 0; done = false;
     const b = ui.board.querySelector('.bg-banner'); if (b) b.remove();
     newWord();
@@ -2238,7 +2234,7 @@ function startAnagramGame(area) {
 
   function check() {
     const guess = picked.map(t => t.ch).join('');
-    if (guess === word) {
+    if (guess === word || bgAnagramWords().includes(guess) || bgIsRealWord(guess)) {
       score += Math.max(1, 3 - hints);
       bgBeep(660, 0.1); bgLater(() => bgBeep(880, 0.12), 110);
       idx++;
@@ -2279,8 +2275,8 @@ function startAnagramGame(area) {
     const s = Math.max(30, Math.min(52, Math.floor((bw - 16) / L.length) - 6));
     const banner = ui.board.querySelector('.bg-banner');
     ui.board.innerHTML = `<div class="flex flex-col items-center gap-5">
-      <div class="flex gap-1.5">${L.map((_, k) => `<div class="rounded-lg border-2 ${picked[k] ? 'bg-warm-800 border-amber-400 text-amber-300' : 'bg-warm-900 border-warm-700'} flex items-center justify-center font-extrabold" style="width:${s}px;height:${s}px;font-size:${Math.round(s * 0.5)}px">${picked[k] ? picked[k].ch : ''}</div>`).join('')}</div>
-      <div class="flex flex-wrap justify-center gap-1.5">${tiles.map((t, k) => `<button type="button" data-t="${k}" class="rounded-xl border-b-4 font-extrabold active:scale-95 transition ${t.used ? 'bg-warm-900 border-warm-950 text-warm-700' : 'bg-terracotta-600 border-terracotta-700 text-white'}" style="width:${s}px;height:${s}px;font-size:${Math.round(s * 0.5)}px">${t.ch}</button>`).join('')}</div>
+      <div class="flex gap-1.5" data-no-i18n style="${RTL}">${L.map((_, k) => `<div class="rounded-lg border-2 ${picked[k] ? 'bg-warm-800 border-amber-400 text-amber-300' : 'bg-warm-900 border-warm-700'} flex items-center justify-center font-extrabold" style="width:${s}px;height:${s}px;font-size:${Math.round(s * 0.5)}px">${picked[k] ? picked[k].ch : ''}</div>`).join('')}</div>
+      <div class="flex flex-wrap justify-center gap-1.5" data-no-i18n style="${RTL}">${tiles.map((t, k) => `<button type="button" data-t="${k}" class="rounded-xl border-b-4 font-extrabold active:scale-95 transition ${t.used ? 'bg-warm-900 border-warm-950 text-warm-700' : 'bg-terracotta-600 border-terracotta-700 text-white'}" style="width:${s}px;height:${s}px;font-size:${Math.round(s * 0.5)}px">${t.ch}</button>`).join('')}</div>
     </div>`;
     if (banner) ui.board.appendChild(banner);
     ui.board.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => pick(tiles[+b.dataset.t]); });
@@ -2295,7 +2291,7 @@ function startAnagramGame(area) {
 
   bgOn(window, 'keydown', e => {
     if (e.key === 'Backspace') { const t = picked.pop(); if (t) { t.used = false; render(); } return; }
-    if (EN ? /^[a-zA-Z]$/.test(e.key) : /^[a-zA-ZçğıöşüÇĞİÖŞÜ]$/.test(e.key)) { const k = EN ? e.key.toUpperCase() : bgUpperTR(e.key); const t = tiles.find(tt => !tt.used && tt.ch === k); if (t) pick(t); }
+    if ([...e.key].length === 1) { const k = bgUpperW(e.key); const t = tiles.find(tt => !tt.used && tt.ch === k); if (t) pick(t); }
   });
   reset();
   return { resize: render };
@@ -2382,12 +2378,10 @@ const BREAK_GAME_STARTERS = {
   four: startFourGame,
   slide: startSlideGame,
   simon: startSimonGame,
-  bubbles: startBubblesGame,
   sudoku: startSudokuGame,
   hangman: startHangmanGame,
   wordsearch: startWordSearchGame,
   bricks: startBricksGame,
-  math: startMathGame,
   lights: startLightsGame,
   anagram: startAnagramGame,
   reaction: startReactionGame
@@ -2420,7 +2414,7 @@ function ensureBreakGameOverlay() {
   ov.innerHTML = `
     <div class="shrink-0 h-12 px-2 flex items-center gap-2 bg-warm-900 border-b border-warm-800">
       <button type="button" onclick="closeBreakGame()" class="w-9 h-9 rounded-xl bg-warm-800 hover:bg-warm-700 text-warm-100 text-base font-extrabold shrink-0" title="Oyunlardan çık">◀</button>
-      <button type="button" onclick="openGameHelp()" class="w-9 h-9 rounded-xl bg-amber-500 hover:bg-amber-400 text-warm-950 text-lg font-extrabold shrink-0" title="Nasıl oynanır?" aria-label="Nasıl oynanır?">?</button>
+      <button type="button" id="breakGameHelpBtn" onclick="openGameHelp()" class="w-9 h-9 rounded-xl bg-amber-500 hover:bg-amber-400 text-warm-950 text-lg font-extrabold shrink-0" title="Nasıl oynanır?" aria-label="Nasıl oynanır?">?</button>
       <span id="breakGameIcon" class="text-lg shrink-0"></span>
       <h2 id="breakGameTitle" class="flex-1 min-w-0 truncate text-sm font-extrabold text-warm-50"></h2>
       <span id="breakGameTimer" class="text-[11px] font-bold text-amber-300 font-mono-timer shrink-0"></span>
@@ -2458,6 +2452,13 @@ function _bgStart() {
   bgLater(() => { if (_bg.inst && _bg.inst.resize) _bg.inst.resize(); }, 150);
 }
 
+// "?" tuşu yalnızca anlatımı olan ekranda görünür (satrançta: bulmaca).
+function bgSetHelp(helpId) {
+  _bg.helpId = helpId;
+  const b = document.getElementById('breakGameHelpBtn');
+  if (b) b.style.display = window.GAME_HELP_STEPS && GAME_HELP_STEPS[helpId || _bg.id] ? '' : 'none';
+}
+
 function openBreakGame(id) {
   const meta = BREAK_GAMES.find(g => g.id === id) || BREAK_GAMES_DAILY.find(g => g.id === id) || BREAK_GAMES[0];
   const ov = ensureBreakGameOverlay();
@@ -2466,6 +2467,7 @@ function openBreakGame(id) {
   document.getElementById('breakGameTitle').textContent = meta.name;
   ov.style.display = 'flex';
   bgReport('open', meta.id);
+  bgSetHelp(null);
   _bg.paused = false;
   // First visit: the animated "how to play" sheet comes first (js/game_help.js);
   // the game starts once it is closed.

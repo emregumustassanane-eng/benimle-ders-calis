@@ -156,12 +156,12 @@
     .daily-chest { width: 42px; }
     .daily-seven .daily-chest { width: 54px; }
     .daily-check { position: absolute; top: 2px; right: 5px; color: #BFD0AC; font-size: 11px; font-weight: 800; }
-    .dev-btn { padding: 7px 6px; border-radius: 10px; background: #2A2420; border: 1px solid #5C4C36; color: #EFE7D8; font-size: 10px; font-weight: 700; }
     body.focus-fullscreen #roomAnimBtn { display: none !important; }
     body.focus-fullscreen #quickStartCard, body.focus-fullscreen #roomOnlineBadge { display: none !important; }
     .qs-busy { display: none !important; }
     .reward-glow { position: relative; box-shadow: 0 0 0 2px rgba(251,191,36,.75), 0 0 16px rgba(251,191,36,.45); animation: rewardPulse 1.6s ease-in-out infinite; }
-    #mobileTabBar .reward-glow { box-shadow: inset 0 3px 0 rgba(251,191,36,.9); }
+    #mobileTabBar .reward-glow { box-shadow: none; }
+    #mobileTabBar .reward-glow .mtab-ico { box-shadow: 0 0 0 2px rgba(251,191,36,.8); }
     @keyframes rewardPulse { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }
     .quick-start-btn { animation: qsBreath 3.2s ease-in-out infinite; }
     @keyframes qsBreath { 0%,100% { box-shadow: 0 10px 25px rgba(0,0,0,.3), 0 0 0 0 rgba(154,182,131,.0); } 50% { box-shadow: 0 10px 25px rgba(0,0,0,.3), 0 0 0 6px rgba(154,182,131,.18); } }
@@ -233,7 +233,7 @@
       body { padding-bottom: 0; }
       #mainWorkspaceGrid {
         overflow-y: auto !important;
-        padding-bottom: 68px !important;
+        padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
       }
       #studyRoomSection:not(.mobile-panel-inactive),
       #clusterPanelFocus:not(.mobile-panel-inactive),
@@ -248,22 +248,22 @@
       }
       #rightControlColumn { max-width: 720px; margin: 0 auto; width: 100%; }
       #studyRoomSection {
-        min-height: calc(100vh - 160px) !important;
-        min-height: calc(100dvh - 160px) !important;
+        min-height: calc(100vh - 140px) !important;
+        min-height: calc(100dvh - 140px - env(safe-area-inset-bottom, 0px)) !important;
       }
 
       /* Dock modals between the header and the bottom tab bar instead of a full-screen takeover */
       #modalTechniques, #modalAvatar, #modalGuide, #modalQuiz, #modalGames,
-      #modalMusic, #modalRoomUpgrade, #modalPets, #modalSchedule, #modalStreak, #modalAchievements, #modalStore {
+      #modalMusic, #modalRoomUpgrade, #modalPets, #modalSchedule, #modalStreak, #modalStore {
         top: 80px !important;
-        bottom: 68px !important;
+        bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
         left: 0 !important;
         right: 0 !important;
         align-items: stretch !important;
         padding: 6px !important;
       }
       #modalTechniques > div, #modalAvatar > div, #modalGuide > div, #modalQuiz > div, #modalGames > div,
-      #modalMusic > div, #modalRoomUpgrade > div, #modalPets > div, #modalSchedule > div, #modalStreak > div, #modalAchievements > div, #modalStore > div {
+      #modalMusic > div, #modalRoomUpgrade > div, #modalPets > div, #modalSchedule > div, #modalStreak > div, #modalStore > div {
         max-height: 100% !important;
         height: 100%;
       }
@@ -324,7 +324,6 @@
     .room-more-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; color: #f5ede4; text-align: left; }
     .room-more-item:hover, .room-more-item:active { background: rgba(120,98,80,.35); }
     body.focus-fullscreen #roomMoreBtn, body.focus-fullscreen #roomMoreMenu { display: none !important; }
-    #mobileTabBar button { min-height: 52px; }
 
     /* ---------- v4: atmosphere chips (Oda menüsü) ---------- */
     .atmos-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
@@ -358,7 +357,7 @@
     #powerSaveOverlay .ps-btns button { min-width: 52px; padding: 9px 14px; border-radius: 14px; border: 1px solid #2b2621; background: #0d0b0a; color: #8a7d70; font-weight: 800; font-size: 14px; }
 
     /* ---------- v4: onboarding coach ---------- */
-    .coach-card { position: fixed; left: 8px; right: 8px; bottom: 74px; z-index: 70; display: flex; gap: 10px; align-items: flex-start; max-width: 520px; margin: 0 auto; padding: 12px; border-radius: 20px; background: rgba(35,29,24,.97); border: 1px solid rgba(217,138,92,.55); box-shadow: 0 18px 40px rgba(0,0,0,.55); }
+    .coach-card { position: fixed; left: 8px; right: 8px; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); z-index: 70; display: flex; gap: 10px; align-items: flex-start; max-width: 520px; margin: 0 auto; padding: 12px; border-radius: 20px; background: rgba(35,29,24,.97); border: 1px solid rgba(217,138,92,.55); box-shadow: 0 18px 40px rgba(0,0,0,.55); }
     @media (min-width: 1024px) { .coach-card { bottom: 24px; } }
     .coach-card.coach-in { animation: coachIn .35s ease-out; }
     @keyframes coachIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -403,6 +402,84 @@
     .study-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 11px 12px; border-radius: 14px; background: #231d18; border: 1px solid #3d332b; font-size: 13px; font-weight: 700; color: #f5ede4; text-align: left; }
     .study-row:hover { border-color: #6b5747; }
     @media (max-width: 1023px) { #focusMiniControls > button:not(#exitFocusFullscreenBtn) { display: none; } }
+    /* ---------- v7.2: alt menü (yüzen kutu) ---------- */
+    #mobileTabBar { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 40; max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; padding: 5px;
+      border-radius: 22px; background: #2a2420; border: 1px solid #5c4c36; box-shadow: 0 10px 26px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,236,206,.07); }
+    @media (min-width: 1024px) { #mobileTabBar { display: none; } }
+    .mtab { min-height: 54px; border-radius: 17px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #a8977c; transition: background .18s, color .18s; min-width: 0; }
+    .mtab-ico { position: relative; width: 34px; height: 26px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+    .mtab svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+    .mtab svg .f { fill: currentColor; fill-opacity: .14; }
+    .mtab-lbl { max-width: 100%; font-size: 10px; font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
+    .mtab.is-active { background: #a85f30; color: #fff; }
+    .mtab.is-active svg { transform: translateY(-1px) scale(1.06); }
+    .mtab.is-active svg .f { fill-opacity: .32; }
+    .mtab:active svg { transform: scale(.9); }
+    .mtab-badge { position: absolute; top: -4px; right: -2px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 99px; background: #e11d48; color: #fff; font-size: 9px; font-weight: 800; line-height: 15px; text-align: center; }
+    @media (max-width: 380px) { .mtab-lbl { font-size: 9px; letter-spacing: -.02em; padding: 0; } }
+    #appToast { width: max-content; max-width: min(90vw, 340px); text-align: center; }
+    body:has(#breakGameOverlay:not([style*="display: none"])) #appToast { bottom: auto; top: 100px; }
+    .app-guide-btn { width: 27px; height: 27px; flex: 0 0 27px; border-radius: 50%; background: #f5b942; color: #2a1d10; font-size: 15px; font-weight: 800; line-height: 1; }
+    .app-guide-btn:active { transform: scale(.92); }
+    body.tab-games #hdrTicketPill { display: none; }
+    @media (max-width: 430px) { .online-mode-label { display: none; } }
+
+    /* ---------- v7.2: ortak ayar parçaları ---------- */
+    .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: #1c1712; border: 1px solid #3d332a; }
+    .seg button { height: 34px; border-radius: 10px; font-size: 12px; font-weight: 800; color: #b9a88c; }
+    .seg button.is-on { background: #3d332a; color: #fff; box-shadow: inset 0 0 0 1px #6b5747; }
+    .set-h { font-size: 12px; font-weight: 800; color: #b9a88c; margin: 0 4px 6px; }
+    .set-group { border-radius: 16px; background: #1c1712; border: 1px solid #3d332a; overflow: hidden; }
+    .set-row { width: 100%; min-height: 46px; padding: 6px 12px; display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer; }
+    .set-row.hidden { display: none; }
+    .set-group > * + * { border-top: 1px solid #2e2620; }
+    .set-ico { width: 20px; flex: 0 0 20px; text-align: center; font-size: 15px; }
+    .set-lbl { font-size: 13px; font-weight: 700; color: #f1e8da; min-width: 0; }
+    .set-sub { font-size: 12px; color: #c9b99d; min-width: 0; }
+    .set-val { font-size: 12px; font-weight: 800; color: #bfd0ac; white-space: nowrap; }
+    .set-chev { color: #8d7c62; font-size: 18px; line-height: 1; transition: transform .2s; }
+    .set-details[open] .set-chev { transform: rotate(90deg); }
+    .set-details summary { list-style: none; } .set-details summary::-webkit-details-marker { display: none; }
+    .set-sel { max-width: 150px; height: 30px; padding: 0 8px; border-radius: 9px; background: #2e2620; border: 1px solid #4a3e34; color: #f1e8da; font-size: 12px; font-weight: 700; }
+    .set-mini { height: 28px; padding: 0 10px; border-radius: 9px; background: #3d332a; color: #f1e8da; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .sw { appearance: none; -webkit-appearance: none; position: relative; width: 36px; height: 21px; flex: 0 0 36px; border-radius: 99px; background: #4a3e34 !important; border: 0 !important; transition: background .18s; cursor: pointer; margin: 0; }
+    .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 15px; height: 15px; border-radius: 50%; background: #f7f3ec; transition: transform .18s; }
+    .sw:checked { background: #6f8a5c !important; } .sw:checked::after { transform: translateX(15px); }
+
+    /* ---------- v7.2: ses ---------- */
+    .snd-tile { min-height: 78px; padding: 8px 2px; border-radius: 16px; background: #1c1712; border: 1px solid #3d332a; color: #c9b99d; font-size: 11px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; transition: background .18s; }
+    .snd-ico { font-size: 24px; line-height: 1; filter: grayscale(.75); opacity: .75; }
+    .snd-tile.is-on { background: #a85f30; border-color: #d98a5c; color: #fff; } .snd-tile.is-on .snd-ico { filter: none; opacity: 1; }
+    .np-card { display: flex; align-items: center; gap: 10px; padding: 10px; margin-bottom: 8px; border-radius: 16px; background: #1c1712; border: 1px solid #6b5747; }
+    .np-card.hidden { display: none; }
+    .np-disc { width: 46px; height: 46px; flex: 0 0 46px; border-radius: 50%; background: radial-gradient(circle, #1c1712 0 9%, #d98a5c 10% 32%, #0f0c0a 33% 45%, #2b2420 46% 48%, #0f0c0a 49% 62%, #2b2420 63% 65%, #0f0c0a 66%); }
+    .np-disc::after { content: ''; display: block; width: 100%; height: 100%; border-radius: 50%; background: conic-gradient(rgba(255,255,255,.16), transparent 18%, transparent 50%, rgba(255,255,255,.12), transparent 68%); }
+    .np-disc.is-on { animation: chestSpin 3.2s linear infinite; }
+    .np-mid { flex: 1; min-width: 0; } .np-name { font-size: 13px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .np-time { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; color: #a8977c; font-variant-numeric: tabular-nums; }
+    #npSeek { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 4px; margin: 7px 0 4px; border-radius: 9px; background: linear-gradient(90deg, #d98a5c var(--p, 0%), #3d332a var(--p, 0%)); }
+    #npSeek::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+    .np-play { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; background: #a85f30; color: #fff; font-size: 15px; } .np-next { width: 28px; color: #c9b99d; font-size: 14px; }
+    .np-row { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 12px; border-radius: 12px; background: #1c1712; border: 1px solid #2e2620; color: #eadfcd; font-size: 13px; font-weight: 600; text-align: left; min-width: 0; }
+    .np-row-ico { color: #d98a5c; font-size: 11px; }
+    .np-empty { padding: 16px; border-radius: 14px; border: 1px dashed #4a3e34; color: #a8977c; font-size: 12px; text-align: center; }
+
+    /* ---------- v7.2: oda, hava, kupa odası ---------- */
+    .room-prev { flex: 0 0 auto; border-radius: 14px; overflow: hidden; border: 1px solid #4a3e34; background: #1c1712; display: flex; justify-content: center; }
+    .room-prev canvas { display: block; width: auto; max-width: 100%; height: min(26vh, 224px); aspect-ratio: 160 / 112; }
+    @media (min-width: 768px) { .room-prev canvas { width: 100%; height: auto; } }
+    .room-cat { flex: 0 0 auto; width: 58px; padding: 6px 2px; border-radius: 12px; color: #b9a88c; font-size: 9.5px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.1; text-align: center; }
+    .room-cat b { font-size: 18px; line-height: 1.1; } .room-cat[data-active="true"] { background: #3d332a; color: #fff; box-shadow: inset 0 0 0 1px #6b5747; }
+    .wx-tile { min-height: 70px; border-radius: 14px; background: #1c1712; border: 1px solid #3d332a; color: #c9b99d; font-size: 11px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+    .wx-tile b { font-size: 24px; line-height: 1; } .wx-tile.is-on { background: #2f4a5c; border-color: #7dbbe0; color: #fff; }
+    .shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 10px 6px 0; border-bottom: 9px solid #7a4f2c; box-shadow: 0 5px 0 #4d301a, 0 12px 14px -6px rgba(0,0,0,.6); margin-bottom: 20px; }
+    @media (min-width: 640px) { .shelf { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+    .trophy { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; padding: 0 2px; }
+    .trophy > span { order: -1; font-size: 10px; font-weight: 700; line-height: 1.15; color: #8d7c62; text-align: center; min-height: 23px; display: flex; align-items: flex-end; overflow-wrap: anywhere; }
+    .trophy.is-won > span { color: #f7e7c4; } .trophy img { width: 54px; height: 58px; } .trophy:not(.is-won) img { opacity: .55; }
+    .trophy:active img { transform: translateY(-3px); }
+    .ask-card { width: 100%; max-width: 340px; padding: 18px; border-radius: 22px; background: #2a2420; border: 1px solid #5c4c36; box-shadow: 0 20px 50px rgba(0,0,0,.5); animation: launchIn .3s ease-out both; }
+    @media (prefers-reduced-motion: reduce) { .np-disc.is-on, .ask-card { animation: none; } .mtab svg { transition: none; } }
     .alarm-ring { animation: alarmRing .5s ease-in-out infinite; }
     @keyframes alarmRing { 0%,100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
   </style>
@@ -449,11 +526,11 @@
         <span>🔥</span><span id="headerStreakCount">7 Gün</span>
       </button>
 
-      <button type="button" onclick="openTicketShop()" data-reward-glow class="hdr-pill bg-amber-500/15 border-amber-500/40 text-amber-200" title="Oyun biletlerin">
+      <button type="button" id="hdrTicketPill" onclick="openTicketShop()" data-reward-glow class="hdr-pill bg-amber-500/15 border-amber-500/40 text-amber-200" title="Oyun biletlerin">
         <span>🎟️</span><span data-tickets>1/5</span>
       </button>
 
-      <button type="button" onclick="openModal('achievements')" class="hidden sm:block px-1.5 py-1 rounded-xl bg-yellow-500/15 hover:bg-yellow-500/25 border border-yellow-500/40 text-[12px] leading-none" title="Başarımlar">🏆</button>
+      <button type="button" onclick="openTrophyRoom()" class="hidden sm:block px-1.5 py-1 rounded-xl bg-yellow-500/15 hover:bg-yellow-500/25 border border-yellow-500/40 text-[12px] leading-none" title="Kupa Odası">🏆</button>
 
       <button type="button" onclick="openStore()" class="hdr-pill bg-yellow-500/15 border-yellow-500/40 text-yellow-300" title="Altın">
         <span>🪙</span><span data-eco="gold">0</span>
@@ -471,6 +548,9 @@
         <span id="onlineModeLabel" class="online-mode-label">Online</span>
       </button>
 
+      <!-- Uygulama rehberi (js/app_guide.js) -->
+      <button type="button" id="appGuideBtn" onclick="openAppGuide()" class="app-guide-btn" title="Uygulama rehberi" aria-label="Uygulama rehberi">?</button>
+
       <!-- Style toggle, Zen/Focus fullscreen & landscape lock: opt-in extras, desktop/tablet only in the header (mobile users reach Zen mode from the Ayarlar tab) -->
       <div class="hidden lg:flex items-center gap-1.5">
         <button type="button" onclick="enterFocusFullscreenMode()" class="p-1.5 rounded-xl bg-sage-500/20 hover:bg-sage-500/30 text-sage-300 border border-sage-500/40 text-xs font-bold transition" title="Tam Ekran Odak Modu (Zen Modu)">
@@ -483,25 +563,13 @@
   <!-- ===================================================================== -->
   <!-- MOBILE BOTTOM TAB BAR: Portrait-first navigation, 5 focused panels    -->
   <!-- ===================================================================== -->
-  <nav id="mobileTabBar" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 grid grid-cols-6 bg-warm-900/97 backdrop-blur-md border-t border-warm-700/80" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
-    <button type="button" id="mtab-room" onclick="switchMobileTab('room')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
-      <span class="text-base">🏠</span><span>Ana Sayfa</span>
-    </button>
-    <button type="button" id="mtab-study" onclick="switchMobileTab('study')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
-      <span class="text-base">⏱️</span><span>Çalış</span>
-    </button>
-    <button type="button" id="mtab-games" data-reward-glow onclick="switchMobileTab('games')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
-      <span class="text-base">🎮</span><span>Oyun Salonu</span>
-    </button>
-    <button type="button" id="mtab-avatarpet" data-reward-glow onclick="switchMobileTab('avatarpet')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
-      <span class="text-base">🧑‍🎨</span><span class="leading-none text-center">Çalışma<br>Arkadaşım</span>
-    </button>
-    <button type="button" id="mtab-shop" data-reward-glow onclick="switchMobileTab('shop')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
-      <span class="relative text-base">🛍️<span id="shopChestBadge" class="hidden absolute -top-1 -right-3 min-w-[14px] px-0.5 rounded-full bg-rose-500 text-white text-[9px] font-extrabold leading-[14px] text-center">0</span></span><span>Mağaza</span>
-    </button>
-    <button type="button" id="mtab-settings" onclick="switchMobileTab('settings')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
-      <span class="text-base">⚙️</span><span>Ayarlar</span>
-    </button>
+  <nav id="mobileTabBar" class="lg:hidden" aria-label="Menü">
+    <button type="button" id="mtab-room" onclick="switchMobileTab('room')" class="mtab"><span class="mtab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z" class="f"/><path d="M9.7 20.5v-5.3h4.6v5.3"/></svg></span><span class="mtab-lbl">Ana Sayfa</span></button>
+    <button type="button" id="mtab-study" onclick="switchMobileTab('study')" class="mtab"><span class="mtab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.2" class="f"/><path d="M12 9.6v4l2.6 1.7M9.6 3h4.8M12 3v3.2"/></svg></span><span class="mtab-lbl">Çalış</span></button>
+    <button type="button" id="mtab-games" data-reward-glow onclick="switchMobileTab('games')" class="mtab"><span class="mtab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 7.5h8.8a4.8 4.8 0 0 1 4.7 5.8l-.6 3a2.6 2.6 0 0 1-4.5 1.2L14.4 16H9.6L8 17.5a2.6 2.6 0 0 1-4.5-1.2l-.6-3a4.8 4.8 0 0 1 4.7-5.8z" class="f"/><path d="M8.3 10.4v3M6.8 11.9h3M15.4 11h.01M17.4 12.8h.01"/></svg></span><span class="mtab-lbl">Oyunlar</span></button>
+    <button type="button" id="mtab-avatarpet" data-reward-glow onclick="switchMobileTab('avatarpet')" class="mtab"><span class="mtab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.9" class="f"/><path d="M4.6 20.3c.5-4.1 3.5-6.3 7.4-6.3s6.9 2.2 7.4 6.3z" class="f"/></svg></span><span class="mtab-lbl">Arkadaşım</span></button>
+    <button type="button" id="mtab-shop" data-reward-glow onclick="switchMobileTab('shop')" class="mtab"><span class="mtab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 8.3h13.6l1 10.6a1.6 1.6 0 0 1-1.6 1.7H5.8a1.6 1.6 0 0 1-1.6-1.7z" class="f"/><path d="M8.6 10.8V7.4a3.4 3.4 0 0 1 6.8 0v3.4"/></svg><span id="shopChestBadge" class="hidden mtab-badge">0</span></span><span class="mtab-lbl">Mağaza</span></button>
+    <button type="button" id="mtab-settings" onclick="switchMobileTab('settings')" class="mtab"><span class="mtab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17.5 7H20M4 12h2.5M11 12h9M4 17h9M17.5 17H20"/><circle cx="15.2" cy="7" r="2.2" class="f"/><circle cx="8.8" cy="12" r="2.2" class="f"/><circle cx="15.2" cy="17" r="2.2" class="f"/></svg></span><span class="mtab-lbl">Ayarlar</span></button>
   </nav>
 
   <!-- Mobile sub-tab strip for tabs that bundle more than one screen (Avatar&Pet / Mağaza / Ayarlar) -->
@@ -601,7 +669,7 @@
         <button type="button" onclick="toggleRoomMoreMenu(false); enterFocusFullscreenMode()" class="room-more-item"><span>⛶</span><span>Tam ekran odak</span></button>
         <button type="button" onclick="toggleRoomMoreMenu(false); enterPowerSaveMode()" class="room-more-item"><span>🔋</span><span>Güç tasarrufu (sadece sayaç)</span></button>
         <button type="button" onclick="toggleRoomMoreMenu(false); togglePosePicker(true)" class="room-more-item"><span>🎬</span><span>Animasyon seç</span></button>
-        <button type="button" onclick="toggleRoomMoreMenu(false); openBuddy('roomUpgrade')" class="room-more-item"><span>🌦️</span><span>Hava, müzik ve oda</span></button>
+        <button type="button" onclick="toggleRoomMoreMenu(false); openBuddy('roomUpgrade')" class="room-more-item"><span>🌦️</span><span>Hava ve oda</span></button>
       </div>
     </section>
 
@@ -953,28 +1021,17 @@
   <!-- ========================================================================= -->
   <div id="modalGames" class="fixed inset-0 z-40 hidden bg-warm-950/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
     <div class="compact-modal-box bg-warm-900 border border-warm-700 rounded-2xl w-full max-w-5xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
-      <!-- Top Bar with Live Break Countdown -->
-      <div class="px-4 py-2 bg-warm-950 border-b border-warm-800 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <span class="text-xl">🎮</span>
-          <div>
-            <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
-              <span>Zihin Dinlendirme Mola Oyun Salonu</span>
-              <span id="gameModalRuleBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage-500/20 text-sage-300 border border-sage-500/40">&lt; 15 Dk Mola Kuralı Aktif</span>
-            </h2>
-            <p class="hidden sm:block text-[11px] text-warm-400">Günün kelimesi, bulmacalar ve yapay zekaya karşı kafa dağıtma oyunları.</p>
-          </div>
-        </div>
-
+      <div class="px-3 py-2 bg-warm-950 border-b border-warm-800 flex items-center justify-between gap-2 shrink-0">
+        <h2 class="text-sm sm:text-base font-extrabold text-white shrink-0">🎮 <span>Oyun Salonu</span></h2>
+        <span id="gameModalTechLabel" class="hidden"></span>
         <div class="flex items-center gap-2">
-          <div class="px-3 py-1 rounded-xl bg-warm-900 border border-warm-700 text-xs flex items-center gap-2">
-            <span class="text-warm-400">Aktif Mod:</span>
-            <strong id="gameModalTechLabel" class="text-terracotta-300">Pomodoro (5 dk Mola)</strong>
-            <span class="text-warm-600">|</span>
-            <span id="gameModalTimerText" class="font-mono-timer font-bold text-sage-400">25:00</span>
-          </div>
-          <button type="button" onclick="closeGameAndReturn()" class="px-3 py-1.5 rounded-lg bg-warm-800 hover:bg-warm-700 text-warm-200 text-xs font-bold">✕ Odaya Dön</button>
+          <span id="gameModalTimerText" class="font-mono-timer font-bold text-xs text-sage-400">25:00</span>
+          <button type="button" onclick="closeGameAndReturn()" class="w-8 h-8 rounded-lg bg-warm-800 hover:bg-warm-700 text-warm-300 font-bold text-sm" aria-label="Odaya Dön">✕</button>
         </div>
+      </div>
+      <div class="seg mx-3 mt-2" role="tablist">
+        <button type="button" id="hallTabGames" onclick="setHallTab('games')" class="is-on">🎮 <span>Oyunlar</span></button>
+        <button type="button" id="hallTabTrophies" onclick="setHallTab('trophies')">🏆 <span>Kupa Odası</span></button>
       </div>
 
       <!-- Notice shown if current technique has >= 15 min break -->
@@ -1000,6 +1057,9 @@
         <p class="text-[11px] text-warm-400 mb-2">Bir oyuna dokun — tam ekranda açılır. Mola bitince sayaç üstte görünür.</p>
         <div id="breakGamesListContainer"></div>
       </div>
+
+      <!-- Kupa Odası (js/achievements.js) -->
+      <div id="trophyRoomView" class="hidden p-3 overflow-y-auto flex-1"></div>
     </div>
   </div>
 
@@ -1011,88 +1071,31 @@
       <div class="px-4 py-2.5 bg-warm-950/90 border-b border-warm-800 flex items-center justify-between gap-2">
         <div>
           <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
-            <span>🎵</span><span>Çalışma Müzikleri</span>
+            <span>🎧</span><span>Ses</span>
           </h2>
                   </div>
         <button type="button" onclick="openModal('none')" class="w-8 h-8 rounded-lg bg-warm-800 hover:bg-warm-700 text-warm-300 font-bold text-sm">✕</button>
       </div>
 
-      <div class="p-3 sm:p-4 overflow-y-auto grid grid-cols-12 gap-3">
-        <!-- Left 6 Cols: Built-in Automatic Focus + Rain Sound & Mixer -->
-        <div class="col-span-12 md:col-span-6 space-y-2.5">
-          <div class="p-3 rounded-2xl bg-gradient-to-br from-terracotta-950/90 via-warm-900 to-sky-950/80 border border-terracotta-500/40 space-y-2">
-            <div class="flex items-center justify-between">
-              <div>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-300">⚡ Otomatik Ses</span>
-                <h3 class="text-xs sm:text-sm font-extrabold text-white">Derin Odaklanma (Alpha/Binaural) + Yağmur Sesi</h3>
-              </div>
-              <button type="button" id="modalAutoFocusToggleBtn" onclick="toggleAutoFocusAndRainCombo()" class="px-3 py-1.5 rounded-xl bg-sage-600 hover:bg-sage-500 text-white text-xs font-extrabold shadow">
-                ▶️ Yağmuru Başlat
-              </button>
-            </div>
-            <p class="text-[11px] text-warm-300 leading-relaxed">
-              Sayaç başladığında veya bu alana girdiğinde <strong>Odaklanma Frekansı (432Hz / Alpha Dalgaları)</strong> ve <strong>Doğal Yağmur Sesi</strong> otomatik olarak birleştirilip sunulur.
-            </p>
-            <label class="flex items-center gap-2 text-xs text-terracotta-200 pt-1 cursor-pointer">
-              <input type="checkbox" id="autoStartAudioOnTimerChk" onchange="toggleAutoStartAudioSetting(this.checked)" class="rounded border-warm-700 text-sage-500 focus:ring-0" />
-              <span>Sayaç başladığında Odaklanma + Yağmur sesini otomatik başlat</span>
-            </label>
-          </div>
+      <div class="p-3 sm:p-4 overflow-y-auto flex flex-col gap-4 w-full max-w-xl mx-auto">
+        <div id="soundTiles" class="grid grid-cols-4 gap-2"></div>
 
-          <!-- Individual Built-in Channels & Volume Sliders -->
-          <div class="p-3 rounded-2xl bg-warm-950 border border-warm-800 space-y-2">
-            <div class="text-xs font-bold text-warm-200 mb-1">🎚️ Dahili Odak &amp; Doğa Ses Kanalları</div>
-
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="w-36 truncate font-medium text-sky-300">🌧️ Yağmur Sesi (Otomatik)</span>
-              <input type="range" min="0" max="100" value="70" oninput="setChannelVolume('rain', this.value)" class="flex-1 accent-sky-500" />
-              <button type="button" onclick="toggleBuiltInChannel('rain')" id="chBtn_rain" class="px-2 py-0.5 rounded bg-terracotta-600 text-white text-[10px] font-bold">Açık</button>
-            </div>
-
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="w-36 truncate font-medium text-dusty-300">🧠 Derin Odak Frekansı</span>
-              <input type="range" min="0" max="100" value="65" oninput="setChannelVolume('focus', this.value)" class="flex-1 accent-dusty-500" />
-              <button type="button" onclick="toggleBuiltInChannel('focus')" id="chBtn_focus" class="px-2 py-0.5 rounded bg-terracotta-600 text-white text-[10px] font-bold">Açık</button>
-            </div>
-
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="w-36 truncate font-medium text-amber-300">🔥 Şömine Çıtırtısı</span>
-              <input type="range" min="0" max="100" value="50" oninput="setChannelVolume('fire', this.value)" class="flex-1 accent-amber-500" />
-              <button type="button" onclick="toggleBuiltInChannel('fire')" id="chBtn_fire" class="px-2 py-0.5 rounded bg-warm-800 text-warm-300 text-[10px] font-bold">Kapalı</button>
-            </div>
-
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="w-36 truncate font-medium text-sage-300">🎹 Lo-Fi Piyano Akorları</span>
-              <input type="range" min="0" max="100" value="55" oninput="setChannelVolume('lofi', this.value)" class="flex-1 accent-sage-500" />
-              <button type="button" onclick="toggleBuiltInChannel('lofi')" id="chBtn_lofi" class="px-2 py-0.5 rounded bg-warm-800 text-warm-300 text-[10px] font-bold">Kapalı</button>
-            </div>
-          </div>
+        <div class="set-group">
+          <label class="set-row"><span class="set-ico">🔊</span><span class="set-lbl">Ses düzeyi</span>
+            <input type="range" id="soundVolume" min="0" max="100" oninput="setSoundVolume(this.value)" class="flex-1 min-w-0 accent-sage-500" aria-label="Ses düzeyi" /></label>
+          <label class="set-row"><span class="set-ico">▶️</span><span class="set-lbl flex-1">Seans başlayınca yağmuru aç</span>
+            <input type="checkbox" id="autoStartAudioOnTimerChk" onchange="toggleAutoStartAudioSetting(this.checked)" class="sw" /></label>
         </div>
 
-        <!-- Right 6 Cols: User Custom Study Music Uploader & Playlist -->
-        <div class="col-span-12 md:col-span-6 flex flex-col justify-between p-3 rounded-2xl bg-warm-950 border border-warm-800 space-y-2.5">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <h3 class="text-xs sm:text-sm font-extrabold text-white">📂 Kendi Çalışma Müziklerini Ekle</h3>
-              <label class="px-2.5 py-1 rounded-xl bg-terracotta-600 hover:bg-terracotta-500 text-white text-[11px] font-bold cursor-pointer shadow transition">
-                <span>+ Müzik Dosyası Seç</span>
-                <input type="file" id="customMusicFileInput" accept="audio/*" multiple onchange="handleCustomMusicUpload(event)" class="hidden" />
-              </label>
-            </div>
-            <p class="text-[11px] text-warm-400 mb-2">Cihazından MP3, WAV veya OGG formatında çalışma şarkıları ekleyebilir ya da hazır odak parçalarını çalabilirsin.</p>
-
-            <!-- Track List -->
-            <div id="customMusicPlaylist" class="space-y-1.5 max-h-[165px] overflow-y-auto pr-1"></div>
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="set-h !mb-0">Müziklerim</h3>
+            <label class="set-mini cursor-pointer">+ <span>Müzik ekle</span>
+              <input type="file" id="customMusicFileInput" accept="audio/*" multiple onchange="handleCustomMusicUpload(event)" class="hidden" /></label>
           </div>
-
-          <!-- Audio Player Bar -->
-          <div class="p-2.5 rounded-xl bg-warm-900 border border-warm-800 flex flex-col gap-1.5">
-            <div class="flex items-center justify-between text-[11px]">
-              <span id="nowPlayingTrackTitle" class="font-bold text-terracotta-300 truncate">🎵 Seçili Parça: Lo-Fi Gece Melodisi (Dahili)</span>
-              <span id="nowPlayingStatus" class="text-[10px] text-sage-400 font-semibold">Hazır</span>
-            </div>
-            <audio id="customAudioElement" controls class="w-full h-8"></audio>
-          </div>
+          <div id="nowPlayingCard" class="np-card hidden"></div>
+          <div id="customMusicPlaylist" class="flex flex-col gap-1.5"></div>
+          <audio id="customAudioElement" class="hidden"></audio>
         </div>
       </div>
     </div>
@@ -1110,7 +1113,10 @@
           <button type="button" onclick="closeRoomEditor()" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sage-600 hover:bg-sage-500 text-white">✓ Bitti</button>
         </div>
       </div>
-      <div id="roomAtmosBox" class="shrink-0 mx-2 mt-2 p-2 rounded-xl bg-warm-950/70 border border-warm-800"></div>
+      <div class="seg mx-2 mt-2 shrink-0" role="tablist">
+        <button type="button" id="roomTabDecor" onclick="setRoomTab('decor')" class="is-on">🛋️ <span>Oda düzeni</span></button>
+        <button type="button" id="roomTabWeather" onclick="setRoomTab('weather')">🌦️ <span>Hava</span></button>
+      </div>
       <div id="roomEditorBody" class="flex-1 min-h-0 flex flex-col md:flex-row gap-2 p-2"></div>
     </div>
   </div>
@@ -1178,108 +1184,65 @@
       <div class="px-4 py-2.5 bg-warm-950/90 border-b border-warm-800 flex items-center justify-between gap-2">
         <div>
           <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
-            <span>🔔</span><span>Hedef ve Hatırlatıcılar</span>
+            <span>⚙️</span><span>Ayarlar</span>
           </h2>
                   </div>
         <button type="button" onclick="openModal('none')" class="w-8 h-8 rounded-lg bg-warm-800 hover:bg-warm-700 text-warm-300 font-bold text-sm">✕</button>
       </div>
 
-      <div class="p-3 sm:p-4 overflow-y-auto grid grid-cols-12 gap-3">
-        <!-- Left 6 Cols: Daily Study Hours Menu & Scheduled Alarm Times -->
-        <div class="col-span-12 md:col-span-6 p-3 rounded-2xl bg-warm-950 border border-warm-800 space-y-3">
-          <div>
-                        <h3 class="text-xs sm:text-sm font-extrabold text-white mt-0.5">Bugün Kaç Saat Ders Çalışmak İstiyorsun?</h3>
-          </div>
-
-          <div class="flex items-center justify-between gap-3 bg-warm-900 p-2.5 rounded-xl border border-warm-800">
-            <span class="text-xs font-bold text-warm-300">Günlük Hedef Süre:</span>
-            <div class="flex items-center gap-2">
-              <input type="range" id="dailyHoursSlider" min="1" max="10" step="0.5" value="4" oninput="updateDailyHoursGoal(this.value)" class="w-28 accent-sage-500" />
-              <span id="dailyHoursValueBadge" class="px-2.5 py-1 rounded-lg bg-sage-600 text-white font-extrabold text-xs">4.0 Saat</span>
-            </div>
-          </div>
-
+      <div class="p-3 sm:p-4 overflow-y-auto flex flex-col gap-4 w-full max-w-xl mx-auto">
+        <div class="set-group">
+          <label class="set-row"><span class="set-ico">🎯</span><span class="set-lbl">Günlük hedef</span>
+            <input type="range" id="dailyHoursSlider" min="1" max="10" step="0.5" value="4" oninput="updateDailyHoursGoal(this.value)" class="flex-1 min-w-0 accent-sage-500" />
+            <span id="dailyHoursValueBadge" class="set-val">4.0 Saat</span></label>
           <!-- Dil / Language (js/i18n.js) -->
-          <div class="flex items-center justify-between gap-2 bg-warm-900 p-2.5 rounded-xl border border-warm-800" data-no-i18n>
-            <span class="text-xs font-bold text-warm-200">🌐 Dil / Language</span>
-            <div class="flex gap-1">
-              <select id="langSelect" data-no-i18n onchange="setAppLang(this.value)" aria-label="Dil / Language" class="px-2 py-1.5 rounded-lg bg-warm-900 border border-warm-700 text-[11px] font-extrabold text-warm-100"></select>
-            </div>
-          </div>
+          <label class="set-row" data-no-i18n><span class="set-ico">🌐</span><span class="set-lbl flex-1">Dil / Language</span>
+            <select id="langSelect" data-no-i18n onchange="setAppLang(this.value)" aria-label="Dil / Language" class="set-sel"></select></label>
+          <label class="set-row"><span class="set-ico">🚪</span><span class="set-lbl flex-1">Açılışta mod menüsünü göster</span>
+            <input type="checkbox" id="launchMenuChk" onchange="setLaunchMenuShown(this.checked)" class="sw" /></label>
+        </div>
 
-          <!-- Süre bitince alarm (js/study_tools.js) -->
-          <div class="flex items-center justify-between gap-2 bg-warm-900 p-2.5 rounded-xl border border-warm-800">
-            <label class="flex items-center gap-2 text-xs font-bold text-warm-200 cursor-pointer min-w-0">
-              <input type="checkbox" id="timerAlarmChk" checked onchange="setTimerAlarmEnabled(this.checked)" class="w-4 h-4 rounded border-warm-700 text-terracotta-500 focus:ring-0" />
-              <span>⏰ Süre bitince alarm çal</span>
-            </label>
-            <button type="button" onclick="testTimerAlarm()" class="px-2.5 py-1 rounded-lg bg-warm-800 hover:bg-warm-700 text-[11px] font-bold text-warm-200 shrink-0">🔊 Sesi dene</button>
-          </div>
-
-          <!-- Scheduled Notification Times -->
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-bold text-warm-200">⏰ Hatırlatma Saatleri</label>
-              <button type="button" onclick="requestBrowserNotificationPermission()" id="notifPermBtn" class="px-2 py-0.5 rounded bg-terracotta-600/30 hover:bg-terracotta-600/50 text-terracotta-200 border border-terracotta-500/40 text-[10px] font-bold">
-                🔔 Bildirim İzni
-              </button>
-            </div>
-            <div id="scheduledTimesList" class="flex flex-wrap gap-1.5"></div>
-            <div class="flex items-center gap-1.5 pt-1">
-              <input type="time" id="newReminderTimeInput" value="19:00" class="bg-warm-900 border border-warm-700 rounded-lg px-2.5 py-1 text-xs text-white" />
-              <button type="button" onclick="addScheduledReminderTime()" class="px-3 py-1 rounded-lg bg-sage-600 hover:bg-sage-500 text-white text-xs font-bold">+ Saat Ekle</button>
-            </div>
+        <div>
+          <h3 class="set-h">Bildirimler</h3>
+          <div class="set-group">
+            <div class="set-row"><span class="set-ico">⏰</span><label for="timerAlarmChk" class="set-lbl flex-1">Süre bitince alarm</label>
+              <button type="button" onclick="testTimerAlarm()" class="set-mini">Dene</button>
+              <input type="checkbox" id="timerAlarmChk" checked onchange="setTimerAlarmEnabled(this.checked)" class="sw" /></div>
+            <label class="set-row hidden" data-dnd-box><span class="set-ico">🔕</span><span class="set-lbl flex-1">Çalışırken bildirimleri engelle</span>
+              <select id="dndPrefSelect" data-dnd-pref onchange="setFocusDndPref(this.value)" class="set-sel">
+                <option value="ask">Sor</option>
+                <option value="always">Her zaman</option>
+                <option value="never">Kapalı</option>
+              </select></label>
+            <details class="set-details">
+              <summary class="set-row"><span class="set-ico">🔔</span><span class="set-lbl flex-1">Hatırlatıcılar</span><span id="reminderSummary" class="set-val" data-no-i18n></span><span class="set-chev">›</span></summary>
+              <div class="px-3 pb-3 flex flex-col gap-2.5">
+                <div id="scheduledTimesList" class="flex flex-wrap gap-1.5"></div>
+                <div class="flex items-center gap-1.5">
+                  <input type="time" id="newReminderTimeInput" value="19:00" aria-label="Hatırlatma saati" class="set-sel" />
+                  <button type="button" onclick="addScheduledReminderTime()" class="set-mini">+ Saat Ekle</button>
+                  <button type="button" onclick="requestBrowserNotificationPermission()" id="notifPermBtn" class="set-mini ml-auto">Bildirim İzni</button>
+                </div>
+                <label class="flex items-center gap-2"><span class="set-sub flex-1">Uygulamaya girilmeyince hatırlat</span>
+                  <select id="inactivityTimeoutSelect" onchange="updateInactivityTimerSetting(this.value)" class="set-sel">
+                    <option value="1800">30 dakika sonra</option>
+                    <option value="7200">2 saat sonra</option>
+                    <option value="21600">6 saat sonra</option>
+                  </select></label>
+                <label class="flex items-center gap-2"><span class="set-sub flex-1">Hatırlatma mesajı</span>
+                  <select id="notifStyleSelect" class="set-sel">
+                    <option value="duolingo">🔥 Çalışma zinciri</option>
+                    <option value="pet">🐾 Evcil hayvan</option>
+                    <option value="goal">🎯 Günlük hedef</option>
+                  </select></label>
+              </div>
+            </details>
           </div>
         </div>
 
-        <!-- Right 6 Cols: Duolingo / Forest Inactivity Retention Notification System -->
-        <div class="col-span-12 md:col-span-6 p-3 rounded-2xl bg-warm-950 border border-warm-800 space-y-2.5 flex flex-col justify-between">
-          <div class="space-y-2">
-            <div class="space-y-1">
-              <label class="text-[11px] font-bold text-warm-300 block">⏳ Uygulamaya girilmeyince hatırlat</label>
-              <select id="inactivityTimeoutSelect" onchange="updateInactivityTimerSetting(this.value)" class="w-full bg-warm-900 border border-warm-700 rounded-xl px-2.5 py-1.5 text-xs text-white font-semibold">
-                <option value="1800">30 dakika sonra</option>
-                <option value="7200">2 saat sonra</option>
-                <option value="21600">6 saat sonra</option>
-              </select>
-            </div>
-
-            <div class="space-y-1">
-              <label class="text-[11px] font-bold text-warm-300 block">💬 Hatırlatma mesajı</label>
-              <select id="notifStyleSelect" class="w-full bg-warm-900 border border-warm-700 rounded-xl px-2.5 py-1.5 text-xs text-white font-semibold">
-                <option value="duolingo">🔥 Çalışma zinciri</option>
-                <option value="pet">🐾 Evcil hayvan</option>
-                <option value="goal">🎯 Günlük hedef</option>
-              </select>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Bildirim engelleme, yedek ve açılış menüsü -->
-        <div class="col-span-12 md:col-span-6 p-3 rounded-2xl bg-warm-950 border border-warm-800 space-y-2">
-          <div data-dnd-box class="hidden">
-            <label class="block text-xs font-extrabold text-white mb-1" for="dndPrefSelect">🔕 Çalışırken bildirimleri engelle</label>
-            <select id="dndPrefSelect" data-dnd-pref onchange="setFocusDndPref(this.value)" class="w-full px-2 py-2 rounded-xl bg-warm-900 border border-warm-700 text-xs font-bold text-warm-100">
-              <option value="ask">Her seansta sor</option>
-              <option value="always">Her zaman engelle</option>
-              <option value="never">Hiç engelleme</option>
-            </select>
-            <span class="block text-[10px] text-warm-400 mt-1">Telefon çalışırken “Rahatsız Etmeyin” moduna geçer; alarmlar yine çalar. Seans bitince eski ayarın geri gelir.</span>
-          </div>
-          <div class="text-[10px] text-warm-500">🎟️ Oyun bileti: her tamamlanan 25 dakika 1 bilet (en fazla 3). Bir bilet bir tur; başlayan tur asla kesilmez. Günün Kelimesi biletsiz.</div>
-        </div>
-        <div class="col-span-12 md:col-span-6 p-3 rounded-2xl bg-warm-950 border border-warm-800 grid grid-cols-2 gap-1.5 content-start">
-          <button type="button" onclick="openRecords('backup')" class="py-2 rounded-xl bg-sage-600/25 border border-sage-500/40 text-[11px] font-extrabold text-sage-100">💾 Yedekle / Geri Yükle</button>
-          <button type="button" onclick="openExamGoals()" class="py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-[11px] font-extrabold text-amber-100">🎯 Sınav Hedeflerim</button>
-          <button type="button" onclick="showLaunchMenu()" class="py-2 rounded-xl bg-sky-500/15 border border-sky-500/40 text-[11px] font-extrabold text-sky-100">🌐 Açılış Menüsü</button>
-          <button type="button" onclick="openRecords('stats')" class="py-2 rounded-xl bg-warm-800 border border-warm-700 text-[11px] font-extrabold text-warm-100">📈 İstatistikler</button>
-        </div>
-
-        <!-- Geliştirici modu: yalnızca kodla açılır -->
-        <div class="col-span-12 p-3 rounded-2xl bg-warm-950 border border-warm-800">
-          <div class="text-xs font-extrabold text-warm-200 mb-1.5">🛠️ Geliştirici Modu</div>
-          <div id="devPanelBody"></div>
+        <div class="set-group">
+          <button type="button" onclick="openRecords('backup')" class="set-row"><span class="set-ico">💾</span><span class="set-lbl flex-1">Yedekle / Geri Yükle</span><span class="set-chev">›</span></button>
+          <button type="button" onclick="openAppGuide()" class="set-row"><span class="set-ico">❔</span><span class="set-lbl flex-1">Uygulama rehberi</span><span class="set-chev">›</span></button>
         </div>
       </div>
     </div>
@@ -1335,18 +1298,6 @@
     </div>
   </div>
 
-  <!-- MODAL 11: BAŞARIMLAR (js/achievements.js) -->
-  <div id="modalAchievements" class="fixed inset-0 z-40 hidden bg-warm-950/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
-    <div class="compact-modal-box bg-warm-900 border border-warm-700 rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-3 py-2 bg-warm-950/90 border-b border-warm-800 flex items-center justify-between gap-2 shrink-0">
-        <h2 class="text-sm font-extrabold text-white flex items-center gap-2"><span>🏆</span><span>Başarımlar</span>
-          <span id="achievementsSummary" class="px-2 py-0.5 rounded-full bg-yellow-500/15 border border-yellow-500/40 text-[10px] text-yellow-300">0 / 0</span></h2>
-        <button type="button" onclick="openModal('none')" class="w-8 h-8 rounded-lg bg-warm-800 hover:bg-warm-700 text-warm-300 font-bold text-sm">✕</button>
-      </div>
-      <div id="achievementsBody" class="flex-1 min-h-0 flex flex-col gap-2 p-2"></div>
-    </div>
-  </div>
-
   <!-- Finish-early confirmation (shown above everything, also in focus mode) -->
   <div id="finishConfirmDialog" class="hidden fixed inset-0 z-[90] bg-warm-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-2xl border border-warm-700 bg-warm-900 shadow-2xl p-4 text-center space-y-3">
@@ -1373,8 +1324,10 @@
   <script src="js/pixel_room.js"></script>
   <script src="js/break_games.js"></script>
   <script src="js/chess_puzzles.js"></script>
+  <script src="js/wheel_game.js"></script>
   <script src="js/board_games.js"></script>
   <script src="js/game_help.js"></script>
+  <script src="js/app_guide.js"></script>
   <script src="js/native_bridge.js"></script>
   <script src="js/economy.js"></script>
   <script src="js/achievements.js"></script>
@@ -2522,7 +2475,27 @@
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
     }
 
-    function playSoftChime(freq = 523.25, duration = 0.12) {
+    // Bütün ortam sesleri tek bir ses düzeyi düğümünden geçer (Ayarlar > Ses).
+    const SOUND_VOL_KEY = 'studyWithMe_soundVol_v1';
+    let soundVolume = 70, soundBusNode = null;
+    try { const v = parseInt(localStorage.getItem(SOUND_VOL_KEY), 10); if (v >= 0 && v <= 100) soundVolume = v; } catch (e) {}
+    function soundBus() {
+      if (!soundBusNode) {
+        soundBusNode = audioCtx.createGain();
+        soundBusNode.gain.value = soundVolume / 70;
+        soundBusNode.connect(audioCtx.destination);
+      }
+      return soundBusNode;
+    }
+    function setSoundVolume(val) {
+      soundVolume = Math.max(0, Math.min(100, Number(val) || 0));
+      try { localStorage.setItem(SOUND_VOL_KEY, String(soundVolume)); } catch (e) {}
+      if (soundBusNode) soundBusNode.gain.value = soundVolume / 70;
+      const a = document.getElementById('customAudioElement');
+      if (a) a.volume = soundVolume / 100;
+    }
+
+    function playSoftChime(freq = 523.25, duration = 0.12, dest = null) {
       try {
         ensureAudioCtx();
         if (!audioCtx) return;
@@ -2533,7 +2506,7 @@
         gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(dest || audioCtx.destination);
         osc.start();
         osc.stop(audioCtx.currentTime + duration);
       } catch (e) {}
@@ -2577,14 +2550,14 @@
 
         noise.connect(filter);
         filter.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(soundBus());
         noise.start();
         activeSounds[type] = noise;
       } else if (type === 'lofi') {
         const chords = [261.63, 329.63, 392.00, 493.88];
         let step = 0;
         const iv = setInterval(() => {
-          playSoftChime(chords[step % chords.length] * 0.5, 0.9);
+          playSoftChime(chords[step % chords.length] * 0.5, 0.9, soundBus());
           step++;
         }, 1400);
         activeSounds.lofi = { stop: () => clearInterval(iv) };
@@ -2611,7 +2584,7 @@
       const master = audioCtx.createGain();
       master.gain.value = 0.0001;
       master.gain.exponentialRampToValueAtTime(0.9, audioCtx.currentTime + 2.5);
-      master.connect(audioCtx.destination);
+      master.connect(soundBus());
       const nodes = [];
       const layer = (buf, type, freq, q, gain) => {
         const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true;
@@ -2697,7 +2670,6 @@
         pets: 'modalPets',
         schedule: 'modalSchedule',
         streak: 'modalStreak',
-        achievements: 'modalAchievements',
         store: 'modalStore'
       };
       // On mobile the Avatar/Mağaza/Ayarlar tabs are docked screens: their ✕ just
@@ -2728,10 +2700,9 @@
         if (modalName === 'music') renderMusicModal();
         if (modalName === 'roomUpgrade') renderRoomEditor();
         if (modalName === 'pets') renderPetsModal();
-        if (modalName === 'schedule') { renderScheduleModal(); renderDevPanel(); }
+        if (modalName === 'schedule') renderScheduleModal();
         if (modalName === 'store') renderStoreModal();
         if (modalName === 'streak') renderStreakModal();
-        if (modalName === 'achievements') renderAchievementsModal();
       }
     }
 
@@ -2745,17 +2716,15 @@
     let mobileShopSub = 'store';
     let mobileSettingsSub = 'schedule';
 
-    const MOBILE_TAB_BTN_ACTIVE = 'flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] font-extrabold text-terracotta-400 transition';
-    const MOBILE_TAB_BTN_INACTIVE = 'flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] font-semibold text-warm-400 transition';
-
     function switchMobileTab(tab) {
       currentMobileTab = tab;
       if (tab === 'decor') { mobileAvatarPetSub = 'roomUpgrade'; tab = 'avatarpet'; currentMobileTab = tab; }
       ['room', 'study', 'games', 'avatarpet', 'shop', 'settings'].forEach(t => {
         const btn = document.getElementById('mtab-' + t);
-        if (btn) btn.className = (t === tab ? MOBILE_TAB_BTN_ACTIVE : MOBILE_TAB_BTN_INACTIVE);
+        if (btn) { btn.classList.toggle('is-active', t === tab); btn.setAttribute('aria-current', t === tab ? 'page' : 'false'); }
       });
 
+      document.body.classList.toggle('tab-games', tab === 'games');
       const roomPanel = document.getElementById('studyRoomSection');
       const focusPanel = document.getElementById('clusterPanelFocus');
       const goalsPanel = document.getElementById('clusterPanelGoals');
@@ -2777,10 +2746,8 @@
         openModal('games');
       } else if (tab === 'settings') {
         renderMobileSubTabBar([
-          { key: 'schedule', icon: '🔔', label: 'Bildirim & Hedef' },
-          { key: 'music', icon: '🎵', label: 'Ses Ayarı' },
-          { key: 'streak', icon: '🔥', label: 'Seri' },
-          { key: 'achievements', icon: '🏆', label: 'Başarım' }
+          { key: 'schedule', icon: '⚙️', label: 'Genel' },
+          { key: 'music', icon: '🎧', label: 'Ses' }
         ], mobileSettingsSub, 'settings');
         openModal(mobileSettingsSub);
       } else {
@@ -3730,7 +3697,7 @@
       const item = PET_SPECIES.find(s => s.id === id), meta = PET_META[id];
       if (!item || !meta) return;
       if (typeof roomHasNoPet === 'function' && roomHasNoPet()) { adoptFirstPet(id); return; }
-      const can = (typeof ecoState !== 'undefined' && ecoState.dev) || userCoins >= meta.price;
+      const can = userCoins >= meta.price;
       const body = appSheet('sheetBuyPet', item.icon + ' ' + item.name);
       body.innerHTML = `<div class="flex flex-col items-center gap-2 py-2 text-center">
           <img src="${generatePetSpriteDataUrl(id, 'default', 0)}" alt="" class="w-24 h-24 pixelated" />
@@ -3816,12 +3783,8 @@
     let autoFocusRainActive = false;
     let autoStartAudioOnTimer = false;
     try { autoStartAudioOnTimer = localStorage.getItem('studyWithMe_autoAudio_v1') === '1'; } catch (e) {}
-    let channelGains = { rain: null, focus: null, fire: null, lofi: null };
-    let customTracks = [
-      { id: 'builtin_1', name: '🌧️ Yağmur Sesi (Otomatik)', url: null, builtin: 'focus_rain' },
-      { id: 'builtin_2', name: '🎹 Gece Lo-Fi Piyano & Yağmur (Otomatik)', url: null, builtin: 'lofi_rain' },
-      { id: 'builtin_3', name: '🔥 Şömine Çıtırtısı & Derin Odak', url: null, builtin: 'fire_focus' }
-    ];
+    let customTracks = [];      // kullanıcının eklediği müzikler (yalnızca bu oturumda)
+    let currentTrackId = null;
 
     function startBuiltInFocusChannel() {
       ensureAudioCtx();
@@ -3836,10 +3799,9 @@
       gain.gain.value = 0.035;
       osc1.connect(gain);
       osc2.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(soundBus());
       osc1.start();
       osc2.start();
-      channelGains.focus = gain;
       activeSounds.focus = {
         stop: () => {
           try { osc1.stop(); osc2.stop(); } catch(e) {}
@@ -3859,13 +3821,6 @@
         toggleAmbientSound(ch);
       }
       syncAudioUIButtons();
-    }
-
-    function setChannelVolume(ch, val) {
-      const v = Number(val) / 100;
-      if (ch === 'focus' && channelGains.focus) {
-        channelGains.focus.gain.value = v * 0.08;
-      }
     }
 
     function toggleAutoFocusAndRainCombo(forceEnable = null) {
@@ -3888,29 +3843,13 @@
       autoFocusRainActive = isCombo;
       const quickBtn = document.getElementById('quickAutoFocusRainBtn');
       const quickLbl = document.getElementById('quickAutoFocusRainLabel');
-      const modalBtn = document.getElementById('modalAutoFocusToggleBtn');
       if (quickBtn && quickLbl) {
         quickBtn.className = isCombo
           ? 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-sage-600 text-white transition flex items-center gap-1'
           : 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-warm-800 text-warm-300 transition flex items-center gap-1';
         quickLbl.textContent = isCombo ? 'Yağmur: Açık' : 'Yağmur: Kapalı';
       }
-      if (modalBtn) {
-        modalBtn.textContent = isCombo ? '🌧️ Yağmur Çalıyor' : '▶️ Yağmuru Başlat';
-        modalBtn.className = isCombo
-          ? 'px-3 py-1.5 rounded-xl bg-sage-600 hover:bg-sage-500 text-white text-xs font-extrabold shadow'
-          : 'px-3 py-1.5 rounded-xl bg-terracotta-600 hover:bg-terracotta-500 text-white text-xs font-extrabold shadow';
-      }
-      ['rain', 'focus', 'fire', 'lofi'].forEach(ch => {
-        const b = document.getElementById('chBtn_' + ch);
-        if (b) {
-          const on = Boolean(activeSounds[ch]);
-          b.textContent = on ? 'Açık' : 'Kapalı';
-          b.className = on
-            ? 'px-2 py-0.5 rounded bg-sage-600 text-white text-[10px] font-bold'
-            : 'px-2 py-0.5 rounded bg-warm-800 text-warm-300 text-[10px] font-bold';
-        }
-      });
+      renderSoundTiles();
     }
 
     function toggleAutoStartAudioSetting(checked) {
@@ -3918,48 +3857,114 @@
       try { localStorage.setItem('studyWithMe_autoAudio_v1', checked ? '1' : '0'); } catch (e) {}
     }
 
+    const SOUND_TILES = [
+      { ch: 'rain', icon: '🌧️', label: 'Yağmur' },
+      { ch: 'lofi', icon: '🎹', label: 'Lo-fi' },
+      { ch: 'fire', icon: '🔥', label: 'Şömine' },
+      { ch: 'focus', icon: '🎧', label: 'Odak tonu' }
+    ];
+    function renderSoundTiles() {
+      const box = document.getElementById('soundTiles');
+      if (!box) return;
+      box.innerHTML = SOUND_TILES.map(t => {
+        const on = Boolean(activeSounds[t.ch]);
+        return `<button type="button" onclick="toggleBuiltInChannel('${t.ch}')" aria-pressed="${on}" class="snd-tile ${on ? 'is-on' : ''}"><span class="snd-ico">${t.icon}</span><span>${t.label}</span></button>`;
+      }).join('');
+    }
+
     function handleCustomMusicUpload(e) {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
-      files.forEach(file => {
-        const url = URL.createObjectURL(file);
-        customTracks.push({
-          id: 'user_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          name: '🎵 ' + file.name,
-          url: url,
-          builtin: null
-        });
-      });
-      renderMusicModal();
-      playCustomTrack(customTracks[customTracks.length - 1].id);
+      files.forEach(file => customTracks.push({
+        id: 'user_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: file.name.replace(/\.[a-z0-9]{2,4}$/i, ''),
+        url: URL.createObjectURL(file)
+      }));
+      e.target.value = '';
+      playCustomTrack(customTracks[customTracks.length - files.length].id);
     }
 
+    // Aynı parçaya tekrar dokunmak duraklatır / sürdürür.
     function playCustomTrack(trackId) {
-      const tr = customTracks.find(t => t.id === trackId);
-      if (!tr) return;
-      document.getElementById('nowPlayingTrackTitle').textContent = `🎵 Çalıyor: ${tr.name}`;
+      const track = customTracks.find(t => t.id === trackId);
       const audioEl = document.getElementById('customAudioElement');
-      if (tr.url) {
-        audioEl.src = tr.url;
-        audioEl.play().catch(() => {});
-      } else {
-        // Built-in preset combo
-        toggleAutoFocusAndRainCombo(true);
-        if (tr.builtin === 'lofi_rain' && !activeSounds.lofi) toggleAmbientSound('lofi');
-        if (tr.builtin === 'fire_focus' && !activeSounds.fire) toggleAmbientSound('fire');
+      if (!track || !audioEl) return;
+      if (currentTrackId === trackId && audioEl.src) {
+        if (audioEl.paused) audioEl.play().catch(() => {}); else audioEl.pause();
+        return;
       }
+      currentTrackId = trackId;
+      audioEl.src = track.url;
+      audioEl.volume = soundVolume / 100;
+      audioEl.play().catch(() => {});
+      renderMusicList();
+    }
+
+    function stepCustomTrack(dir) {
+      const i = customTracks.findIndex(t => t.id === currentTrackId);
+      if (i < 0) return;
+      const next = customTracks[(i + dir + customTracks.length) % customTracks.length];
+      if (next.id === currentTrackId) {
+        const a = document.getElementById('customAudioElement');
+        a.currentTime = 0; a.play().catch(() => {});
+      } else playCustomTrack(next.id);
+    }
+
+    const trackTime = s => isFinite(s) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '0:00';
+    const escapeTrack = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function renderMusicList() {
+      const list = document.getElementById('customMusicPlaylist');
+      const card = document.getElementById('nowPlayingCard');
+      const a = document.getElementById('customAudioElement');
+      if (!list || !card || !a) return;
+      const cur = customTracks.find(t => t.id === currentTrackId);
+      const playing = Boolean(cur && !a.paused);
+      card.classList.toggle('hidden', !cur);
+      if (cur) {
+        card.innerHTML = `
+          <div class="np-disc ${playing ? 'is-on' : ''}" aria-hidden="true"></div>
+          <div class="np-mid">
+            <div class="np-name" data-no-i18n>${escapeTrack(cur.name)}</div>
+            <input type="range" id="npSeek" min="0" max="1000" value="0" aria-label="Parçada ilerle" />
+            <div class="np-time" data-no-i18n><span id="npNow">0:00</span><span id="npLen">0:00</span></div>
+          </div>
+          <button type="button" onclick="playCustomTrack('${cur.id}')" class="np-play" aria-label="${playing ? 'Duraklat' : 'Çal'}">${playing ? '⏸' : '▶'}</button>
+          <button type="button" onclick="stepCustomTrack(1)" class="np-next" aria-label="Sonraki parça">⏭</button>`;
+        const seek = document.getElementById('npSeek');
+        seek.oninput = () => { if (isFinite(a.duration)) a.currentTime = seek.value / 1000 * a.duration; };
+        updateTrackProgress();
+      }
+      const rest = customTracks.filter(t => t.id !== currentTrackId);
+      list.innerHTML = customTracks.length
+        ? rest.map(t => `<button type="button" onclick="playCustomTrack('${t.id}')" class="np-row"><span class="np-row-ico">▶</span><span class="truncate" data-no-i18n>${escapeTrack(t.name)}</span></button>`).join('')
+        : '<div class="np-empty">Telefonundaki şarkıları ekleyip çalışırken dinleyebilirsin.</div>';
+    }
+
+    function updateTrackProgress() {
+      const a = document.getElementById('customAudioElement'), seek = document.getElementById('npSeek');
+      if (!a || !seek) return;
+      const p = isFinite(a.duration) && a.duration ? a.currentTime / a.duration : 0;
+      if (document.activeElement !== seek || a.paused === false) seek.value = Math.round(p * 1000);
+      seek.style.setProperty('--p', (p * 100).toFixed(1) + '%');
+      document.getElementById('npNow').textContent = trackTime(a.currentTime);
+      document.getElementById('npLen').textContent = trackTime(a.duration);
     }
 
     function renderMusicModal() {
       syncAudioUIButtons();
-      const list = document.getElementById('customMusicPlaylist');
-      if (!list) return;
-      list.innerHTML = customTracks.map(tr => `
-        <div class="p-2 rounded-xl bg-warm-900 border border-warm-800 flex items-center justify-between gap-2">
-          <span class="text-xs text-warm-200 font-medium truncate">${tr.name}</span>
-          <button type="button" onclick="playCustomTrack('${tr.id}')" class="px-2.5 py-1 rounded-lg bg-terracotta-600 hover:bg-terracotta-500 text-white text-[10px] font-bold shrink-0">▶️ Dinle</button>
-        </div>
-      `).join('');
+      const vol = document.getElementById('soundVolume');
+      if (vol) vol.value = soundVolume;
+      const auto = document.getElementById('autoStartAudioOnTimerChk');
+      if (auto) auto.checked = autoStartAudioOnTimer;
+      const a = document.getElementById('customAudioElement');
+      if (a && !a.dataset.hooked) {
+        a.dataset.hooked = '1';
+        ['play', 'pause'].forEach(ev => a.addEventListener(ev, renderMusicList));
+        ['timeupdate', 'loadedmetadata'].forEach(ev => a.addEventListener(ev, updateTrackProgress));
+        a.addEventListener('ended', () => stepCustomTrack(1));
+      }
+      renderMusicList();
     }
 
     // --- DAILY STUDY HOURS GOAL MENU & DUOLINGO/FOREST INACTIVITY NOTIFICATIONS ---
@@ -3993,6 +3998,10 @@
       const badge = document.getElementById('dailyHoursValueBadge');
       if (badge) badge.textContent = `${Number(scheduleState.dailyGoalHours).toFixed(1)} Saat`;
       if (typeof renderFocusDndSetting === 'function') renderFocusDndSetting();
+      const lm = document.getElementById('launchMenuChk');
+      if (lm && typeof onlineState !== 'undefined') lm.checked = !onlineState.remember;
+      const rs = document.getElementById('reminderSummary');
+      if (rs) rs.textContent = scheduleState.reminderTimes.length > 2 ? scheduleState.reminderTimes.slice(0, 2).join(', ') + ' +' + (scheduleState.reminderTimes.length - 2) : scheduleState.reminderTimes.join(', ');
       const list = document.getElementById('scheduledTimesList');
       if (list) {
         list.innerHTML = scheduleState.reminderTimes.map(t => `
