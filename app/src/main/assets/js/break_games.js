@@ -158,7 +158,7 @@ function bgOfferRevive(boardEl, onRevive, onGiveUp) {
     AD_SERVICE.showRewarded('revive').then(res => {
       busy = false;
       if (res && res.rewarded) finish(true);
-      else if (typeof appToast === 'function') appToast('Reklam tamamlanmadı');
+      else if (!(res && res.silent) && typeof appToast === 'function') appToast('Reklam tamamlanmadı');
     });
   };
   d.querySelector('[data-rv="no"]').onclick = () => finish(false);
@@ -553,7 +553,7 @@ function startWordleGame(area) {
       closeAppSheet('sheetWordleHint');
       AD_SERVICE.showRewarded('hint').then(res => {
         if (res && res.rewarded) giveHint();
-        else bgToast(area, 'Reklam tamamlanmadı, ipucu verilmedi');
+        else if (!(res && res.silent)) bgToast(area, 'Reklam tamamlanmadı, ipucu verilmedi');
       });
     };
   }

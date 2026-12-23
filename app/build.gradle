@@ -17,8 +17,11 @@ android {
         applicationId "com.benimlederscalis.app"
         minSdk 24
         targetSdk 36
-        versionCode 13
-        versionName "7.3.1"
+        versionCode 14
+        versionName "7.3.2"
+        // AdMob kimlikleri: gradle.properties (şu an Google'ın deneme kimlikleri).
+        resValue 'string', 'admob_app_id', project.property('admobAppId')
+        resValue 'string', 'admob_rewarded_id', project.property('admobRewardedId')
     }
 
     signingConfigs {
@@ -44,4 +47,7 @@ android {
 dependencies {
     // Elmas satın alma (BillingBridge.java)
     implementation 'com.android.billingclient:billing:8.3.0'
+    // Ödüllü reklam ve reklam izni (AdsBridge.java)
+    implementation 'com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0'
+    implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
 }

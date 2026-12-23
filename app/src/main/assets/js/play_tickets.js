@@ -320,6 +320,7 @@ function watchAdForTicket(sheetId) {
   if (ticketFull()) { appToast('Bilet cüzdanın dolu (' + TICKET_CAP + '/' + TICKET_CAP + ')'); return; }
   if (ticketAdsLeft() <= 0) { appToast('Bugünlük reklam hakkın bitti, yarın yine gel!'); return; }
   AD_SERVICE.showRewarded('ticket').then(res => {
+    if (res && res.silent) return;
     if (!res || !res.rewarded) { appToast('Reklam tamamlanmadı, bilet verilmedi'); return; }
     ticketAdsLeft();
     ticketState.adsToday = (ticketState.adsToday || 0) + 1;
@@ -370,19 +371,11 @@ function openTicketShop() {
 }
 
 // ---------------------------------------------------------------- REKLAM SAĞLAYICI YERİ
-// Şimdilik gerçek bir reklam ağına bağlı değil. Bağlarken yalnızca burası değişir:
-//
-//  Android (ör. AdMob ödüllü reklam):
-//    MainActivity'ye "AndroidAds" adıyla bir JavascriptInterface ekle:
-//      @JavascriptInterface public void showRewarded(String placement)
-//    Reklam kapanınca sonucu sayfaya bildir:
-//      webView.evaluateJavascript("window.onRewardedAdResult('" + placement + "'," + rewarded + ")", null);
-//    (rewarded = kullanıcı ödülü hak etti mi; AdMob'da onUserEarnedReward geldiyse true)
-//
-//  Web (ör. Google Ad Manager rewarded, AdSense H5 adBreak):
-//    AD_SERVICE.web'i doldur: async (placement) => ({ rewarded: true|false })
-//
-// İkisi de yoksa aşağıdaki deneme reklamı (5 sn geri sayım) gösterilir.
+// Android: AdMob ödüllü reklam (AdsBridge.java, window.AndroidAds). Kimlikler
+// gradle.properties içinde. Sonuç window.onRewardedAdResult ile gelir.
+// Web: bağlı bir ağ yok; AD_SERVICE.web'i doldurmak yeterli:
+//   async (placement) => ({ rewarded: true|false })
+// Web'de ağ yoksa aşağıdaki deneme reklamı (5 sn geri sayım) gösterilir.
 // placement değerleri: 'ticket' (1 oyun bileti), 'hint' (Günün Kelimesi
 // ipucu), 'revive' (yanan oyunda devam).
 const AD_SERVICE = {
@@ -390,9 +383,17 @@ const AD_SERVICE = {
   web: null,
   showRewarded(placement) {
     if (window.AndroidAds && typeof window.AndroidAds.showRewarded === 'function') {
+      if (AD_SERVICE.pending[placement]) return Promise.resolve({ rewarded: false, silent: true });
       return new Promise(resolve => {
-        AD_SERVICE.pending[placement] = resolve;
-        try { window.AndroidAds.showRewarded(placement); } catch (e) { delete AD_SERVICE.pending[placement]; resolve({ rewarded: false }); }
+        const music = document.getElementById('customAudioElement');
+        const resume = music && !music.paused;
+        AD_SERVICE.pending[placement] = res => {
+          if (resume) music.play().catch(() => {});
+          resolve(res);
+        };
+        if (resume) music.pause();
+        appToast('📺 Reklam yükleniyor…', 15000);
+        try { window.AndroidAds.showRewarded(placement); } catch (e) { window.onRewardedAdResult(placement, false, true); }
       });
     }
     if (typeof AD_SERVICE.web === 'function') return AD_SERVICE.web(placement).catch(() => ({ rewarded: false }));
@@ -426,7 +427,21 @@ const AD_SERVICE = {
 };
 
 // Native reklam köprüsü ödüllü reklam kapanınca bunu çağırır.
-window.onRewardedAdResult = function (placement, rewarded) {
+window.onRewardedAdResult = function (placement, rewarded, unavailable) {
   const r = AD_SERVICE.pending[placement];
-  if (r) { delete AD_SERVICE.pending[placement]; r({ rewarded: !!rewarded }); }
+  if (!r) return;
+  delete AD_SERVICE.pending[placement];
+  const none = !rewarded && !!unavailable;
+  if (none) appToast('Şu an gösterilecek reklam yok. Biraz sonra tekrar dene.');
+  else { const t = document.getElementById('appToast'); if (t) t.style.opacity = '0'; }
+  r({ rewarded: !!rewarded, silent: none });
 };
+
+// Avrupa'da reklam izni sonradan değiştirilebilmeli: ayarlardaki satır yalnız gerekince görünür.
+function renderAdPrivacyRow() {
+  const row = document.getElementById('adPrivacyRow');
+  if (!row) return;
+  let need = false;
+  try { need = !!(window.AndroidAds && window.AndroidAds.privacyOptionsRequired()); } catch (e) {}
+  row.classList.toggle('hidden', !need);
+}

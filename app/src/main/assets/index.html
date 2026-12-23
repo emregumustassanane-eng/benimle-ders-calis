@@ -1228,6 +1228,7 @@
         <div class="set-group">
           <button type="button" onclick="openRecords('backup')" class="set-row"><span class="set-ico">💾</span><span class="set-lbl flex-1">Yedekle / Geri Yükle</span><span class="set-chev">›</span></button>
           <button type="button" onclick="openAppGuide()" class="set-row"><span class="set-ico">❔</span><span class="set-lbl flex-1">Uygulama rehberi</span><span class="set-chev">›</span></button>
+          <button type="button" id="adPrivacyRow" onclick="AndroidAds.showPrivacyOptions()" class="set-row hidden"><span class="set-ico">📺</span><span class="set-lbl flex-1">Reklam gizlilik tercihleri</span><span class="set-chev">›</span></button>
         </div>
       </div>
     </div>
@@ -2732,6 +2733,7 @@
         hideMobileSubTabBar();
         openModal('games');
       } else if (tab === 'settings') {
+        if (typeof renderAdPrivacyRow === 'function') renderAdPrivacyRow();
         renderMobileSubTabBar([
           { key: 'schedule', icon: '⚙️', label: 'Genel' },
           { key: 'music', icon: '🎧', label: 'Ses' }

@@ -18,6 +18,8 @@
         android:hardwareAccelerated="true"
         android:enableOnBackInvokedCallback="true"
         android:theme="@style/AppTheme">
+        <!-- AdMob; değerler gradle.properties içinde -->
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="@string/admob_app_id" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

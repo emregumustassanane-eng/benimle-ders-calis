@@ -2030,5 +2030,8 @@ window.I18N_DICT = {
 "{#} saat boyunca oyunlar bilet harcamaz.": "Po {#} hodin hry nestojí žádné lístky.",
 "Sınırsız bilet açık": "Neomezené hraní je zapnuté",
 "🎟️ Sınırsız bilet açıldı!": "🎟️ Neomezené hraní odemčeno!",
-"Test süresince oyunlar biletsiz": "Během testování jsou hry bez lístků"
+"Test süresince oyunlar biletsiz": "Během testování jsou hry bez lístků",
+"📺 Reklam yükleniyor…": "📺 Načítání reklamy…",
+"Şu an gösterilecek reklam yok. Biraz sonra tekrar dene.": "Teď není k dispozici žádná reklama. Zkus to za chvíli.",
+"Reklam gizlilik tercihleri": "Soukromí u reklam"
 };

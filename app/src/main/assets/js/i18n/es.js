@@ -2033,5 +2033,8 @@ window.I18N_DICT = {
 "{#} saat boyunca oyunlar bilet harcamaz.": "Durante {#} horas, los juegos no gastan tickets.",
 "Sınırsız bilet açık": "Juego ilimitado activo",
 "🎟️ Sınırsız bilet açıldı!": "🎟️ ¡Juego ilimitado desbloqueado!",
-"Test süresince oyunlar biletsiz": "Durante la prueba, los juegos no piden ticket"
+"Test süresince oyunlar biletsiz": "Durante la prueba, los juegos no piden ticket",
+"📺 Reklam yükleniyor…": "📺 Cargando anuncio…",
+"Şu an gösterilecek reklam yok. Biraz sonra tekrar dene.": "Ahora no hay anuncios. Inténtalo de nuevo en un rato.",
+"Reklam gizlilik tercihleri": "Privacidad de anuncios"
 };

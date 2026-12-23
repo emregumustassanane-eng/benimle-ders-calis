@@ -2135,5 +2135,8 @@ window.I18N_EN = {
 "{#} saat boyunca oyunlar bilet harcamaz.": "Games use no tickets for {#} hours.",
 "Sınırsız bilet açık": "Unlimited play is on",
 "🎟️ Sınırsız bilet açıldı!": "🎟️ Unlimited play unlocked!",
-"Test süresince oyunlar biletsiz": "Games are ticket-free during testing"
+"Test süresince oyunlar biletsiz": "Games are ticket-free during testing",
+"📺 Reklam yükleniyor…": "📺 Loading ad…",
+"Şu an gösterilecek reklam yok. Biraz sonra tekrar dene.": "No ad available right now. Try again in a little while.",
+"Reklam gizlilik tercihleri": "Ad privacy choices"
 };
