@@ -577,6 +577,7 @@ function renderStoreModal() {
       '<div class="h-1.5 rounded-full bg-warm-800 overflow-hidden mb-2"><div class="h-full bg-terracotta-500" style="width:' + pct + '%"></div></div>' +
       '<div class="store-grid">' + inv + '</div>' +
       '<div class="text-[9px] text-warm-400 mt-2 leading-relaxed">' + odds + '</div></section>' +
+    gemShopHtml() + goldShopHtml() +
     '<section class="store-section"><h3 class="store-h">💎 Elmasla Sandık Al</h3><div class="store-grid">' + shop + '</div></section>' +
     '<section class="store-section"><h3 class="store-h">🚫 Reklamsızlık' + (adLeft ? ' <span class="text-sage-300 font-bold">• ' + adLeft + ' dk kaldı</span>' : '') + '</h3><div class="flex gap-2">' + ads + '</div></section>';
 }

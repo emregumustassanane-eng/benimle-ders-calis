@@ -92,7 +92,7 @@ function myProfile() {
   if (!onlineState.profile) {
     const r = seededRand(String(Date.now()));
     onlineState.profile = {
-      name: 'Çalışkan' + (100 + Math.floor(r() * 899)),
+      name: (typeof tr === 'function' ? tr('Çalışkan') : 'Çalışkan') + (100 + Math.floor(r() * 899)),
       status: 'Benimle ders çalış! 📚',
       code: '#' + Math.floor(r() * 0xffffff).toString(36).toUpperCase().padStart(5, 'K'),
       avatar: null,        // null = use the room avatar
@@ -218,6 +218,7 @@ function inviteLink(kind, code) {
 }
 
 function shareLink(url, text) {
+  text = tr(text);
   try {
     if (navigator.share) { navigator.share({ title: 'Benimle Çalış', text, url }).catch(() => {}); return; }
   } catch (e) {}
@@ -263,7 +264,7 @@ function showLaunchMenu() {
         '<span class="min-w-0 flex-1"><span class="block text-base font-extrabold">Hemen Çalışmaya Başla</span>' +
         '<span class="block text-[11px] text-sage-100 truncate">' + tech.icon + ' ' + escapeHtml(tech.shortName) + ' • ' + tech.workMin + ' dk odak • 3 saniyede başlar</span></span>' +
         '<span class="text-xl shrink-0">▶</span></button>' : '') +
-      '<div class="grid sm:grid-cols-2 gap-3">' +
+      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
         launchCard('offline', '🏠', 'Çevrimdışı', 'Kendi pixel odanda, sanal çalışma arkadaşınla sessizce çalış. İnternet gerekmez.',
           ['10 odak tekniği', 'Kayıtlar ve istatistik', 'Mola oyunları ve sandıklar'], 'bg-warm-900 border-warm-700 hover:border-terracotta-400') +
         launchCard('online', '🌐', 'Çevrimiçi', 'Arkadaşlarınla aynı odada çalış, sıralamada yarış, oyunlarda düello yap.',
@@ -446,8 +447,8 @@ function onlineHomeHtml() {
       quickAction('🔗', 'Davet Linki', 'shareLink(inviteLink(\'arkadas\', myProfile().code), \'Benimle ders çalış! Arkadaş kodum ' + p.code + '\')', 'bg-sage-600/15 border-sage-500/40') +
       quickAction('⚔️', 'Düello', 'onlineGo(\'arena\')', 'bg-fuchsia-600/15 border-fuchsia-500/40') +
     '</div>' +
-    '<div class="mt-3 rounded-2xl bg-warm-900 border border-warm-800 p-3 flex items-center gap-3">' +
-      '<div class="text-3xl">📚</div><div class="flex-1 min-w-0"><div class="text-sm font-extrabold text-white">Sessiz Kütüphane</div><div class="text-[11px] text-warm-400">Herkese açık çalışma odası: gir, sessizce birlikte çalışın.</div></div>' +
+    '<div class="mt-3 rounded-2xl bg-warm-900 border border-warm-800 p-3 flex flex-wrap items-center gap-3">' +
+      '<div class="text-3xl">📚</div><div class="flex-1" style="min-width:8.5rem"><div class="text-sm font-extrabold text-white">Sessiz Kütüphane</div><div class="text-[11px] text-warm-400">Herkese açık çalışma odası: gir, sessizce birlikte çalışın.</div></div>' +
       '<button type="button" onclick="onlineOpenRoom(\'SESSIZ\')" class="' + UI_BTN_PRIMARY + ' shrink-0">Kütüphaneye Gir</button>' +
     '</div>' +
     sectionTitle('Şu an çalışan arkadaşların (' + studyingNow.length + ')', '<button type="button" onclick="onlineGo(\'friends\')" class="text-[11px] font-bold text-terracotta-300">Tümü</button>') +
@@ -468,7 +469,7 @@ function friendRoomCode(u) { return 'F' + u.id.toUpperCase().replace('U', '') + 
 
 // ---------------------------------------------------------------- ROOMS
 function onlineRoomsHtml() {
-  return '<div class="grid sm:grid-cols-2 gap-2">' +
+  return '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
       '<form onsubmit="event.preventDefault(); onlineOpenRoom(document.getElementById(\'roomCodeInput\').value)" class="rounded-2xl bg-warm-900 border border-sky-500/40 p-3 flex flex-col gap-2">' +
         '<div class="text-xs font-extrabold text-white">🔑 Oda koduyla katıl</div>' +
         '<input id="roomCodeInput" maxlength="6" placeholder="ÖR. K7P2QA" autocomplete="off" class="' + UI_INPUT + ' uppercase tracking-[0.3em] text-center text-base font-extrabold font-mono" />' +
@@ -478,8 +479,8 @@ function onlineRoomsHtml() {
         '<p class="text-[11px] text-warm-400 flex-1">Oda kur, kodu ya da linki arkadaşlarına gönder. Aynı sayaçla birlikte çalışın; seansı birlikte bitirince herkese <b class="text-amber-300">+1 bilet</b>.</p>' +
         '<button type="button" onclick="onlineCreateRoom()" class="' + UI_BTN_PRIMARY + '">Oda Kur</button></div>' +
     '</div>' +
-    (onlineState.myRooms.length ? sectionTitle('Odalarım') + '<div class="grid sm:grid-cols-2 gap-2">' + onlineState.myRooms.map(roomCardHtml).join('') + '</div>' : '') +
-    sectionTitle('Herkese açık kütüphaneler') + '<div class="grid sm:grid-cols-2 gap-2">' + PUBLIC_ROOMS.map(roomCardHtml).join('') + '</div>';
+    (onlineState.myRooms.length ? sectionTitle('Odalarım') + '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' + onlineState.myRooms.map(roomCardHtml).join('') + '</div>' : '') +
+    sectionTitle('Herkese açık kütüphaneler') + '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' + PUBLIC_ROOMS.map(roomCardHtml).join('') + '</div>';
 }
 
 function roomCardHtml(room) {
@@ -498,7 +499,7 @@ function onlineCreateRoom() {
   const techs = typeof STUDY_TECHNIQUES !== 'undefined' ? STUDY_TECHNIQUES : [];
   const body = appSheet('sheetRoomCreate', '➕ Oda Kur');
   body.innerHTML = '<form onsubmit="saveNewRoom(event)" class="flex flex-col gap-2.5">' +
-    '<label class="text-[10px] font-bold text-warm-400">Oda adı<input id="nrName" maxlength="32" required value="' + escapeHtml(myProfile().name) + '\'in Odası" class="' + UI_INPUT + ' mt-0.5" /></label>' +
+    '<label class="text-[10px] font-bold text-warm-400">Oda adı<input id="nrName" maxlength="32" required value="' + escapeHtml(tr(myProfile().name + '\'in Odası')) + '" class="' + UI_INPUT + ' mt-0.5" /></label>' +
     '<label class="text-[10px] font-bold text-warm-400">Çalışma tekniği (herkes aynı sayaçla çalışır)<select id="nrTech" class="' + UI_INPUT + ' mt-0.5">' + techs.map(t => '<option value="' + t.id + '"' + (t.id === quickStartTechId() ? ' selected' : '') + '>' + t.icon + ' ' + escapeHtml(t.shortName) + ' (' + t.workMin + '/' + t.breakMin + ')</option>').join('') + '</select></label>' +
     '<div class="grid grid-cols-2 gap-2">' +
       '<label class="text-[10px] font-bold text-warm-400">Görünürlük<select id="nrPrivate" class="' + UI_INPUT + ' mt-0.5"><option value="1">🔒 Sadece kodla</option><option value="0">🌍 Herkese açık</option></select></label>' +
@@ -1075,7 +1076,7 @@ const ONLINE_TOUR = [
   { tab: 'board', target: 'board', text: '🏆 <b>Sıralama:</b> haftalık ve aylık çalışma süreleri yarışır. Süreni kimlerin göreceğini profilden seçebilirsin.' },
   { tab: 'arena', target: 'arena', text: '🎮 <b>Arena:</b> arkadaşına bir oyunda düello at, yüksek skor kazanır. Oyunlar bilet 🎟️ harcar, biletler çalışarak kazanılır.' },
   { tab: 'profile', target: 'profile', text: '🧑‍🎨 <b>Profil:</b> avatarını ve <b>çerçeveni</b> seç. Seri yaptıkça ve çalıştıkça yeni çerçeveler açılır 🖼️' },
-  { tab: 'home', target: 'back', text: 'Kendi odana dönmek için sol üstteki <b>🏠</b> tuşuna bas. Tekrar gelmek istediğinde odandaki mavi <b>🌐 Çevrimiçi</b> tuşu seni bekliyor! (Şimdilik önizleme: diğer kullanıcılar örnek.)', last: true }
+  { tab: 'home', target: 'back', text: 'Kendi odana dönmek için sol üstteki <b>🏠</b> tuşuna bas. Tekrar gelmek istediğinde odandaki <b>Çevrimiçi</b> tuşu seni bekliyor! (Şimdilik önizleme: diğer kullanıcılar örnek.)', last: true }
 ];
 
 function onlineTourTargetEl(key) {

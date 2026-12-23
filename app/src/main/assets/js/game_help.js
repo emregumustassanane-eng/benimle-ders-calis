@@ -260,7 +260,7 @@
         K.q(300, () => { K.box(20, 140, 220, 22, 'font-size:11px;justify-content:flex-start', `<span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${map.b};margin-right:6px"></span>` + T('Kelimede yok')).classList.add('gh-in'); });
         K.wait(1800);
       }],
-      ['<b>6 hakkın</b> var. Günde 2 kelime oynanır; her kelime için 1 saat çalışman gerekir.', K => {
+      ['<b>6 hakkın</b> var. Günde 2 kelime oynanır; her kelime için 25 dakika çalışman gerekir.', K => {
         const a = isTR() ? 'MASAL' : 'MELON', b = isTR() ? 'KALEM' : 'LEMON';
         const g = K.grid(5, 2, 30, 5, 43, 18, 'font-size:16px;color:#fff;');
         const ca = isTR() ? 'ygbby' : 'ygygg', map = { g: '#538d4e', y: '#b59f3b', b: '#3a3a3c' };
@@ -291,6 +291,10 @@
     four: [
       ['Bir sütuna <b>dokun</b>: taşın en alttaki boş yere düşer.', K => fourScene(K, false)],
       ['Aynı renkten <b>4 taşı</b> yatay, dikey ya da çapraz hizala!', K => fourScene(K, true)]
+    ],
+    merge: [
+      ['Ekranı bir yöne kaydır: bütün kutular o yöne kayar.', K => mergeScene(K, 1)],
+      ['Aynı iki sayı çarpışınca birleşip iki katına çıkar. Hedef 2048; yer kalmazsa oyun biter.', K => mergeScene(K, 2)]
     ],
     slide: [
       ['Boşluğun yanındaki karoya <b>dokun</b>: karo boşluğa kayar.', K => slideScene(K, 1)],
@@ -472,6 +476,36 @@
     K.q(600, () => [1, 2, 3, 4].forEach(c => { const e = g.at(c, ROWS - 1); e.style.boxShadow = `0 0 0 3px ${C.green}`; }));
     K.q(200, () => K.floatText(W / 2, 20, '🏆 4!', C.amber));
     K.wait(1300);
+  }
+
+  function mergeScene(K, mode) {
+    const S = 34, G = 5, ox = 52, oy = 7;
+    const col = { 2: '#4a4038', 4: '#6b5747', 8: '#a85f30', 16: '#c2703a', 2048: C.amber };
+    K.box(ox - 5, oy - 5, 4 * (S + G) + 5, 4 * (S + G) + 5, 'border-radius:12px;background:#15110d');
+    K.grid(4, 4, S, G, ox, oy);
+    const X = c => ox + c * (S + G), Y = r => oy + r * (S + G);
+    const tile = (c, r, v) => K.box(X(c), Y(r), S, S, `border-radius:8px;background:${col[v]};color:${v === 2048 ? '#1c1712' : '#fff'};font-size:${v > 99 ? 12 : 16}px;z-index:5`, v);
+    const go = (el, c, r) => { el.style.left = X(c) + 'px'; el.style.top = Y(r) + 'px'; };
+    const swipe = (from, to, fn) => K.drag(hand, [from, to], 420, i => { if (i === 1) fn(); });
+    let hand;
+    if (mode === 1) {
+      const a = tile(0, 0, 2), b = tile(1, 2, 4), c = tile(0, 3, 8);
+      hand = K.hand(80, 90);
+      K.wait(400);
+      swipe([80, 90], [190, 90], () => { go(a, 3, 0); go(b, 3, 2); go(c, 3, 3); });
+      K.wait(900);
+      swipe([190, 110], [190, 40], () => { go(b, 3, 1); go(c, 3, 2); });
+      K.wait(1400);
+      return;
+    }
+    let a = tile(0, 1, 8), b = tile(3, 1, 8), c = tile(3, 2, 16);
+    hand = K.hand(80, 120);
+    K.wait(400);
+    swipe([80, 120], [190, 120], () => { go(a, 3, 1); setTimeout(() => { a.remove(); b.textContent = 16; b.style.background = col[16]; K.pop(b); }, 260); });
+    K.q(700, () => K.floatText(X(3) + S / 2, Y(1), '8 + 8 = 16', C.green));
+    K.wait(700);
+    K.q(400, () => { const t = tile(1, 1, 2048); t.style.width = t.style.height = (2 * S + G) + 'px'; t.style.fontSize = '22px'; K.pop(t); });
+    K.wait(1600);
   }
 
   function slideScene(K, mode) {

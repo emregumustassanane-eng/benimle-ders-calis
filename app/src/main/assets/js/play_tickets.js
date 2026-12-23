@@ -12,7 +12,7 @@
 //    avatar / room / chest / pet screens, which are rewards in themselves.
 // =========================================================================
 const TICKET_KEY = 'studyWithMe_tickets_v1';
-const TICKET_CAP = 5;
+const TICKET_CAP = 10;
 const TICKET_GEM_PRICE = 2;     // 1 bilet = 2 elmas
 const TICKET_ADS_PER_DAY = 3;   // reklamla günde en fazla 3 bilet
 const TICKET_FREE_GAMES = ['wordle', 'wheel', 'daily_puzzle']; // daily games: free, gated by a study session today
@@ -138,7 +138,7 @@ function showNoTicketCard(id) {
     '<div class="text-5xl">' + (meta.icon || '🎮') + '</div>' +
     '<div class="text-sm font-extrabold text-white">' + (best != null ? 'Rekorun ' + best + '! Rövanş için hazır mısın?' : (meta.name || 'Bu oyun') + ' seni bekliyor!') + '</div>' +
     '<p class="text-xs text-warm-300 max-w-xs">Bir odak seansı bitirince bilet kazanırsın: her 25 dakika 1 bilet (en fazla ' + TICKET_CAP + ').</p>' +
-    '<div class="flex gap-1 my-1">' + ticketDotsHtml() + '</div>' +
+    '<div class="flex flex-wrap justify-center gap-0.5 my-1">' + ticketDotsHtml() + '</div>' +
     '<div class="grid grid-cols-2 gap-1.5 w-full max-w-xs">' +
       '<button type="button" onclick="closeAppSheet(\'sheetNoTicket\')" class="' + UI_BTN_GHOST + '">Sonra</button>' +
       '<button type="button" onclick="closeAppSheet(\'sheetNoTicket\'); closeGameAndReturn(); requestStartMenu();" class="' + UI_BTN_PRIMARY + '">▶ Seans Başlat</button>' +
@@ -188,7 +188,7 @@ function showRoundEndCard() {
   card.innerHTML = '<div class="w-full max-w-xs rounded-2xl bg-warm-900 border border-warm-700 p-4 text-center flex flex-col gap-2 shadow-2xl">' +
     '<div class="text-3xl">' + (ticketRound.result === 'lose' ? '💪' : '🏁') + '</div>' +
     '<div class="text-base font-extrabold text-white">Tur bitti!</div>' + scoreLine +
-    '<div class="flex justify-center gap-1">' + ticketDotsHtml() + '</div>' +
+    '<div class="flex flex-wrap justify-center gap-0.5">' + ticketDotsHtml() + '</div>' +
     (has
       ? '<button type="button" onclick="ticketPlayAgain()" class="' + UI_BTN_ACCENT + '">🎟️ 1 Biletle Tekrar Oyna</button>' +
         '<button type="button" onclick="ticketBackToStudy()" class="' + UI_BTN_PRIMARY + '">📚 Çalışmaya Dön</button>'
@@ -312,7 +312,7 @@ function openTicketShop() {
   const body = appSheet('sheetTicketShop', '🎟️ Oyun Biletleri');
   const gems = ecoFmt(userGems);
   body.innerHTML = '<div class="flex flex-col items-center gap-3 py-2 text-center">' +
-    '<div class="flex gap-1">' + ticketDotsHtml() + '</div>' +
+    '<div class="flex flex-wrap justify-center gap-0.5">' + ticketDotsHtml() + '</div>' +
     '<div class="text-sm font-extrabold text-white">' + ticketState.tickets + ' / ' + TICKET_CAP + ' bilet' + '</div>' +
     '<p class="text-xs text-warm-300 max-w-xs leading-relaxed">Bir bilet bir oyun turu. Başlayan tur asla yarıda kesilmez.</p>' +
     '<div class="w-full max-w-xs rounded-xl bg-warm-950 border border-warm-800 p-2.5 text-left text-[11px] text-warm-200 flex flex-col gap-1">' +

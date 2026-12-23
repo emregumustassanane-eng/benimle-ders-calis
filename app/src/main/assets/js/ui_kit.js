@@ -9,7 +9,8 @@
 // =========================================================================
 
 function dayISO(d) {
-  d = d instanceof Date ? d : new Date(d);
+  // Tarihsiz çağrı = bugün (new Date(undefined) geçersizdir; reklam hakkı bu yüzden hiç yenilenmiyordu).
+  d = d == null ? new Date() : (d instanceof Date ? d : new Date(d));
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
@@ -37,6 +38,8 @@ function trDateLabel(iso, opts) {
 
 // ---------------------------------------------------------------- SHEETS
 const APP_SHEETS = {};
+
+const UI_ICON_BELL_OFF = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px;flex:0 0 auto"><path d="M8.6 4.3A6 6 0 0 1 18 9.2c0 2.6.5 4.3 1.2 5.4M6.2 8.2c-.1 5-1.4 6.3-2.2 7.8h12M10 20a2.2 2.2 0 0 0 4 0M3.5 3.5l17 17"/></svg>';
 
 function appSheet(id, titleHtml, opts) {
   opts = opts || {};

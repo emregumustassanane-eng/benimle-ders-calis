@@ -74,7 +74,7 @@ function decorateBuddyModals() {
 // ---------------------------------------------------------------- WEATHER
 const WEATHER_KEY = 'studyWithMe_weather_v1';
 const WEATHER_KINDS = [
-  { id: 'clear', icon: '☀️', name: 'Açık' },
+  { id: 'clear', icon: '☀️', name: 'Bulutsuz' },
   { id: 'cloudy', icon: '☁️', name: 'Bulutlu' },
   { id: 'rain', icon: '🌧️', name: 'Yağmurlu' },
   { id: 'storm', icon: '⛈️', name: 'Fırtına' },

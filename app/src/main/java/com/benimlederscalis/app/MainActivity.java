@@ -25,6 +25,7 @@ import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private BillingBridge billing;
     private static final int GEO_PERMISSION_REQUEST_CODE = 4401;
     private String pendingGeoOrigin;
     private GeolocationPermissions.Callback pendingGeoCallback;
@@ -166,6 +167,8 @@ public class MainActivity extends Activity {
         });
         webView.addJavascriptInterface(new StreakBridge(), "AndroidStreakBridge");
         webView.addJavascriptInterface(new NotifyBridge(this), "AndroidNotify");
+        billing = new BillingBridge(this, webView);
+        webView.addJavascriptInterface(billing, "AndroidBilling");
         NotificationHelper.armDaily(this);
         webView.loadUrl("file:///android_asset/index.html");
         setContentView(webView);
@@ -243,12 +246,14 @@ public class MainActivity extends Activity {
         super.onResume();
         inForeground = true;
         reportVisibility(true);
+        if (billing != null) billing.refresh();
     }
 
     @Override
     protected void onDestroy() {
         // Uygulama kapanırsa telefon "Rahatsız Etmeyin"de kalmasın.
         FocusDnd.off(this);
+        if (billing != null) billing.close();
         super.onDestroy();
     }
 

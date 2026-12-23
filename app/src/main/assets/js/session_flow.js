@@ -191,7 +191,7 @@ function focusDndOnSessionStart() {
 
 function showFocusDndPrompt() {
   if (!focusRunningNow() || typeof appSheet !== 'function') return;
-  const body = appSheet('sheetFocusDnd', '🔕 Bildirimler engellensin mi?');
+  const body = appSheet('sheetFocusDnd', UI_ICON_BELL_OFF + ' <span>Bildirimler engellensin mi?</span>');
   body.innerHTML =
     '<div class="flex flex-col gap-3 py-1">' +
       '<p class="text-xs text-warm-300 leading-relaxed text-center">Çalışırken telefon “Rahatsız Etmeyin” moduna geçer: bildirimler sessizce bekler, alarmlar yine çalar. Seans bitince eski ayarın geri gelir.</p>' +
@@ -199,8 +199,8 @@ function showFocusDndPrompt() {
         '<input type="checkbox" id="dndRemember" class="w-4 h-4 accent-sage-500" />' +
         '<span class="text-xs font-bold text-warm-100">Seçimimi kalıcı olarak kaydet</span></label>' +
       '<div class="grid grid-cols-2 gap-2">' +
-        '<button type="button" onclick="answerFocusDnd(false)" class="' + UI_BTN_GHOST + '">🔔 Hayır</button>' +
-        '<button type="button" onclick="answerFocusDnd(true)" class="' + UI_BTN_PRIMARY + '">🔕 Evet, engelle</button>' +
+        '<button type="button" onclick="answerFocusDnd(false)" class="' + UI_BTN_GHOST + '">Hayır</button>' +
+        '<button type="button" onclick="answerFocusDnd(true)" class="' + UI_BTN_PRIMARY + '"><span class="inline-flex items-center justify-center gap-1.5">' + UI_ICON_BELL_OFF + '<span>Evet, engelle</span></span></button>' +
       '</div>' +
       '<p class="text-[10px] text-warm-500 text-center">Bu tercihi sonra Ayarlar’dan değiştirebilirsin.</p>' +
     '</div>';
@@ -216,7 +216,7 @@ function answerFocusDnd(yes) {
 function focusDndWant() {
   flowState.dndSession = true;
   if (dndHasAccess()) { focusDndSync(); return; }
-  const body = appSheet('sheetDndAccess', '🔕 İzin gerekiyor');
+  const body = appSheet('sheetDndAccess', UI_ICON_BELL_OFF + ' <span>İzin gerekiyor</span>');
   body.innerHTML =
     '<div class="flex flex-col gap-3 py-1 text-center">' +
       '<p class="text-xs text-warm-300 leading-relaxed">Bildirimleri engelleyebilmem için açılacak listede <b class="text-white">Benimle Çalış</b> için “Rahatsız Etmeyin erişimi”ni aç, sonra uygulamaya geri dön.</p>' +
@@ -235,7 +235,7 @@ function focusDndSync() {
     if (!dndHasAccess()) return;
     if (window.AndroidNotify.setFocusDnd(true)) {
       flowState.dndOn = true;
-      if (typeof appToast === 'function') appToast('🔕 Bildirimler engellendi. Seans bitince açılacak.');
+      if (typeof appToast === 'function') appToast('Bildirimler engellendi. Seans bitince açılacak.');
     }
   } else if (!want && flowState.dndOn) {
     window.AndroidNotify.setFocusDnd(false);

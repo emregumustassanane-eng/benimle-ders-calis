@@ -1439,7 +1439,8 @@ function startCheckersGame(area) {
     const c = D.count(b);
     if (!legal.length) { finish(side === HUMAN ? 'l' : 'w', side === HUMAN ? 'Hamle yapacak taşın kalmadı.' : 'Rakibin hamle yapamıyor.'); return; }
     const wT = c.wm + c.wk, bT = c.bm + c.bk;
-    if ((c.wk === 1 && wT === 1 && bT === 1) || (c.bk === 1 && bT === 1 && wT === 1)) finish('d', 'Dama ile tek taş: berabere.');
+    // Sıradaki oyuncu son taşı hemen alabiliyorsa oyun sürer.
+    if (wT === 1 && bT === 1 && (c.wk || c.bk) && !legal[0].n) finish('d', 'Dama ile tek taş: berabere.');
     else if (repN >= 3) finish('d', 'Üç kez aynı konum.');
     else if (quiet >= 80) finish('d', '40 hamledir taş alınmadı.');
   }
