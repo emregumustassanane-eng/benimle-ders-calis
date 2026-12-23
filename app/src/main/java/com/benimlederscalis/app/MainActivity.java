@@ -151,7 +151,15 @@ public class MainActivity extends Activity {
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
 
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            // Dış bağlantılar (gizlilik politikası, kaynaklar) tarayıcıda açılır; uygulama sayfası yerinde kalır.
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                if (!url.startsWith("https://")) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))); } catch (Exception e) { /* tarayıcı yok */ }
+                return true;
+            }
+        });
         settings.setGeolocationEnabled(true);
         // Anlık hava durumu için yaklaşık konum: kullanıcı "Konumumu kullan" deyince sorulur.
         webView.setWebChromeClient(new WebChromeClient() {

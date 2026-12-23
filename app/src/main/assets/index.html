@@ -157,7 +157,9 @@
     .daily-seven .daily-chest { width: 54px; }
     .daily-check { position: absolute; top: 2px; right: 5px; color: #BFD0AC; font-size: 11px; font-weight: 800; }
     body.focus-fullscreen #roomAnimBtn { display: none !important; }
-    body.focus-fullscreen #quickStartCard, body.focus-fullscreen #roomOnlineBadge { display: none !important; }
+    body.focus-fullscreen #quickStartCard { display: none !important; }
+    /* Birlikte çalışılan kişiler odak ekranında da görünür */
+    body.focus-fullscreen #roomOnlineBadge { position: fixed; top: calc(8px + env(safe-area-inset-top, 0px)); left: 8px; z-index: 50; }
     .qs-busy { display: none !important; }
     .reward-glow { position: relative; box-shadow: 0 0 0 2px rgba(251,191,36,.75), 0 0 16px rgba(251,191,36,.45); animation: rewardPulse 1.6s ease-in-out infinite; }
     #mobileTabBar .reward-glow { box-shadow: none; }
@@ -179,7 +181,7 @@
     body.focus-fullscreen #roomBottomBar,
     body.focus-fullscreen #mobileTabBar,
     body.focus-fullscreen #mobileSubTabBar,
-    body.focus-fullscreen #roomTopOverlay,
+    body.focus-fullscreen #roomWeatherChip,
     body.focus-fullscreen #posePickerPopover {
       display: none !important;
     }
@@ -2171,7 +2173,8 @@
       if (typeof nativeCancelTimerEnd === 'function') nativeCancelTimerEnd();
       if (completed) { handlePhaseComplete(); return; }
       const tech = getActiveTechnique();
-      const studiedMin = timerState.phase === 'work' ? Math.floor((timerState.totalPhaseSec - timerState.remainingSec) / 60) : 0;
+      const roomMin = typeof onlineRoomStudiedMin === 'function' ? onlineRoomStudiedMin() : null; // odaya geç katılan yalnız çalıştığı süreyi alır
+      const studiedMin = timerState.phase !== 'work' ? 0 : roomMin != null ? roomMin : Math.floor((timerState.totalPhaseSec - timerState.remainingSec) / 60);
       timerState.phase = 'work';
       timerState.totalPhaseSec = tech.workMin * 60;
       timerState.remainingSec = timerState.totalPhaseSec;
@@ -2225,11 +2228,16 @@
       playSoftChime(659.25, 0.25);
       const tech = getActiveTechnique();
       if (typeof nativeCancelTimerEnd === 'function' && !document.hidden) nativeCancelTimerEnd();
-      if (timerState.phase === 'work') {
-        if (typeof achOnSessionComplete === 'function') achOnSessionComplete(tech.workMin);
+      const roomMin = typeof onlineRoomStudiedMin === 'function' ? onlineRoomStudiedMin() : null;
+      const workMin = roomMin == null ? tech.workMin : Math.min(tech.workMin, roomMin);
+      if (timerState.phase === 'work' && workMin < tech.workMin / 2) {
+        // Odaya turun ikinci yarısında katıldı: süre kayda geçer, tam seans ödülü verilmez.
+        if (typeof openSessionNoteDialog === 'function') setTimeout(() => openSessionNoteDialog(workMin), 1200);
+      } else if (timerState.phase === 'work') {
+        if (typeof achOnSessionComplete === 'function') achOnSessionComplete(workMin);
         if (typeof ecoOnSessionComplete === 'function') ecoOnSessionComplete();
-        if (typeof sessionFlowOnComplete === 'function') sessionFlowOnComplete(tech.workMin);
-        if (typeof openSessionNoteDialog === 'function') setTimeout(() => openSessionNoteDialog(tech.workMin), 1200);
+        if (typeof sessionFlowOnComplete === 'function') sessionFlowOnComplete(workMin);
+        if (typeof openSessionNoteDialog === 'function') setTimeout(() => openSessionNoteDialog(workMin), 1200);
         timerState.round = (timerState.round % tech.roundsBeforeLong) + 1;
         if (!streakState.studiedToday) {
           streakState.studiedToday = true;
