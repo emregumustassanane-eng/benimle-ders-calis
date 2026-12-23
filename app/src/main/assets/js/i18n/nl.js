@@ -2028,5 +2028,10 @@ window.I18N_DICT = {
 "Tekrar dene": "Opnieuw proberen",
 "tuşuna bas. Tekrar gelmek istediğinde odandaki": ". Wil je weer terugkomen, dan wacht in je kamer de knop",
 "Oyun Biletleri": "Speltickets",
-"Skor": "Score"
+"Skor": "Score",
+"Günlük sınırsız bilet": "Dagpas onbeperkt spelen",
+"{#} saat boyunca oyunlar bilet harcamaz.": "Games kosten {#} uur lang geen tickets.",
+"Sınırsız bilet açık": "Onbeperkt spelen staat aan",
+"🎟️ Sınırsız bilet açıldı!": "🎟️ Onbeperkt spelen ontgrendeld!",
+"Test süresince oyunlar biletsiz": "Tijdens de test zijn games zonder ticket"
 };

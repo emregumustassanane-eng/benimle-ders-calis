@@ -1079,7 +1079,7 @@ function bgDeepFocusDoneToday() {
 }
 
 function bgDailyUnlocked() {
-  return bgDeepFocusDoneToday();
+  return (typeof testerFreePlay === 'function' && testerFreePlay()) || bgDeepFocusDoneToday();
 }
 
 function bgDailyPuzzleState() {

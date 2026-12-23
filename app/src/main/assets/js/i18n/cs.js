@@ -2025,5 +2025,10 @@ window.I18N_DICT = {
 "Tekrar dene": "Zkusit znovu",
 "tuşuna bas. Tekrar gelmek istediğinde odandaki": ". Až se budeš chtít vrátit, ve svém pokoji najdeš tlačítko",
 "Oyun Biletleri": "Herní lístky",
-"Skor": "Body"
+"Skor": "Body",
+"Günlük sınırsız bilet": "Neomezený denní lístek",
+"{#} saat boyunca oyunlar bilet harcamaz.": "Po {#} hodin hry nestojí žádné lístky.",
+"Sınırsız bilet açık": "Neomezené hraní je zapnuté",
+"🎟️ Sınırsız bilet açıldı!": "🎟️ Neomezené hraní odemčeno!",
+"Test süresince oyunlar biletsiz": "Během testování jsou hry bez lístků"
 };

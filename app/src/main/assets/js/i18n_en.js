@@ -2130,5 +2130,10 @@ window.I18N_EN = {
 "Tekrar dene": "Try again",
 "tuşuna bas. Tekrar gelmek istediğinde odandaki": "at the top left. To come back, the",
 "Oyun Biletleri": "Game Tickets",
-"Skor": "Score"
+"Skor": "Score",
+"Günlük sınırsız bilet": "Unlimited day pass",
+"{#} saat boyunca oyunlar bilet harcamaz.": "Games use no tickets for {#} hours.",
+"Sınırsız bilet açık": "Unlimited play is on",
+"🎟️ Sınırsız bilet açıldı!": "🎟️ Unlimited play unlocked!",
+"Test süresince oyunlar biletsiz": "Games are ticket-free during testing"
 };

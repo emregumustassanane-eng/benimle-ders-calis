@@ -440,6 +440,7 @@ function startWordleGame(area) {
 
   function isUnlocked(idx) {
     if (st.games[idx]) return true;
+    if (typeof testerFreePlay === 'function' && testerFreePlay()) return true;
     return (typeof ecoStudyMinutesToday === 'function' ? ecoStudyMinutesToday() : 0) >= studyNeeded(idx);
   }
 

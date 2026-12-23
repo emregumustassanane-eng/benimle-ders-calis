@@ -2028,5 +2028,10 @@ window.I18N_DICT = {
 "Tekrar dene": "Reintentar",
 "tuşuna bas. Tekrar gelmek istediğinde odandaki": ". Cuando quieras volver, en tu cuarto te espera el botón",
 "Oyun Biletleri": "Tickets de juego",
-"Skor": "Puntos"
+"Skor": "Puntos",
+"Günlük sınırsız bilet": "Pase diario ilimitado",
+"{#} saat boyunca oyunlar bilet harcamaz.": "Durante {#} horas, los juegos no gastan tickets.",
+"Sınırsız bilet açık": "Juego ilimitado activo",
+"🎟️ Sınırsız bilet açıldı!": "🎟️ ¡Juego ilimitado desbloqueado!",
+"Test süresince oyunlar biletsiz": "Durante la prueba, los juegos no piden ticket"
 };

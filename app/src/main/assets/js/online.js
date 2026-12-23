@@ -900,7 +900,7 @@ function onlineDuelHtml(sub) {
         '<div class="flex flex-col items-center gap-1">' + avatarImgHtml(userAvatarCfg(u), 'w-20 h-20 rounded-2xl') + '<span class="text-xs font-extrabold text-white">' + u.name + '</span><span class="text-[10px] text-warm-400">' + (sub.theirs != null ? 'Skoru: <b class="text-fuchsia-200">' + sub.theirs + ' ' + m.unit + '</b>' : 'Skor gizli 🤫') + '</span></div>' +
       '</div>' +
       '<p class="text-[11px] text-warm-300 mb-3">' + (m.better === 'low' ? 'Daha düşük ' + m.unit + ' kazanır.' : 'Daha yüksek puan kazanır.') + ' Bir tur oynarsın, tur bitince sonuç çıkar.' + (sub.theirs == null ? ' ' + u.name + ' de turunu oynayınca sonuç kesinleşir.' : '') + '</p>' +
-      (has ? '<button type="button" onclick="playDuel()" class="' + UI_BTN + ' w-full bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-sm">🎟️ 1 Biletle Oyna</button>'
+      (has ? '<button type="button" onclick="playDuel()" class="' + UI_BTN + ' w-full bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-sm">' + (typeof ticketsUnlimited === 'function' && ticketsUnlimited() ? '▶ Oyna' : '🎟️ 1 Biletle Oyna') + '</button>'
         : '<div class="text-[11px] text-amber-200 mb-2">Biletin yok. Bir odak seansı bitir, düelloya dön!</div><button type="button" onclick="closeOnlineHub(); requestStartMenu();" class="' + UI_BTN_PRIMARY + ' w-full">▶ Seans Başlat</button>') +
     '</div>';
 }
