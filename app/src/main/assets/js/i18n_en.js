@@ -827,6 +827,7 @@ window.I18N_EN = {
 "Sesleri kapat": "Mute sounds",
 "Sessiz Kütüphane": "Silent Library",
 "Sessiz kütüphane modu": "Silent library mode",
+"Kahve + Pomodoro ☕": "Coffee + Pomodoro ☕",
 "Sessiz modda çalışıyorum 🤫": "I'm studying in silent mode 🤫",
 "Sessiz oda: sadece tepki": "Silent room: reactions only",
 "Sev": "Pet",

@@ -788,6 +788,7 @@ window.I18N_DICT = {
 "Sesleri kapat": "قطع صدا",
 "Sessiz Kütüphane": "کتابخانهٔ ساکت",
 "Sessiz kütüphane modu": "حالت کتابخانهٔ ساکت",
+"Kahve + Pomodoro ☕": "قهوه + پومودورو ☕",
 "Sessiz modda çalışıyorum 🤫": "دارم آرام درس می‌خوانم 🤫",
 "Sessiz oda: sadece tepki": "اتاق ساکت: فقط واکنش",
 "Sev": "ناز کن",

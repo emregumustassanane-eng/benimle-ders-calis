@@ -145,7 +145,7 @@ window.openBreakGame = function (id, opts) {
   if (focusRunning()) { appToast('📚 Odak sürerken oyun yok. Seans bitince bilet kazanırsın!'); return; }
   const free = TICKET_FREE_GAMES.includes(id) || opts.prepaid;
   if (!free && !ticketSpend()) { showNoTicketCard(id); return; }
-  ticketRound = { gameId: id, active: true, ended: false, lastScore: null, free, duel: opts.duel || null };
+  ticketRound = { gameId: id, active: true, ended: false, lastScore: null, free };
   _openBreakGameRaw(id);
   if (!free && !ticketsUnlimited()) appToast('🎟️ 1 bilet kullanıldı • Kalan: ' + ticketState.tickets);
 };
@@ -184,7 +184,6 @@ window.onBreakGameEvent = function (type, gameId, extra) {
   ticketRound.ended = true;
   ticketRound.lastScore = score;
   ticketRound.result = type;
-  if (typeof onlineDuelRoundEnded === 'function' && ticketRound.duel) onlineDuelRoundEnded(ticketRound, extra || {});
   if (ticketRound.free) return;
   // Let the game show its own win/game-over screen first.
   setTimeout(showRoundEndCard, 1400);

@@ -788,6 +788,7 @@ window.I18N_DICT = {
 "Sesleri kapat": "Вимкнути звуки",
 "Sessiz Kütüphane": "Тиха бібліотека",
 "Sessiz kütüphane modu": "Режим тихої бібліотеки",
+"Kahve + Pomodoro ☕": "Кава + Помодоро ☕",
 "Sessiz modda çalışıyorum 🤫": "Навчаюся в тиші 🤫",
 "Sessiz oda: sadece tepki": "Тиха кімната: лише реакції",
 "Sev": "Гладити",

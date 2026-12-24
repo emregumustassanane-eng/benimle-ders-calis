@@ -789,6 +789,7 @@ window.I18N_DICT = {
 "Sesleri kapat": "Ton aus",
 "Sessiz Kütüphane": "Stille Bibliothek",
 "Sessiz kütüphane modu": "Modus „Stille Bibliothek“",
+"Kahve + Pomodoro ☕": "Kaffee + Pomodoro ☕",
 "Sessiz modda çalışıyorum 🤫": "Ich lerne im stillen Modus 🤫",
 "Sessiz oda: sadece tepki": "Stiller Raum: nur Reaktionen",
 "Sev": "Streicheln",

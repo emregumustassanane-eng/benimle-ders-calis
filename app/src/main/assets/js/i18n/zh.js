@@ -788,6 +788,7 @@ window.I18N_DICT = {
 "Sesleri kapat": "静音",
 "Sessiz Kütüphane": "安静图书馆",
 "Sessiz kütüphane modu": "安静图书馆模式",
+"Kahve + Pomodoro ☕": "咖啡 + 番茄钟 ☕",
 "Sessiz modda çalışıyorum 🤫": "我正在安静学习 🤫",
 "Sessiz oda: sadece tepki": "安静房间：只有表情反应",
 "Sev": "抚摸",
