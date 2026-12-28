@@ -1772,7 +1772,7 @@ function startHangmanGame(area) {
       bgOfferRevive(ui.board, () => { wrong = Math.max(0, MAX - 2); over = false; render(); }, () => {
         score.l++; bgReport('lose', 'hangman'); bgSave('bg_hangman_score_v1', score);
         render();
-        bgBanner(ui.board, '😵 Asıldı!', `Kelime: <b class="text-amber-300" data-no-i18n>${shown(word)}</b>`, '▶ Yeni Kelime', reset);
+        bgBanner(ui.board, '😅 Bu sefer olmadı!', `Kelime: <b class="text-amber-300" data-no-i18n>${shown(word)}</b>`, '▶ Yeni Kelime', reset);
       });
       return;
     }
@@ -1783,7 +1783,7 @@ function startHangmanGame(area) {
       else { score.l++; bgReport('lose', 'hangman'); }
       bgSave('bg_hangman_score_v1', score);
       render();
-      bgLater(() => bgBanner(ui.board, won ? '🎉 Bildin!' : '😵 Asıldı!', `Kelime: <b class="text-amber-300" data-no-i18n>${shown(word)}</b>`, '▶ Yeni Kelime', reset), 400);
+      bgLater(() => bgBanner(ui.board, won ? '🎉 Bildin!' : '😅 Bu sefer olmadı!', `Kelime: <b class="text-amber-300" data-no-i18n>${shown(word)}</b>`, '▶ Yeni Kelime', reset), 400);
       return;
     }
     render();

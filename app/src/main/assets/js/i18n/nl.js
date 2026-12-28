@@ -1387,7 +1387,7 @@ window.I18N_DICT = {
 "😴 Masada kısa bir şekerleme yapıyor... zzz": "😴 Doet een kort dutje aan het bureau... zzz",
 "😴 Uyukla": "😴 Dutten",
 "😴 Uzun süre çalışınca zihnim yoruluyor, sonunda güçlü bir ödül arıyorum": "😴 Van lang studeren word ik moe en ik wil aan het eind een flinke beloning",
-"😵 Asıldı!": "😵 Opgehangen!",
+"😅 Bu sefer olmadı!": "😅 Deze keer niet gelukt!",
 "🙆 Esne": "🙆 Rekken",
 "🙆 Kollarını esnetip zihnini dinlendiriyor...": "🙆 Strekt de armen en laat het hoofd tot rust komen...",
 "🙈 Kimse (sıralamaya girmem)": "🙈 Niemand (ik sta niet op de ranglijst)",

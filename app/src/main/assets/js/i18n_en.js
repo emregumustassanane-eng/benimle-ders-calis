@@ -1466,7 +1466,7 @@ window.I18N_EN = {
 "😴 Masada kısa bir şekerleme yapıyor... zzz": "😴 Taking a quick nap at the desk... zzz",
 "😴 Uyukla": "😴 Nap",
 "😴 Uzun süre çalışınca zihnim yoruluyor, sonunda güçlü bir ödül arıyorum": "😴 My mind gets tired after long study, and I want a strong reward at the end",
-"😵 Asıldı!": "😵 Hanged!",
+"😅 Bu sefer olmadı!": "😅 Not this time!",
 "🙆 Esne": "🙆 Stretch",
 "🙆 Kollarını esnetip zihnini dinlendiriyor...": "🙆 Stretching their arms and resting their mind...",
 "🙈 Kimse (sıralamaya girmem)": "🙈 No one (I stay off the ranking)",
